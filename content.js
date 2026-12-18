@@ -91,7 +91,7 @@ window.INVITE = {
     enabled: true,
     // Replies go to a Google Sheet through a Google Apps Script web app (see README.md).
     // Paste its URL (ending in /exec) here. Until then the form shows its thank-you screen but saves nothing.
-    sheetUrl: "",
+    sheetUrl: "https://script.google.com/macros/s/AKfycbyrxut5HEXR1BMIW6fOXpnWVsqexX_7SqeA8MCk-LDworm9JGCZtYEv1K8hlDuag4o/exec",
     deadline: "2027-01-31",                                     // PLACEHOLDER
     phones: ["+91 82229 55108", "+91 98484 56545"]
   },
