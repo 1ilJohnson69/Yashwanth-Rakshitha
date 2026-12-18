@@ -46,8 +46,21 @@ function doPost(e) {
 // Opening the /exec URL in a browser shows this, a quick check that it's live.
 function doGet() { return json_({ ok: true, service: 'wedding-rsvp' }); }
 
+// The Sheet this script writes to: the one it was opened from (Extensions → Apps Script), or, if the script
+// was created on its own at script.google.com, a Sheet it makes the first time ("Yaswanth & Rakshitha · RSVPs").
+function getSpreadsheet_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { /* deleted: make a new one */ } }
+  const ss = SpreadsheetApp.create('Yaswanth & Rakshitha · RSVPs');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
