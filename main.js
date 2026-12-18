@@ -818,6 +818,56 @@
     });
   }
 
+  /* ---------- A small celebration over the thank-you card ----------
+     Four soft bursts of gold, blush and lavender sparks around the card (one canvas, a few hundred
+     particles at most, about two and a half seconds), then the canvas removes itself. */
+  function fireworks(target) {
+    if (reduce || !target) return;
+    const cv = document.createElement('canvas'); cv.className = 'fireworks'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    const D = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    cv.width = W * D; cv.height = H * D;
+    const ctx = cv.getContext('2d'); ctx.scale(D, D);
+    const r = target.getBoundingClientRect();
+    const COLS = ['#D4A53A', '#B8862A', '#F0C75E', '#D9688C', '#9B6FC8', '#E89A3C'];
+    const spots = [ // around the card: above it, and at its upper corners and sides
+      [r.left + r.width * 0.5, Math.max(40, r.top - 10), 0],
+      [r.left + r.width * 0.12, r.top + r.height * 0.16, 260],
+      [r.right - r.width * 0.12, r.top + r.height * 0.22, 480],
+      [r.left + r.width * 0.5, r.top + r.height * 0.42, 760]
+    ];
+    const per = touch ? 46 : 70, P = [];
+    const t0 = performance.now();
+    const burst = (x, y) => {
+      const hue = COLS[(Math.random() * COLS.length) | 0];
+      for (let i = 0; i < per; i++) {
+        const a = (i / per) * Math.PI * 2 + Math.random() * 0.2, sp = 2.6 + Math.random() * 3.8;
+        P.push({ x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: 0.012 + Math.random() * 0.012,
+          c: Math.random() < 0.7 ? hue : COLS[(Math.random() * COLS.length) | 0], s: 1.5 + Math.random() * 1.8, tw: Math.random() < 0.3 });
+      }
+    };
+    const pending = spots.slice();
+    (function frame(now) {
+      const t = now - t0;
+      while (pending.length && t >= pending[0][2]) { const [x, y] = pending.shift(); burst(x, y); }
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i];
+        p.px = p.x; p.py = p.y;
+        p.vx *= 0.965; p.vy = p.vy * 0.965 + 0.06; // air drag and a little gravity
+        p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+        if (p.life <= 0) { P.splice(i, 1); continue; }
+        const a = p.tw ? p.life * (0.55 + 0.45 * Math.sin(now / 45 + i)) : p.life;
+        ctx.globalAlpha = Math.max(0, a);
+        ctx.strokeStyle = p.c; ctx.lineWidth = p.s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 0.75, 0, 6.283); ctx.fill();
+      }
+      if (P.length || pending.length) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  }
+
   /* ---------- RSVP ---------- */
   function setupRsvp() {
     const form = $('#rsvpForm'); if (!form) return;
@@ -866,6 +916,7 @@
           G.fromTo('#thanksEmblem .ring circle[pathLength]', { strokeDasharray: 100, strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', delay: 0.2 });
         }
         petals.burst();
+        fireworks($('.sheet-panel'));
       };
       const fd = new FormData(form);
       if (fd.get('botcheck')) { done(false); return; }

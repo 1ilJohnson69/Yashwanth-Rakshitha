@@ -306,6 +306,7 @@ body.ready .topbar{opacity:1;transform:none}
 .thanks-summary{margin:2px 0 0;padding:8px 16px;border:1px solid rgba(184,145,58,.45);border-radius:99px;font-size:13px;letter-spacing:.06em;color:var(--aub-2);background:rgba(255,255,255,.5)}
 .thanks-sign{margin:6px 0 0;font-family:var(--f-script);font-size:clamp(22px,5.6vw,28px);color:var(--gold);line-height:1.2}
 .thanks-close{margin-top:10px;min-width:140px}
+.fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:200;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
