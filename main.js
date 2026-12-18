@@ -210,10 +210,11 @@
 
     // RSVP: one option per celebration, in date order
     const rc = $('#rChecks');
-    if (rc) rc.insertAdjacentHTML('afterbegin', C.events.slice().sort(byTime).map((e) => {
-      const d = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(when(e.date, '12:00'));
-      return `<label><input type="checkbox" name="events" value="${esc(evLabel(e))}" data-ev="${esc(e.id)}" checked><span>${esc(evLabel(e))} · ${esc(d)}</span></label>`;
-    }).join(''));
+    if (rc) rc.insertAdjacentHTML('afterbegin', '<label class="all"><input type="checkbox" id="rAll" checked><span>All celebrations</span></label>'
+      + C.events.slice().sort(byTime).map((e) => {
+        const d = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(when(e.date, '12:00'));
+        return `<label><input type="checkbox" name="events" value="${esc(evLabel(e))}" data-ev="${esc(e.id)}" checked><span>${esc(evLabel(e))} · ${esc(d)}</span></label>`;
+      }).join(''));
     const gs = $('#rGuests');
     if (gs) { gs.innerHTML = Array.from({ length: maxGuests }, (_, i) => `<option${i + 1 === Math.min(2, maxGuests) ? ' selected' : ''}>${i + 1}</option>`).join(''); }
     // the greeting is the same for everyone (the link is shared in WhatsApp groups); a personal link still works
@@ -820,16 +821,27 @@
   /* ---------- RSVP ---------- */
   function setupRsvp() {
     const form = $('#rsvpForm'); if (!form) return;
-    const none = $('#rNone');
+    const none = $('#rNone'), all = $('#rAll'), guests = $('#rGuests');
+    const evBoxes = () => $$('input[data-ev]', form);
+    // "All celebrations" ticks every celebration; "Sorry, can't make it" clears them; any celebration clears "Sorry"
+    const sync = () => {
+      const boxes = evBoxes(), on = boxes.filter((x) => x.checked).length;
+      if (all) all.checked = on === boxes.length && on > 0;
+      if (guests) { guests.disabled = none.checked; guests.closest('.fld').classList.toggle('muted', none.checked); }
+    };
     form.addEventListener('change', (e) => {
-      if (e.target === none && none.checked) $$('input[name="events"]', form).forEach((x) => { if (x !== none) x.checked = false; });
-      else if (e.target.name === 'events' && e.target.checked) none.checked = false;
+      const t = e.target;
+      if (t === all) { evBoxes().forEach((x) => { x.checked = all.checked; }); if (all.checked) none.checked = false; }
+      else if (t === none && none.checked) { evBoxes().forEach((x) => { x.checked = false; }); }
+      else if (t.dataset && t.dataset.ev && t.checked) none.checked = false;
+      sync();
     });
+    sync();
     // Replies are written to a Google Sheet by a Google Apps Script web app (content.js → rsvp.sheetUrl)
     const url = C.rsvp && C.rsvp.sheetUrl;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!$$('input[name="events"]:checked', form).length) { $('#rsvpStatus').textContent = 'Please choose at least one option under "I\'ll be attending".'; return; }
+      if (!$$('input[name="events"]:checked', form).length) { $('#rsvpStatus').textContent = 'Please choose the celebrations you\'ll attend, or "Sorry, can\'t make it".'; return; }
       $('#rsvpStatus').textContent = 'Sending…';
       const done = (preview) => {
         form.hidden = true; $('#rsvpThanks').hidden = false;
@@ -841,13 +853,15 @@
       if (fd.get('botcheck')) { done(false); return; }
       if (!url) { setTimeout(() => done(true), 700); return; }
       const declined = none.checked;
+      const chosen = evBoxes().filter((x) => x.checked);
       const body = new URLSearchParams({
         name: fd.get('name') || '', phone: fd.get('phone') || '',
-        attending: declined ? 'no' : 'yes', events: fd.getAll('events').join(', '),
-        guests: declined ? '0' : (fd.get('guests') || '1'), food: fd.get('food') || '', message: fd.get('message') || '',
-        invitee, ua: navigator.userAgent.slice(0, 200)
+        attending: declined ? 'no' : 'yes',
+        events: declined ? 'Sorry, can\'t make it' : (chosen.length === evBoxes().length ? 'All celebrations' : chosen.map((x) => x.value).join(', ')),
+        guests: declined ? '0' : (guests ? guests.value : '1'), food: fd.get('food') || '', message: fd.get('message') || '',
+        invitee
       });
-      $$('input[data-ev]', form).forEach((x) => body.append(`ev_${x.dataset.ev}`, x.checked ? 'yes' : ''));
+      evBoxes().forEach((x) => body.append(`ev_${x.dataset.ev}`, !declined && x.checked ? 'yes' : ''));
       const submit = form.querySelector('[type="submit"]'); submit.disabled = true;
       // a "simple" form post: no CORS preflight, which Apps Script can't answer
       fetch(url, { method: 'POST', mode: 'no-cors', body })

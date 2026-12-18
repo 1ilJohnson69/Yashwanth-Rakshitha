@@ -290,6 +290,10 @@ body.ready .topbar{opacity:1;transform:none}
 .checks span{display:inline-block;padding:7px 13px;border:1px solid rgba(142,111,176,.4);border-radius:99px;font-size:14px;background:rgba(255,255,255,.55)}
 .checks input:checked + span{background:var(--aub);color:#F7EEFF;border-color:var(--aub)}
 .checks input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+.checks label.all span{font-weight:500;letter-spacing:.02em}
+.checks label.all input:checked + span{background:linear-gradient(135deg,#B8913A,#8A6420);border-color:#8A6420;color:#FFF8EA}
+.checks label:last-child input:checked + span{background:#6B5A75;border-color:#6B5A75}
+.fld.muted{opacity:.45}
 .form-status{margin:0;font-size:14px;color:var(--aub-2);min-height:1.2em}
 .thanks{display:grid;gap:10px;justify-items:center;text-align:center;padding:20px 0}
 
