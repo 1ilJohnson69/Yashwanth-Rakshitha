@@ -295,7 +295,17 @@ body.ready .topbar{opacity:1;transform:none}
 .checks label:last-child input:checked + span{background:#6B5A75;border-color:#6B5A75}
 .fld.muted{opacity:.45}
 .form-status{margin:0;font-size:14px;color:var(--aub-2);min-height:1.2em}
-.thanks{display:grid;gap:10px;justify-items:center;text-align:center;padding:20px 0}
+.thanks{display:grid;gap:10px;justify-items:center;text-align:center;padding:4px 0 6px}
+.sheet-content.done .rsvp-head{display:none}
+.sheet-content.done{justify-items:center;text-align:center}
+.thanks .emblem.small{width:clamp(150px,40vw,190px);margin:0 auto -4px}
+.thanks .eyebrow{margin:0}
+.thanks-title{margin:0;font-size:clamp(28px,7vw,38px)}
+.thanks .divider{width:min(180px,50vw);margin:2px auto 4px}
+.thanks .prose{max-width:26em;text-align:center}
+.thanks-summary{margin:2px 0 0;padding:8px 16px;border:1px solid rgba(184,145,58,.45);border-radius:99px;font-size:13px;letter-spacing:.06em;color:var(--aub-2);background:rgba(255,255,255,.5)}
+.thanks-sign{margin:6px 0 0;font-family:var(--f-script);font-size:clamp(22px,5.6vw,28px);color:var(--gold);line-height:1.2}
+.thanks-close{margin-top:10px;min-width:140px}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

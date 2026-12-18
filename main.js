@@ -188,7 +188,7 @@
 
     // Frames and emblems
     $$('.gold-frame').forEach((f) => { f.innerHTML = goldFrameHTML(); });
-    ['#heroEmblem', '#rsvpEmblem', '#finaleEmblem'].forEach((s) => { const e = $(s); if (e) e.innerHTML = emblemHTML(); });
+    ['#heroEmblem', '#rsvpEmblem', '#finaleEmblem', '#thanksEmblem'].forEach((s) => { const e = $(s); if (e) e.innerHTML = emblemHTML(); });
     // Story card: carved gold corners and a champa sprig, like the invitation's frame
     const st = $('.story-text');
     if (st) st.insertAdjacentHTML('beforeend', ['tl', 'tr', 'bl', 'br'].map((c) => CORNER.replace('class="corner"', `class="corner sc ${c}"`)).join('')
@@ -844,9 +844,27 @@
       if (!$$('input[name="events"]:checked', form).length) { $('#rsvpStatus').textContent = 'Please choose the celebrations you\'ll attend, or "Sorry, can\'t make it".'; return; }
       $('#rsvpStatus').textContent = 'Sending…';
       const done = (preview) => {
-        form.hidden = true; $('#rsvpThanks').hidden = false;
-        if (preview) $('#thanksText').textContent = 'Your reply has reached the families. We can\'t wait to celebrate with you. (This is a preview, so replies start arriving once the RSVP sheet is connected.)';
+        // the thank-you card: words that answer what the guest said
+        const declined = none.checked, chosen = evBoxes().filter((x) => x.checked);
+        const first = String(fd.get('name') || '').trim().split(/\s+/)[0];
+        const n = guests ? +guests.value : 1;
+        const list = chosen.length === evBoxes().length ? 'all the celebrations'
+          : chosen.map((x) => x.value).join(', ').replace(/, ([^,]*)$/, ' and $1');
+        $('#thanksTitle').textContent = first ? `Thank you, ${first}` : 'Thank you';
+        $('#thanksText').textContent = declined
+          ? 'We will miss you dearly, and we are grateful for your love and blessings. Thank you for letting us know.'
+          : 'Your reply has reached both families. We can\'t wait to celebrate with you.';
+        const sum = $('#thanksSummary');
+        sum.hidden = declined;
+        if (!declined) sum.textContent = `${n} ${n === 1 ? 'guest' : 'guests'} · ${list}`;
+        $('#thanksSign').textContent = `With love, ${C.couple.groom} & ${C.couple.bride}`;
+        if (preview) $('#thanksText').textContent += ' (This is a preview: replies start arriving once the RSVP sheet is connected.)';
+        form.hidden = true; $('#sheetRsvp').classList.add('done'); $('#rsvpThanks').hidden = false;
         $('#rsvpDone').hidden = false; $('#openRsvp').textContent = 'View your RSVP';
+        if (G) {
+          G.fromTo($$('#rsvpThanks > *'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' });
+          G.fromTo('#thanksEmblem .ring circle[pathLength]', { strokeDasharray: 100, strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', delay: 0.2 });
+        }
         petals.burst();
       };
       const fd = new FormData(form);

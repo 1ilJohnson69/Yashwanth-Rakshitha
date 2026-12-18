@@ -211,8 +211,8 @@
     <button class="sheet-close" type="button" data-close aria-label="Close">×</button>
     <div class="sheet-content" id="sheetDetails" hidden></div>
     <div class="sheet-content" id="sheetRsvp" hidden>
-      <p class="eyebrow">Kindly respond</p>
-      <h2 class="page-title" id="sheetTitle">Will you join us?</h2>
+      <p class="eyebrow rsvp-head">Kindly respond</p>
+      <h2 class="page-title rsvp-head" id="sheetTitle">Will you join us?</h2>
       <form name="rsvp" id="rsvpForm" class="rsvp-form">
         <p hidden><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p>
         <label class="fld"><span>Your name</span><input id="rName" name="name" type="text" required autocomplete="name"></label>
@@ -232,8 +232,14 @@
         <p class="form-status" id="rsvpStatus" role="status"></p>
       </form>
       <div class="thanks" id="rsvpThanks" hidden>
-        <h3 class="page-title">Thank you!</h3>
+        <div class="emblem small thanks-emblem" id="thanksEmblem"></div>
+        <p class="eyebrow">With love</p>
+        <h3 class="page-title thanks-title" id="thanksTitle">Thank you</h3>
+        <div class="divider"><i></i><b></b><i></i></div>
         <p class="prose" id="thanksText">Your reply has reached the families. We can't wait to celebrate with you.</p>
+        <p class="thanks-summary" id="thanksSummary" hidden></p>
+        <p class="thanks-sign" id="thanksSign"></p>
+        <button class="btn ghost thanks-close" type="button" data-close>Close</button>
       </div>
     </div>
   </div>
