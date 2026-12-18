@@ -19,10 +19,10 @@ window.INVITE = {
     monogram: ["Y", "R"],
     tagline: "are getting married",
     story: "Two families, one beautiful beginning. What started with a promise at our engagement now becomes a lifetime together, and we would love for you to be there as we take our vows.", // PLACEHOLDER
-    photos: [ // PLACEHOLDER: replace with the couple's photos (portrait, about 900×1125)
-      "assets/photos/groom-family.jpg",   // the groom's family (left frame)
-      "assets/photos/photo-2.jpg",
-      "assets/photos/photo-3.jpg"
+    // The two families, each in a temple niche. Leave "photo" empty (null) to show a painted lotus until the photo arrives.
+    families: [
+      { name: "The Sanagapalli family", photo: "assets/photos/groom-family-niche.jpg", alt: "Yaswanth with his parents" },
+      { name: "The Munaga family",      photo: null, alt: "Rakshitha with her parents" } // PLACEHOLDER: the bride's family photo
     ]
   },
 
@@ -87,6 +87,15 @@ window.INVITE = {
     }
   ],
 
+  // The sacred moments of a Telugu wedding (the "art" names a drawing in art.js)
+  rituals: [
+    { art: "jeelakarra",  name: "Jeelakarra Bellam",    text: "At the muhurtham, the bride and groom place a paste of cumin and jaggery on each other's heads: a promise to stay together through the bitter and the sweet." },
+    { art: "mangalsutra", name: "Mangalya Dharana",     text: "The groom ties the mangalsutra, a turmeric thread with two gold discs, one from each family, in three knots." },
+    { art: "talambralu",  name: "Talambralu",           text: "The couple shower each other with turmeric rice, a joyful wish for plenty, and a playful contest the families love to cheer." },
+    { art: "saptapadi",   name: "Saptapadi",            text: "Seven steps together around the sacred fire, and with each step, a vow." },
+    { art: "arundhati",   name: "Arundhati Nakshatram", text: "At night the couple are shown the star Arundhati, who never leaves Vasishta's side: a picture of a faithful marriage." }
+  ],
+
   rsvp: {
     enabled: true,
     // Replies go to a Google Sheet through a Google Apps Script web app (see README.md).
@@ -105,39 +114,11 @@ window.INVITE = {
     { icon: "tag",     title: "Hashtag",   text: "#YaswanthWedsRakshitha" }
   ],
 
-  /* Media: every background has a landscape (desktop/laptop, 16:9) and a portrait (phone, 9:16) version.
-     The site picks the right one automatically. To swap art, keep the same file name or change the path here. */
   media: {
     music: null, // e.g. "assets/music.mp3" (starts after the guest taps the seal)
-
-    // Opening (the seal sits on this sky)
-    landingSky:    { landscape: "assets/landing-sky-landscape.jpg",  portrait: "assets/landing-sky-portrait.jpg" },
-
-    // One background per page.
-    blessingBg:    { landscape: "assets/arch-landscape.jpg",   portrait: "assets/arch-portrait.jpg" },
-    storyBg:       { landscape: "assets/frames-landscape.jpg", portrait: "assets/frames-portrait.jpg" },
-    weddingBg:     { landscape: "assets/mandap-landscape.jpg", portrait: "assets/mandap-portrait.jpg" },
-    weddingFallback: { landscape: "assets/palace-sunrise-closeup.jpg", portrait: "assets/lake-sunrise-portrait.jpg" },
-    countdownVideo: null, // stills keep the palace pin-sharp; mist and light are animated in code
-    countdownBg:   { landscape: "assets/countdown-landscape.jpg",     portrait: "assets/countdown-portrait.jpg" },
-    receptionVideo: null,
-    receptionBg:   { landscape: "assets/reception-landscape.jpg",     portrait: "assets/reception-portrait.jpg" },
-    // PLACEHOLDER: swap for the generated Vratham frame (see VRATHAM-PROMPT.md)
-    vrathamBg:     { landscape: "assets/palace-sunrise-closeup.jpg",  portrait: "assets/lake-sunrise-portrait.jpg" },
-    finaleBg:      { landscape: "assets/finale-landscape.jpg",        portrait: "assets/finale-portrait.jpg" },
-
-    // Decorative pieces
-    paper:        "assets/paper.jpg",
-    floral:       "assets/floral-soft.jpg",
-    waxSeal:      "assets/wax-seal.webp",
-    monogram:     "assets/monogram.svg",
-    flowers:      "assets/champa-spray.webp",
-    paisley:      "assets/paisley-border.webp",
-    petals:       "assets/petals-sheet.webp", // 3 x 2 grid of petals
-
-    // Where text and photos sit inside the scenes, in % of the 16:9 / 9:16 image (only change if the art changes)
-    archOpening: { landscape: [38.8, 19.5, 61.9, 94], portrait: [14, 19.5, 88.4, 94] },          // [left, top, right, bottom]
-    frameOvals:  { landscape: [[52.69, 43.93, 17.17, 47.65], [84.52, 44.68, 17.59, 48.4]],     // [centreX, centreY, width, height]
-                   portrait:  [[23.61, 70.57, 28.47, 25.0], [76.39, 70.96, 29.17, 25.39]] }
+    landingSky: { landscape: "assets/landing-sky-landscape.jpg", portrait: "assets/landing-sky-portrait.jpg" }, // behind the seal
+    waxSeal:  "assets/wax-seal.webp",
+    monogram: "assets/monogram.svg",
+    petals:   "assets/petals-sheet.webp" // 3 x 2 grid of petals
   }
 };

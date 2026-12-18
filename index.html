@@ -13,28 +13,20 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="image" href="assets/monogram.svg">
+<meta name="theme-color" content="#ac87a9">
 <link rel="preload" as="image" href="assets/wax-seal.webp">
-<link rel="preload" as="image" href="assets/couple/hero.jpg">
+<link rel="preload" as="image" href="assets/landing-sky-portrait.jpg" media="(max-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="assets/landing-sky-landscape.jpg" media="(min-aspect-ratio: 1/1)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&family=Pinyon+Script&family=Tiro+Telugu&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="locked">
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9C7424"/><stop offset=".45" stop-color="#E9CF86"/><stop offset=".7" stop-color="#C79B42"/><stop offset="1" stop-color="#F3DFA3"/>
-    </linearGradient>
-  </defs>
-</svg>
-
-<!-- 1. Tap gate -->
+<!-- 1. The seal: tap to open -->
 <div id="gate" role="dialog" aria-label="Wedding invitation">
   <div class="gate-sky" id="gateSky"></div>
-  <canvas id="sparks" aria-hidden="true"></canvas>
   <div class="gate-inner">
     <p class="gate-pre">You are invited</p>
     <button id="seal" class="seal" type="button" aria-label="Open the invitation">
@@ -44,175 +36,132 @@
     </button>
     <p class="gate-hint">Tap the seal to open</p>
   </div>
-  <div class="bloom"></div>
 </div>
 
-<!-- Navigation -->
-<nav class="topbar" aria-label="Invitation sections">
-  <a href="#home" class="mini-mono" aria-label="Back to top"><span class="mono-mask"></span></a>
-  <div class="nav-links">
-    <a href="#wedding">Wedding</a>
-    <a href="#vratham">Vratham</a>
-    <a href="#reception">Reception</a>
-    <a href="#rsvp">RSVP</a>
-    <button id="music" class="music" type="button" aria-label="Play music" aria-pressed="false" hidden>
-      <span class="bars"><i></i><i></i><i></i><i></i></span>
-    </button>
-  </div>
-</nav>
-<div class="sample-badge" id="sampleBadge" hidden>Preview · sample details</div>
+<div class="bar" id="bar">
+  <button id="music" class="music" type="button" aria-label="Play music" aria-pressed="false" hidden><span class="bars"><i></i><i></i><i></i><i></i></span></button>
+  <a class="bar-rsvp" href="#rsvp">RSVP</a>
+</div>
 <canvas id="petals" aria-hidden="true"></canvas>
 
-<main id="pages">
+<!-- The invitation: one painted temple cloth, read from the gateway inwards -->
+<main id="walk">
+  <div class="cloth-edge l" aria-hidden="true"></div><div class="cloth-edge r" aria-hidden="true"></div>
 
-  <!-- P1 Landing: the couple's photograph, with the names over it -->
-  <section class="home" id="home" aria-label="Welcome">
-    <div class="home-backdrop" aria-hidden="true"></div>
-    <div class="home-card">
-      <div class="home-photo" aria-hidden="true"><img src="assets/couple/hero.jpg" alt="" decoding="async" fetchpriority="high"></div>
-      <div class="home-veil" aria-hidden="true"></div>
-      <div class="home-words" id="homeWords">
-      <header class="home-meta"><span>The wedding</span><div class="emblem small home-emblem" id="heroEmblem"></div><span id="homeMetaR"></span></header>
-      <div class="home-center" id="homeCenter">
-        <p class="home-dear" id="tDear">Dear family &amp; friends,</p>
-        <p class="home-kicker">Together with their families</p>
-        <h1 class="home-names">
-          <span class="name foil-chars" data-f="groom">Yaswanth</span>
-          <i class="amp">&amp;</i>
-          <span class="name foil-chars" data-f="bride">Rakshitha</span>
-        </h1>
-        <p class="home-invite" id="homeInvite">invite you to celebrate their wedding</p>
-        <p class="home-date" id="heroDate"></p>
-      </div>
-      <a class="home-rsvp" href="#rsvp" id="homeRsvp"><span>RSVP</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
-      </div>
+  <!-- The gateway -->
+  <section class="hero" id="home" aria-label="Welcome">
+    <div class="hero-top" aria-hidden="true" id="heroToranam"></div>
+    <p class="sri" lang="te" data-split="words">శ్రీరస్తు &nbsp;·&nbsp; శుభమస్తు &nbsp;·&nbsp; అవిఘ్నమస్తు</p>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-sun" id="heroSun"></div>
+      <div class="hero-lamp l" id="heroLampL"></div>
+      <div class="hero-gopuram" id="heroGopuram"></div>
+      <div class="hero-lamp r" id="heroLampR"></div>
+    </div>
+    <div class="hero-words">
+      <p class="dear" id="tDear" data-split="words">Dear family &amp; friends,</p>
+      <p class="kicker" data-split="words">together with their families</p>
+      <h1 class="names" aria-label="Yaswanth and Rakshitha">
+        <span class="name" data-f="groom" data-split="chars" aria-hidden="true">Yaswanth</span>
+        <span class="amp" aria-hidden="true">&amp;</span>
+        <span class="name" data-f="bride" data-split="chars" aria-hidden="true">Rakshitha</span>
+      </h1>
+      <p class="invite" id="homeInvite" data-split="words">invite you to celebrate their wedding</p>
+      <p class="date reveal" id="heroDate"></p>
+    </div>
+    <a class="enter reveal" href="#blessing"><span>Enter the temple</span><i aria-hidden="true"></i></a>
+  </section>
+
+  <!-- The blessing -->
+  <section class="panel" id="blessing" aria-label="Blessing">
+    <div class="band-top" aria-hidden="true"></div>
+    <div class="blessing-art" id="blessingArt" aria-hidden="true"></div>
+    <p class="invocation" data-f="invocation" data-split="words"></p>
+    <p class="eyebrow" data-f="blessing" data-split="words"></p>
+    <div class="rule" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p class="parents" data-f="groomParents" data-split="words"></p>
+    <p class="prose" data-f="invite" data-split="words"></p>
+    <h2 class="pair"><span data-f="groom"></span><em>with</em><span data-f="bride"></span></h2>
+    <p class="eyebrow">daughter of</p>
+    <p class="parents" data-f="brideParents" data-split="words"></p>
+  </section>
+
+  <!-- The two families -->
+  <section class="panel" id="families" aria-label="Our families">
+    <div class="band-top" aria-hidden="true"></div>
+    <p class="eyebrow">Two families</p>
+    <h2 class="title" data-split="words">One beautiful beginning</h2>
+    <div class="niches" id="niches"></div>
+    <p class="prose story" data-f="story" data-split="words"></p>
+  </section>
+
+  <!-- The rituals -->
+  <section class="panel" id="rituals" aria-label="The sacred moments">
+    <div class="band-top" aria-hidden="true"></div>
+    <p class="eyebrow">At the muhurtham</p>
+    <h2 class="title" data-split="words">The sacred moments</h2>
+    <div class="rites" id="rites"></div>
+  </section>
+
+  <!-- The countdown -->
+  <section class="panel" id="countdown" aria-label="Countdown">
+    <div class="band-top" aria-hidden="true"></div>
+    <div class="count-art" id="countArt" aria-hidden="true"></div>
+    <p class="eyebrow" id="countLabel">Counting down to the muhurtham</p>
+    <div class="count-row" id="countRow">
+      <div><b id="cD">00</b><span>Days</span></div>
+      <div><b id="cH">00</b><span>Hours</span></div>
+      <div><b id="cM">00</b><span>Minutes</span></div>
+      <div><b id="cS">00</b><span>Seconds</span></div>
     </div>
   </section>
 
-  <!-- P2 Blessing -->
-  <section class="page" id="blessing" aria-label="Blessing">
-    <div class="stage" data-stage="blessingBg">
-      <div class="arch-text" id="archText">
-        <div class="deity" aria-hidden="true">
-          <svg viewBox="0 0 120 120"><g fill="none" stroke="url(#gGold)" stroke-width="2"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="46" stroke-width="1"/><path d="M60 24 C70 40 72 52 60 70 C48 52 50 40 60 24Z"/><path d="M60 70 C52 76 46 86 48 96 H72 C74 86 68 76 60 70Z"/><path d="M38 96 H82"/><path d="M44 102 H76"/></g></svg>
-        </div>
-        <p class="invocation" data-f="invocation"></p>
-        <p class="small-caps" data-f="blessing"></p>
-        <div class="divider"><i></i><b></b><i></i></div>
-        <p class="parents" data-f="groomParents"></p>
-        <p class="prose" data-f="invite"></p>
-        <h2 class="card-names"><span class="foil" data-f="groom"></span><span class="amp">with</span><span class="foil" data-f="bride"></span></h2>
-        <p class="small-caps">Daughter of</p>
-        <p class="parents" data-f="brideParents"></p>
-      </div>
-    </div>
+  <!-- The celebrations -->
+  <section class="panel" id="celebrations" aria-label="The celebrations">
+    <div class="band-top" aria-hidden="true"></div>
+    <p class="eyebrow">Kadapa &amp; Visakhapatnam</p>
+    <h2 class="title" data-split="words">The celebrations</h2>
+    <div class="events" id="events"></div>
   </section>
 
-  <!-- P3 Our story -->
-  <section class="page" id="story" aria-label="Our story">
-    <div class="stage" data-stage="storyBg">
-      <div class="oval" data-oval="0"></div>
-      <div class="oval" data-oval="1"></div>
-    </div>
-    <div class="page-inner story-inner">
-      <div class="story-text">
-        <p class="eyebrow">Our story</p>
-        <h2 class="page-title">Two families,<br>one beginning</h2>
-        <div class="divider"><i></i><b></b><i></i></div>
-        <p class="prose" data-f="story"></p>
-      </div>
-    </div>
+  <!-- RSVP -->
+  <section class="panel" id="rsvp" aria-label="RSVP">
+    <div class="band-top" aria-hidden="true"></div>
+    <div class="rsvp-art" id="rsvpArt" aria-hidden="true"></div>
+    <p class="eyebrow">Kindly respond</p>
+    <h2 class="title" data-split="words">Will you join us?</h2>
+    <p class="prose" id="rsvpLead"></p>
+    <button class="btn red" type="button" id="openRsvp">RSVP now</button>
+    <p class="small-note" id="rsvpDone" hidden>Thank you, your reply has reached us.</p>
   </section>
 
-  <!-- P4 Countdown -->
-  <section class="page" id="countdown" aria-label="Countdown">
-    <div class="page-bg" data-bg="countdownBg" data-video="countdownVideo"></div>
-    <div class="page-fx mist" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="page-inner count">
-      <p class="eyebrow light" id="countLabel">Counting down to the wedding</p>
-      <div class="count-row" id="countRow">
-        <div><b id="cD">00</b><span>Days</span></div>
-        <div><b id="cH">00</b><span>Hours</span></div>
-        <div><b id="cM">00</b><span>Minutes</span></div>
-        <div><b id="cS">00</b><span>Seconds</span></div>
-      </div>
-    </div>
+  <!-- Things to know -->
+  <section class="panel" id="info" aria-label="Things to know">
+    <div class="band-top" aria-hidden="true"></div>
+    <p class="eyebrow">Good to know</p>
+    <h2 class="title" data-split="words">Things to know</h2>
+    <div class="info-grid" id="infoGrid"></div>
   </section>
 
-  <!-- P5 Wedding -->
-  <section class="page" id="wedding" aria-label="Wedding">
-    <div class="page-bg" data-bg="weddingBg"></div>
-    <div class="page-inner event-inner right">
-      <article class="panel event" data-event-page="wedding"></article>
-    </div>
-  </section>
-
-  <!-- P5b Vratham -->
-  <section class="page" id="vratham" aria-label="Vratham">
-    <div class="page-bg" data-bg="vrathamBg"></div>
-    <div class="page-inner event-inner right">
-      <article class="panel event" data-event-page="vratham"></article>
-    </div>
-  </section>
-
-  <!-- P6 Reception -->
-  <section class="page" id="reception" aria-label="Reception">
-    <div class="page-bg" data-bg="receptionBg" data-video="receptionVideo"></div>
-    <div class="page-fx mist dusk" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="page-fx lanterns" id="recLanterns"></div>
-    <div class="page-inner event-inner left">
-      <article class="panel event" data-event-page="reception"></article>
-    </div>
-  </section>
-
-  <!-- P7 RSVP -->
-  <section class="page" id="rsvp" aria-label="RSVP">
-    <div class="page-bg floral-bg"></div>
-    <div class="page-inner">
-      <article class="panel center rsvp-panel">
-        <div class="emblem small" id="rsvpEmblem"></div>
-        <p class="eyebrow">Kindly respond</p>
-        <h2 class="page-title">Will you join us?</h2>
-        <p class="prose" id="rsvpLead"></p>
-        <button class="btn gold" type="button" id="openRsvp">RSVP now</button>
-        <p class="small-note" id="rsvpDone" hidden>Thank you, your reply has been sent.</p>
-      </article>
-    </div>
-  </section>
-
-  <!-- P8 Things to know -->
-  <section class="page paper-page" id="info" aria-label="Things to know">
-    <div class="page-bg paper-bg"><span class="paisley l"></span><span class="paisley r"></span></div>
-    <div class="page-inner info-inner">
-      <p class="eyebrow">Good to know</p>
-      <h2 class="page-title">Things to know</h2>
-      <div class="info-grid" id="infoGrid"></div>
-    </div>
-  </section>
-
-  <!-- P9 Finale -->
-  <section class="page" id="finale" aria-label="See you there">
-    <div class="page-bg" data-bg="finaleBg"></div>
-    <div class="page-fx lanterns" id="finLanterns"></div>
-    <div class="gold-frame dark" aria-hidden="true"></div>
-    <div class="page-inner finale-inner">
-      <div class="emblem small" id="finaleEmblem"></div>
-      <p class="finale-line">We can't wait to celebrate with you</p>
-      <p class="signoff" data-f="signoff"></p>
-      <p class="hashtag" id="finaleTag"></p>
-    </div>
+  <!-- Farewell -->
+  <section class="panel finale" id="finale" aria-label="See you there">
+    <div class="band-top" aria-hidden="true"></div>
+    <div class="finale-art" id="finaleArt" aria-hidden="true"></div>
+    <p class="finale-line" data-split="words">We can't wait to celebrate with you</p>
+    <p class="signoff" data-f="signoff"></p>
+    <p class="hashtag" id="finaleTag"></p>
   </section>
 </main>
 
-<!-- Bottom sheet: event details and RSVP form -->
+<!-- Bottom sheet: event details and the RSVP form -->
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-backdrop" data-close></div>
-  <div class="sheet-panel" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <button class="sheet-close" type="button" data-close aria-label="Close">×</button>
     <div class="sheet-content" id="sheetDetails" hidden></div>
     <div class="sheet-content" id="sheetRsvp" hidden>
       <p class="eyebrow rsvp-head">Kindly respond</p>
-      <h2 class="page-title rsvp-head" id="sheetTitle">Will you join us?</h2>
+      <h2 class="title rsvp-head" id="sheetTitle">Will you join us?</h2>
       <form name="rsvp" id="rsvpForm" class="rsvp-form">
         <p hidden><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p>
         <label class="fld"><span>Your name</span><input id="rName" name="name" type="text" required autocomplete="name"></label>
@@ -224,19 +173,19 @@
           </div>
         </fieldset>
         <label class="fld"><span>Number of guests, including you</span>
-          <select id="rGuests" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+          <select id="rGuests" name="guests"><option>1</option><option selected>2</option></select>
         </label>
         <label class="fld"><span>Food preferences or allergies (optional)</span><input id="rFood" name="food" type="text" placeholder="e.g. Jain, vegan, nut allergy"></label>
         <label class="fld"><span>A note for the couple (optional)</span><textarea id="rNote" name="message" rows="2"></textarea></label>
-        <button class="btn gold wide" type="submit">Send RSVP</button>
+        <button class="btn red wide" type="submit">Send RSVP</button>
         <p class="form-status" id="rsvpStatus" role="status"></p>
       </form>
       <div class="thanks" id="rsvpThanks" hidden>
-        <div class="emblem small thanks-emblem" id="thanksEmblem"></div>
+        <div class="thanks-art" id="thanksArt" aria-hidden="true"></div>
         <p class="eyebrow">With love</p>
-        <h3 class="page-title thanks-title" id="thanksTitle">Thank you</h3>
-        <div class="divider"><i></i><b></b><i></i></div>
-        <p class="prose" id="thanksText">Your reply has reached the families. We can't wait to celebrate with you.</p>
+        <h3 class="title thanks-title" id="thanksTitle">Thank you</h3>
+        <div class="rule" aria-hidden="true"><i></i><b></b><i></i></div>
+        <p class="prose" id="thanksText">Your reply has reached both families. We can't wait to celebrate with you.</p>
         <p class="thanks-summary" id="thanksSummary" hidden></p>
         <p class="thanks-sign" id="thanksSign"></p>
         <button class="btn ghost thanks-close" type="button" data-close>Close</button>
@@ -248,9 +197,8 @@
 <audio id="bgm" loop preload="none"></audio>
 
 <script src="js/vendor/gsap.min.js"></script>
-<script src="js/vendor/ScrollTrigger.min.js"></script>
-<script src="js/vendor/lenis.min.js"></script>
 <script src="content.js"></script>
+<script src="art.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

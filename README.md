@@ -1,39 +1,40 @@
 # Yaswanth & Rakshitha · Wedding invitation
 
-This is the original invitation site (same art, seal, fonts, pages and animations) with two changes:
-- **The landing page** (replacing the original landing page and the flamingo film) is the couple's photograph, laid out after the reference invitation they chose: the monogram at the top centre, then "Dear family & friends,", the names, "invite you to celebrate their wedding", the date and an RSVP button. Tap the seal and it cracks open onto the photograph, which settles while the words arrive in order. Scrolling melts it into the Blessing page. The greeting is the same for every guest (the link goes out in WhatsApp groups); the wording is in `content.js` (`greeting`, `invite`).
-- **The real events:** the Wedding (Madhavi Convention, Kadapa, 21 Feb, muhurtham 10:50 AM); both Receptions on the Reception page (Meda Convention, Kadapa, 20 Feb, 7 PM, and Radisson Blu Resort, Vizag, 24 Feb, 7 PM); and the Vratham (Varsha Marina, Vizag, 24 Feb morning).
+A temple-inspired invitation, painted in the style of **Kalamkari**, Andhra's temple-cloth art: ink outlines, then madder red, indigo, mustard and leaf-green dyes on cream cotton. As guests scroll, each drawing inks itself in line by line and then its colours soak in, the way a Kalamkari artist works.
 
-It's a static site with no build step: upload the folder to the same Vercel project to replace the live site.
+The guest taps the wax seal (the same opening as before), and the temple appears through a circle of light. The page then reads like one long painted cloth, from the gateway inwards:
+
+1. **The gateway:** a gopuram with a turning sun behind it, temple lamps, a mango-leaf toranam, *Srirasthu · Subhamasthu · Avighnamasthu*, and the names written in letter by letter. As the page scrolls, the temple doors open.
+2. **The blessing:** the conch, namam and discus of Sri Venkateswara, with both sets of parents.
+3. **Two families:** the family photographs in arched temple niches. A painted lotus fills a niche until its photo arrives.
+4. **The sacred moments:** Jeelakarra Bellam, Mangalya Dharana, Talambralu, Saptapadi and Arundhati Nakshatram, each with its own drawing.
+5. **The countdown** to the muhurtham.
+6. **The celebrations**, in date order, each with its own painting: Reception in Kadapa (elephants with a welcome garland), Wedding (the mandapam and sacred fire), Vratham (kalasam between banana plants at sunrise) and Reception in Vizag (lamps floating on the sea).
+7. **RSVP** under the deepa stambham, the temple's pillar of lamps.
+8. **Things to know**, and a **farewell**.
+
+The falling petals run throughout. All the art is original and drawn in code (`art.js`), so it is sharp on every screen and adds almost nothing to the download.
+
+It's a static site with no build step. Every push to `main` on GitHub deploys to Vercel.
 
 ## Files
 | File | What it is |
 |---|---|
-| `index.html`, `styles.css`, `main.js` | The site (the original files, extended) |
-| `content.js` | **All content**: names, parents, events, the landing-page greeting, RSVP settings, art paths |
-| `assets/couple/` | The landing photograph (`hero.jpg`/`.webp`) and a tiny blurred copy for the soft sides on wide screens |
-| `google-apps-script/Code.gs` | RSVP → Google Sheets backend |
-| `VRATHAM-PROMPT.md` | Prompts for the Vratham page art |
-| `js/vendor/` | GSAP 3.12.5, ScrollTrigger and Lenis 1.1.13 (the same versions the site used from CDNs) |
+| `content.js` | **All content**: names, parents, events, rituals, family photos, RSVP settings, things to know |
+| `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, drawings, countdown, RSVP) |
+| `art.js` | The Kalamkari drawings (gopuram, lamps, kalasam, rituals, event paintings, niches, icons) |
+| `assets/` | The seal and its sky, petals, the cloth texture, family photos, and `og-image.jpg` (the WhatsApp link preview) |
+| `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
+| `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 
-## RSVPs into a Google Sheet (5 minutes)
-1. Create a Google Sheet. **Extensions → Apps Script**, then paste `google-apps-script/Code.gs` over the sample code and save.
-2. **Deploy → New deployment → Web app**, with Execute as **Me** and access set to **Anyone**. Authorise, then copy the URL ending in `/exec`.
-3. Paste it into `content.js`: `rsvp: { sheetUrl: "https://script.google.com/macros/s/…/exec", … }`.
-4. Redeploy the site. Each reply becomes a row with these columns: name, phone, attending, guests, one Yes column per celebration, food, note, and the name on a personal link.
+## Adding the bride's family photo
+Save it as `assets/photos/bride-family-niche.jpg`, roughly square (the niche crops the edges), with the faces near the middle. Then set it in `content.js`:
+`{ name: "The Munaga family", photo: "assets/photos/bride-family-niche.jpg", alt: "Rakshitha with her parents" }`.
 
-Until `sheetUrl` is set, the form shows its thank-you screen but saves nothing.
+## RSVPs
+Replies go to the Google Sheet through the Apps Script web app in `content.js → rsvp.sheetUrl`. Each reply is one row: name, phone, response, number of attendees, the celebrations chosen, a headcount for each celebration, food preferences and the note. A Summary tab totals them.
 
 ## Personal links
-Add `?to=Ramesh%20Uncle%20%26%20Family` to the link to greet the guest above the names and pre-fill the RSVP name.
-Add `&n=3` to cap the number of guests they can pick.
-
-## Changing the landing photograph
-Replace `assets/couple/hero.jpg` with a portrait photo (about 2:3). Keep the faces in the upper half: the words sit over the lower part.
-`assets/og-image.jpg` (1200×630) is the preview WhatsApp shows with the link; it is cropped from the same photo.
-
-## Swapping the Vratham art
-Generate the two images from `VRATHAM-PROMPT.md`, save them as `assets/vratham-landscape.jpg` and `assets/vratham-portrait.jpg`, and point `content.js → media.vrathamBg` at them.
-Until then, the page uses the existing palace sunrise art.
+Add `?to=Ramesh%20Uncle%20%26%20Family` to greet a guest by name and pre-fill the RSVP name, and `&n=3` to cap the number of guests they can pick.
 
 Preview shortcut: add `?open` to the address to skip the seal.
