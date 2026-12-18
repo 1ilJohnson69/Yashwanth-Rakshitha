@@ -1,0 +1,728 @@
+/* Layout: nine full-screen pages. Each page sticks while the next one glides up over it (scroll-linked).
+   Every page has its own scene; text lives inside designed frames, not floating cards.
+   A deliberate single visual world (an invitation), so colours are fixed rather than theme-switched. */
+:root{
+  --ivory:#FAF6EE; --lav:#8E6FB0; --mauve:#8E5B93; --aub:#3B2350; --aub-2:#5A3C72;
+  --olive:#6B6B2E; --gold:#B8913A; --gold-hi:#E6C77A; --muted:#7A6A86;
+  --line:rgba(184,145,58,.5);
+  --f-display:"Cinzel","Trajan Pro",Georgia,serif;
+  --f-serif:"Cormorant Garamond",Garamond,Georgia,serif;
+  --f-script:"Pinyon Script","Snell Roundhand",cursive;
+  --f-sans:"Jost","Avenir Next",system-ui,sans-serif;
+  --gutter:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+  --nav-h:0px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --paper-url:none; --floral-url:none; --paisley-url:none; --mono-url:none;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#2A1838}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:#2A1838;color:var(--aub);font-family:var(--f-sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.locked{overflow:hidden;height:100svh}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+@media (max-width:719px){:root{--nav-h:74px}}
+
+/* ---------- Pages ---------- */
+#pages{position:relative;overflow-x:clip}
+.page{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#2A1838}
+.page + .page{box-shadow:0 -24px 60px rgba(20,8,30,.45)}
+.page-bg{position:absolute;inset:0;z-index:0;will-change:transform}
+.page-bg picture,.page-bg picture img,.page-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.page-bg video{opacity:0;transition:opacity 1.4s}
+.page-bg video.playing{opacity:1}
+.page-shade{position:absolute;inset:0;z-index:3;background:#140a1e;opacity:0;pointer-events:none}
+.page-fx{position:absolute;inset:0;z-index:1;pointer-events:none}
+.page-inner{position:relative;z-index:2;height:100%;display:grid;place-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 72px) var(--gutter-r) calc(env(safe-area-inset-bottom,0px) + var(--nav-h) + 28px) var(--gutter)}
+.floral-bg{background:linear-gradient(rgba(250,246,238,.5),rgba(250,246,238,.5)),var(--floral-url) center/cover;background-color:var(--ivory)}
+.paper-bg{background:var(--ivory) var(--paper-url) center/420px}
+.paper-bg .paisley{position:absolute;top:0;bottom:0;width:clamp(40px,5vw,72px);background:var(--paisley-url) repeat-y center top/100% auto;opacity:.95}
+.paper-bg .paisley.l{left:0;border-right:1px solid var(--line)}
+.paper-bg .paisley.r{right:0;border-left:1px solid var(--line);transform:scaleX(-1)}
+
+/* Clouds and lanterns */
+.clouds .cl{position:absolute;width:var(--w);aspect-ratio:3/1;background:center/contain no-repeat;opacity:var(--o,1);animation:cloudDrift var(--d,60s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes cloudDrift{to{transform:translateX(var(--dx,6vw))}}
+.lantern{position:absolute;bottom:-14%;width:var(--s,20px);height:calc(var(--s,20px)*1.28);border-radius:42% 42% 30% 30%;
+  background:radial-gradient(ellipse at 50% 72%,#FFF1C8 0%,#FFC173 42%,#E58A3A 100%);
+  box-shadow:0 0 calc(var(--s,20px)*1.6) calc(var(--s,20px)*.5) rgba(255,176,90,.42);
+  filter:blur(var(--b,1px));animation:rise var(--d,22s) linear var(--dl,0s) infinite;animation-play-state:paused}
+.lanterns.on .lantern{animation-play-state:running}
+@keyframes rise{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--sway,14px),-62svh,0)}100%{transform:translate3d(0,-128svh,0);opacity:0}}
+#countPair{display:none}
+@media (min-aspect-ratio:1/1){#countPair{display:block}}
+#countPair img{position:absolute;left:7%;bottom:-2%;width:min(21vw,320px);filter:drop-shadow(0 10px 16px rgba(59,35,80,.2))}
+#petals{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
+
+/* ---------- Gate ---------- */
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:#E8C9D9}
+.gate-sky{position:absolute;inset:-4%;background:center/cover no-repeat;animation:gateBreath 18s ease-in-out infinite alternate}
+@keyframes gateBreath{to{transform:scale(1.05)}}
+#sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gate-inner{position:relative;display:grid;justify-items:center;gap:22px;text-align:center;padding:24px}
+.gate-pre{margin:0;font-family:var(--f-display);letter-spacing:.34em;text-transform:uppercase;font-size:13px;color:var(--aub);text-shadow:0 1px 12px rgba(255,240,230,.8)}
+.gate-hint{margin:0;font-family:var(--f-serif);font-style:italic;font-size:20px;color:var(--aub);text-shadow:0 1px 12px rgba(255,240,230,.8);animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45}}
+.seal{position:relative;width:min(48vw,230px);aspect-ratio:1271/1238;border:0;padding:0;background:none;cursor:pointer;
+  filter:drop-shadow(0 22px 30px rgba(59,35,80,.35));animation:sealFloat 3.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+@keyframes sealFloat{50%{transform:translateY(-4px) scale(1.02)}}
+.seal-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.seal-mono{position:absolute;left:31%;top:30%;width:38%;height:40%;
+  background:linear-gradient(135deg,#8A6420 0%,#E9CF86 42%,#B98B34 62%,#F6E2A6 100%);background-size:200% 200%;
+  -webkit-mask:var(--mono-url) center/contain no-repeat;mask:var(--mono-url) center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,50,10,.45))}
+.seal-glow{position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,rgba(255,232,170,.95) 0%,rgba(255,214,140,.55) 30%,rgba(255,214,140,0) 62%);opacity:0;pointer-events:none}
+.seal.opening{animation:none}
+.bloom{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#FFF8EE 0%,rgba(255,244,230,.95) 30%,rgba(255,240,228,.7) 60%,rgba(255,240,228,0) 90%);opacity:0;pointer-events:none}
+
+/* ---------- Intro film ---------- */
+#intro{position:fixed;inset:0;z-index:40;overflow:hidden;display:none;background:#F3E1E6 center/cover no-repeat}
+#intro.on{display:block}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.intro-mist{position:absolute;inset:0;pointer-events:none}
+.intro-mist .cl{position:absolute;width:var(--w);aspect-ratio:3/1;background:center/contain no-repeat;opacity:0;filter:blur(6px) brightness(1.15)}
+.whiteout{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#FFF8F2 0%,#FBEDEE 55%,#F1E2F0 100%);opacity:0}
+.skip{position:absolute;right:calc(var(--gutter-r) + 4px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:3;
+  border:1px solid rgba(59,35,80,.25);background:rgba(250,246,238,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  padding:8px 16px;border-radius:99px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity .6s}
+.skip.show{opacity:1}
+
+/* ---------- Topbar ---------- */
+.topbar{position:fixed;z-index:30;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) var(--gutter-r) 0 var(--gutter);pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .8s,transform .8s}
+body.ready .topbar{opacity:1;transform:none}
+.topbar > *{pointer-events:auto}
+.mini-mono{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;text-decoration:none;background:rgba(250,246,238,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+.mono-mask{width:26px;height:25px;background:var(--mauve);-webkit-mask:var(--mono-url) center/contain no-repeat;mask:var(--mono-url) center/contain no-repeat}
+.nav-links{display:flex;align-items:center;gap:4px;background:rgba(250,246,238,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:99px;padding:4px}
+.nav-links a{text-decoration:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:8px 14px;border-radius:99px;color:var(--aub);transition:background .3s}
+.nav-links a:hover,.nav-links a.active{background:rgba(142,111,176,.18)}
+.music{width:36px;height:36px;border-radius:50%;border:0;background:var(--aub);display:grid;place-items:center;cursor:pointer;margin-left:2px}
+.music .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+.music .bars i{width:2px;height:4px;background:var(--gold-hi);border-radius:1px}
+.music[aria-pressed="true"] .bars i{animation:eq 1s ease-in-out infinite}
+.music .bars i:nth-child(2){animation-delay:.2s}.music .bars i:nth-child(3){animation-delay:.4s}.music .bars i:nth-child(4){animation-delay:.1s}
+@keyframes eq{50%{height:14px}}
+.sample-badge{position:fixed;z-index:31;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 76px);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:rgba(59,35,80,.82);color:#F3E7FF;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
+@media (max-width:719px){
+  .topbar{top:auto;bottom:0;padding:0 var(--gutter-r) calc(env(safe-area-inset-bottom,0px) + 14px) var(--gutter);justify-content:center;transform:translateY(8px)}
+  .mini-mono{display:none}
+  .nav-links a{padding:9px 13px;font-size:11px;letter-spacing:.14em}
+  .sample-badge{top:calc(env(safe-area-inset-top,0px) + 12px)}
+}
+
+/* ---------- Shared type ---------- */
+.foil{background:linear-gradient(100deg,var(--olive) 0%,var(--olive) 38%,#C9A44E 46%,#F6E3A6 50%,#C9A44E 54%,var(--olive) 62%,var(--olive) 100%);
+  background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.shine .foil,.foil.shine{animation:shine 2.6s var(--ease) 1 forwards}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.eyebrow{margin:0 0 4px;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--lav);font-weight:500}
+.eyebrow.light{color:#FFF4E6}
+.small-caps{margin:0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.small-note{margin:0;font-size:14px;color:var(--aub-2)}
+.prose{font-family:var(--f-serif);font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--aub);margin:0;max-width:32em}
+.divider{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto;width:min(180px,56%)}
+.divider i{flex:1;height:1px;background:var(--gold)}
+.divider b{width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg)}
+.amp{font-family:var(--f-script);text-transform:none;color:var(--gold);font-weight:400}
+.page-title{margin:0;font-family:var(--f-display);font-weight:500;font-size:clamp(26px,3vw,40px);line-height:1.15;color:var(--aub);letter-spacing:.04em;text-wrap:balance}
+
+/* ---------- Monogram emblem: ring + YR seated on two champa branches ---------- */
+.emblem{position:relative;width:clamp(230px,24vw,320px);aspect-ratio:1.3;margin-bottom:2px}
+.emblem.small{width:clamp(180px,16vw,230px)}
+.emblem .ring{position:absolute;left:50%;top:0;width:60%;aspect-ratio:1;transform:translateX(-50%);overflow:visible}
+.emblem .letters{position:absolute;left:50%;top:12%;width:33%;transform:translateX(-50%)}
+.emblem .branch{position:absolute;top:44%;width:58%;filter:drop-shadow(0 6px 8px rgba(80,60,20,.16))}
+.emblem .branch.r{left:44%;transform:rotate(-8deg)}
+.emblem .branch.l{right:44%;transform:scaleX(-1) rotate(-8deg)}
+
+/* ---------- P1 Landing ---------- */
+.hero-inner{align-content:center;justify-items:center;gap:4px;text-align:center}
+.pre{margin:6px 0 0;font-family:var(--f-display);font-size:clamp(11px,1.1vw,13px);letter-spacing:.34em;text-transform:uppercase;color:var(--aub);text-shadow:0 1px 14px rgba(255,236,220,.7)}
+.names{margin:6px 0 0;display:flex;flex-direction:column;align-items:center;font-family:var(--f-display);font-weight:500;line-height:1;
+  font-size:clamp(40px,11vw,96px);letter-spacing:.05em;filter:drop-shadow(0 2px 14px rgba(255,238,224,.55))}
+.names .amp{font-size:.42em;letter-spacing:0;margin:.12em 0 .02em}
+.tagline{margin:12px 0 0;font-family:var(--f-serif);font-style:italic;font-size:clamp(20px,2.2vw,28px);color:var(--aub);text-shadow:0 1px 14px rgba(255,236,220,.7)}
+.hero-date{margin:0;font-size:clamp(12px,1.3vw,16px);letter-spacing:.22em;text-transform:uppercase;color:#8A6420;font-weight:500;text-shadow:0 1px 14px rgba(255,236,220,.8)}
+.scroll-hint{position:absolute;z-index:2;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--nav-h) + 18px);transform:translateX(-50%);display:grid;justify-items:center;gap:8px;
+  font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--aub-2)}
+.scroll-hint i{width:1px;height:38px;background:linear-gradient(var(--aub-2),transparent);animation:hint 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes hint{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media (min-width:900px){.names{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .3em;font-size:clamp(46px,4.8vw,92px)}.names .amp{margin:0}}
+@media (max-width:420px){.hero-date{font-size:11.5px;letter-spacing:.15em}}
+
+/* ---------- P2 Blessing: carved arch ---------- */
+#blessing .page-bg:not(.has-art){background:var(--ivory) var(--floral-url) center/cover}
+.arch{position:relative;width:min(560px,100%);height:min(100%,820px);display:grid}
+.arch-body{position:relative;display:grid;align-content:center;justify-items:center;gap:6px;text-align:center;
+  padding:clamp(70px,11vh,120px) clamp(22px,4vw,48px) clamp(26px,4vh,40px);
+  background:var(--ivory) var(--paper-url) center/420px;border-radius:50% 50% 10px 10px / 30% 30% 10px 10px;
+  box-shadow:0 30px 70px -20px rgba(59,35,80,.45),inset 0 0 0 1px var(--line)}
+.arch-body::before{content:"";position:absolute;inset:12px;border:1px solid var(--line);border-radius:inherit;pointer-events:none}
+.has-art ~ .page-inner .arch-body{background:transparent;box-shadow:none}
+.has-art ~ .page-inner .arch-body::before{display:none}
+.deity svg{width:clamp(54px,7vh,80px);height:auto}
+.invocation{margin:0;font-family:var(--f-display);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.parents{margin:0;font-family:var(--f-display);font-size:clamp(13px,1.4vw,15px);letter-spacing:.1em;text-transform:uppercase;color:var(--aub)}
+.card-names{margin:4px 0;display:grid;justify-items:center;font-family:var(--f-display);font-weight:500;font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:.05em}
+.card-names .amp{font-size:.5em}
+#blessing .prose{font-size:clamp(16px,1.4vw,19px)}
+
+/* ---------- P3 Our story ---------- */
+#story .page-bg:not(.has-art){background:#F4E6EC var(--floral-url) center/cover}
+#story .page-bg:not(.has-art)::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(250,244,240,.88),rgba(250,244,240,.55))}
+.story-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;max-width:1200px;margin:0 auto;width:100%}
+.story-text{display:grid;gap:12px;align-content:center}
+.frames{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,2.4vw,32px)}
+.frame{position:relative;width:clamp(130px,16vw,240px);aspect-ratio:3/4.2;padding:7px;background:linear-gradient(135deg,#F7EFD9,#E6C77A 40%,#FBF3DC 60%,#C9A44E);
+  border-radius:999px 999px 8px 8px;box-shadow:0 22px 40px -16px rgba(59,35,80,.45)}
+.frame:nth-child(2){transform:translateY(-22px)}
+.frame img{width:100%;height:100%;object-fit:cover;border-radius:999px 999px 4px 4px}
+.frame .branch{position:absolute;width:85%;left:-34%;bottom:-12%;transform:rotate(8deg);pointer-events:none}
+.frame:nth-child(2) .branch{left:auto;right:-36%;transform:scaleX(-1) rotate(8deg)}
+@media (max-width:820px){
+  .story-inner{grid-template-columns:1fr;align-content:center;justify-items:center;text-align:center;gap:22px}
+  .frame{width:clamp(120px,36vw,170px)}
+}
+
+/* ---------- P4 Countdown ---------- */
+.count{align-content:start;justify-items:center;text-align:center;gap:16px;padding-top:calc(env(safe-area-inset-top,0px) + 15vh)}
+.count-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,24px);width:min(720px,100%)}
+.count-row div{display:grid;gap:4px;justify-items:center;padding:clamp(12px,2.2vw,24px) 4px;background:rgba(58,30,62,.34);
+  border:1px solid rgba(255,240,210,.55);border-radius:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.count-row b{font-family:var(--f-display);font-weight:500;font-size:clamp(32px,5.6vw,68px);line-height:1;color:#FFF8EA;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(90,40,50,.45)}
+.count-row span{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#FFF1DA}
+#countLabel{font-size:14px;text-shadow:0 1px 12px rgba(59,35,80,.7)}
+
+/* ---------- P5/P6 Events ---------- */
+.event-inner{justify-items:start;align-items:center}
+.event-inner.right{justify-items:end}
+.panel{position:relative;width:min(470px,100%);background:rgba(250,246,238,.93) var(--paper-url) center/420px;border-radius:6px;
+  padding:clamp(26px,4vh,40px) clamp(24px,3vw,38px);box-shadow:0 30px 70px -24px rgba(20,8,30,.6);display:grid;gap:12px}
+.panel::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:3px;pointer-events:none}
+.panel.center{justify-items:center;text-align:center}
+.event-inner.left .panel{margin-left:clamp(0px,5vw,80px)}
+.event-inner.right .panel{margin-right:clamp(0px,5vw,80px)}
+.ev-date{margin:0;font-family:var(--f-display);font-weight:500;font-size:clamp(26px,3vw,38px);line-height:1.1;color:var(--aub);letter-spacing:.03em}
+.ev-sub{margin:0;font-family:var(--f-serif);font-style:italic;font-size:19px;color:var(--lav)}
+.muhurtham{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.muhurtham span{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+.muhurtham strong{font-family:var(--f-display);font-weight:500;font-size:clamp(28px,3.4vw,40px);line-height:1}
+.details{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.details dt{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--lav);padding-top:4px;white-space:nowrap}
+.details dd{margin:0;font-family:var(--f-serif);font-size:17px;line-height:1.4;color:var(--aub);min-width:0}
+.details dd small{display:block;font-family:var(--f-sans);font-size:12.5px;color:var(--muted);line-height:1.45}
+.phone{user-select:all;font-variant-numeric:tabular-nums}
+.phone a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(184,145,58,.45)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12px;letter-spacing:.05em;padding:3px 10px;border:1px solid var(--line);border-radius:99px;color:var(--aub-2)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;cursor:pointer;border-radius:99px;
+  padding:11px 18px;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;transition:transform .3s var(--ease),background-position .6s}
+.btn.gold{border:0;color:#2A1838;background:linear-gradient(100deg,#C9A44E,#F2DC9C 50%,#C9A44E);background-size:200% 100%;box-shadow:0 8px 20px -8px rgba(184,145,58,.7)}
+.btn.gold:hover{background-position:100% 0;transform:translateY(-1px)}
+.btn.ghost{border:1px solid var(--gold);background:transparent;color:var(--aub)}
+.btn.ghost:hover{background:rgba(184,145,58,.1)}
+.btn.wide{width:100%}
+#wedding .page-bg::after,#reception .page-bg::after{content:"";position:absolute;inset:0;pointer-events:none}
+#wedding .page-bg::after{background:linear-gradient(270deg,rgba(40,20,40,.3),rgba(40,20,40,0) 50%)}
+#reception .page-bg::after{background:linear-gradient(90deg,rgba(20,10,35,.5),rgba(20,10,35,0) 55%)}
+@media (max-width:719px){
+  .event-inner,.event-inner.right{justify-items:center;align-items:end}
+  .event-inner.left .panel,.event-inner.right .panel{margin:0}
+  .panel{padding:22px 20px;gap:9px}
+  .details{gap:6px 12px}.details dd{font-size:16px}
+  #wedding .page-bg::after,#reception .page-bg::after{background:linear-gradient(0deg,rgba(30,14,40,.45),rgba(30,14,40,0) 50%)}
+}
+
+/* ---------- P7 RSVP ---------- */
+.rsvp-panel{width:min(520px,100%);gap:10px;padding-top:clamp(18px,3vh,30px)}
+.rsvp-panel .emblem{margin-bottom:-6px}
+
+/* ---------- P8 Things to know ---------- */
+.info-inner{align-content:center;justify-items:center;text-align:center;gap:8px;max-width:1080px;margin:0 auto;width:100%;
+  padding-left:calc(var(--gutter) + clamp(40px,5vw,72px));padding-right:calc(var(--gutter-r) + clamp(40px,5vw,72px))}
+.info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px;width:100%;margin-top:18px;text-align:left}
+.info-item{display:grid;gap:6px;align-content:start}
+.info-item svg{width:34px;height:34px}
+.info-item h3{margin:0;font-family:var(--f-display);font-weight:500;font-size:16px;letter-spacing:.08em;color:var(--aub)}
+.info-item p{margin:0;font-family:var(--f-serif);font-size:16px;line-height:1.4;color:var(--aub-2)}
+@media (max-width:980px){.info-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:719px){
+  .info-inner{padding-left:calc(var(--gutter) + 40px);padding-right:calc(var(--gutter-r) + 40px)}
+  .info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:10px}
+  .info-item svg{width:26px;height:26px}.info-item h3{font-size:13px}.info-item p{font-size:13.5px;line-height:1.35}
+}
+
+/* ---------- P9 Finale ---------- */
+.finale-inner{align-content:start;justify-items:center;text-align:center;gap:10px;color:#F7EEFF;padding-top:calc(env(safe-area-inset-top,0px) + 12vh)}
+.finale-inner::before{content:"";position:absolute;left:50%;top:6vh;width:min(760px,130vw);height:56vh;transform:translateX(-50%);z-index:-1;
+  background:radial-gradient(closest-side,rgba(28,14,44,.62),rgba(28,14,44,0));pointer-events:none}
+.finale-line{margin:0;font-family:var(--f-serif);font-style:italic;font-size:clamp(26px,3.4vw,44px);line-height:1.2;text-shadow:0 2px 20px rgba(20,10,30,.6)}
+.signoff{margin:0;font-family:var(--f-display);font-size:clamp(12px,1.3vw,15px);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-hi);text-shadow:0 1px 12px rgba(20,10,30,.6)}
+.hashtag{margin:4px 0 0;font-size:14px;letter-spacing:.12em;color:#EBDDF7}
+
+/* ---------- Sheet (details + RSVP form) ---------- */
+.sheet{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(24,12,34,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sheet-panel{position:relative;width:min(560px,100%);max-height:88svh;overflow:auto;overscroll-behavior:contain;
+  background:var(--ivory) var(--paper-url) center/420px;border-radius:18px 18px 0 0;
+  padding:30px var(--gutter-r) calc(env(safe-area-inset-bottom,0px) + 26px) var(--gutter);box-shadow:0 -20px 50px rgba(20,8,30,.4)}
+@media (min-width:720px){.sheet{align-items:center}.sheet-panel{border-radius:10px;padding:36px 40px}}
+.sheet-close{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.6);font-size:22px;line-height:1;cursor:pointer}
+.sheet-content{display:grid;gap:12px}
+.rsvp-form{display:grid;gap:12px;width:100%;text-align:left;margin-top:4px}
+.fld{display:grid;gap:5px;border:0;padding:0;margin:0;min-width:0}
+.fld > span,.fld legend{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--lav);padding:0}
+.fld input[type=text],.fld input[type=tel],.fld select,.fld textarea{width:100%;font-family:var(--f-serif);font-size:18px;color:var(--aub);
+  background:rgba(255,255,255,.7);border:1px solid rgba(142,111,176,.35);border-radius:6px;padding:9px 12px;min-width:0}
+.fld input:focus-visible,.fld select:focus-visible,.fld textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.checks label{position:relative}
+.checks input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.checks span{display:inline-block;padding:7px 13px;border:1px solid rgba(142,111,176,.4);border-radius:99px;font-size:14px;background:rgba(255,255,255,.55)}
+.checks input:checked + span{background:var(--aub);color:#F7EEFF;border-color:var(--aub)}
+.checks input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+.form-status{margin:0;font-size:14px;color:var(--aub-2);min-height:1.2em}
+.thanks{display:grid;gap:10px;justify-items:center;text-align:center;padding:20px 0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .lantern{display:none}
+}
+
+/* ---------- Scene stages: the art keeps its exact proportions (cover-fit), so text and photos land precisely on it ---------- */
+:root{--r:.5625}
+@media (min-aspect-ratio:1/1){:root{--r:1.7778}}
+.stage{position:absolute;left:50%;top:50%;z-index:0;width:max(100vw,calc(100svh * var(--r)));height:max(100svh,calc(100vw / var(--r)));transform:translate(-50%,-50%);will-change:transform}
+.stage > picture,.stage > picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Blessing text sits inside the carved arch opening; sizes follow the opening's height */
+.arch-text{position:absolute;display:grid;align-content:center;justify-items:center;gap:1.1cqh;text-align:center;container-type:size;padding:0 3%}
+.arch-text .deity svg{width:9cqh;height:9cqh}
+.arch-text .invocation{font-size:clamp(10px,min(1.85cqh,3.3cqw),14px)}
+.arch-text .small-caps{font-size:clamp(9px,1.6cqh,12px)}
+.arch-text .parents{font-size:clamp(10.5px,min(2cqh,3.6cqw),15px)}
+.arch-text .prose{font-size:clamp(14px,min(2.6cqh,4.6cqw),19px);line-height:1.35}
+.arch-text .card-names{font-size:clamp(24px,min(6.2cqh,10.5cqw),52px);margin:.4cqh 0}
+.arch-text .divider{margin:.4cqh auto}
+@media (max-aspect-ratio:1/1){.arch-text{gap:.9cqh}}
+
+/* Couple photos inside the painted ovals */
+.oval{position:absolute;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;box-shadow:inset 0 0 18px rgba(80,50,30,.35)}
+.oval img{width:100%;height:100%;object-fit:cover}
+.story-inner{display:grid;grid-template-columns:minmax(0,40%) 1fr;align-items:center;justify-items:start;max-width:none;padding-left:max(6vw,var(--gutter))}
+.story-text{display:grid;gap:12px;max-width:440px;padding:28px 30px;border-radius:6px;background:linear-gradient(135deg,rgba(250,244,240,.78),rgba(250,244,240,.5));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+@media (max-aspect-ratio:1/1){
+  .story-inner{grid-template-columns:1fr;align-items:start;align-content:start;justify-items:center;text-align:center;padding-left:var(--gutter);padding-top:calc(env(safe-area-inset-top,0px) + 54px)}
+  .story-text{max-width:520px;padding:16px 16px;margin-top:0;gap:8px}
+  .story-text .page-title{font-size:24px}
+  .story-text .prose{font-size:15.5px;line-height:1.42}
+}
+
+/* Gold filigree frame (landing + finale) */
+.gold-frame{position:absolute;inset:0;z-index:2;pointer-events:none}
+.gold-frame svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gold-frame .corner{position:absolute;width:clamp(70px,9vw,130px);height:auto}
+.gold-frame .corner.tl{left:var(--fi);top:var(--fi)}
+.gold-frame .corner.tr{right:var(--fi);top:var(--fi);transform:scaleX(-1)}
+.gold-frame .corner.bl{left:var(--fi);bottom:var(--fi);transform:scaleY(-1)}
+.gold-frame .corner.br{right:var(--fi);bottom:var(--fi);transform:scale(-1,-1)}
+.gold-frame .gf-line{position:absolute;border:1px solid rgba(201,164,78,.9)}
+.gold-frame .gf-line.o{inset:var(--fi)}
+.gold-frame .gf-line.i{inset:calc(var(--fi) + 7px);border-color:rgba(201,164,78,.55)}
+.gold-frame .crest{--cw:clamp(150px,16vw,240px);position:absolute;left:50%;width:var(--cw);top:calc(var(--fi) - var(--cw)*.025);transform:translateX(-50%) scaleY(-1)}
+.gold-frame .crest.b{top:auto;bottom:calc(var(--fi) - var(--cw)*.025);transform:translateX(-50%)}
+.gold-frame .spray{position:absolute;width:clamp(150px,19vw,300px);filter:drop-shadow(0 6px 8px rgba(80,60,20,.18))}
+.gold-frame .spray.tl{left:calc(var(--fi) - 2%);top:calc(var(--fi) - 3%);transform:rotate(132deg) scaleY(-1)}
+.gold-frame .spray.tr{right:calc(var(--fi) - 2%);top:calc(var(--fi) - 3%);transform:rotate(-132deg)}
+.gold-frame{--fi:clamp(12px,1.8vw,26px)}
+@media (max-width:719px){.gold-frame{--fi:10px}.gold-frame .spray{width:42vw}.gold-frame .crest{--cw:130px}.gold-frame .crest.b{display:none}}
+#hero .page-inner{padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
+
+/* Fixes: date vs scroll hint, countdown flamingos removed, corner monogram clash */
+#hero .page-inner{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--nav-h) + 110px)}
+.scroll-hint{bottom:calc(env(safe-area-inset-bottom,0px) + var(--nav-h) + 30px)}
+#countPair{display:none!important}
+.mini-mono{display:none!important}
+.topbar{padding-top:calc(env(safe-area-inset-top,0px) + 30px);padding-right:max(64px,var(--gutter-r))}
+@media (max-width:719px){.topbar{padding-top:0;padding-right:var(--gutter-r)}}
+
+/* ---------- Continuous flow: fixed scenes that dissolve, words that scroll ---------- */
+#scenes{position:fixed;inset:0;z-index:0;overflow:hidden;background:#2A1838}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden}
+.scene.on{opacity:1;visibility:visible}
+#pages{position:relative;z-index:1}
+.page{position:relative;height:100svh;overflow:visible;background:transparent;isolation:auto}
+.page + .page{box-shadow:none}
+.page-shade{display:none}
+/* Photo frames: soft inner bevel and names in gold small caps */
+.oval::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,248,232,.55),inset 0 0 26px rgba(90,60,30,.35);pointer-events:none}
+.oval-cap{position:absolute;transform:translate(-50%,0);margin:0;font-family:var(--f-display);font-size:clamp(11px,1.3vw,18px);letter-spacing:.24em;text-transform:uppercase;
+  color:#8A6420;background:rgba(250,244,236,.85);padding:4px 14px;border-radius:99px;border:1px solid rgba(201,164,78,.55);white-space:nowrap}
+
+/* ---------- Photo frames back to the painted frames only ---------- */
+.oval-cap{display:none!important}
+.oval::after{display:none}
+
+/* ---------- Story card: ivory parchment with carved gold corners ---------- */
+.story-text{position:relative;overflow:visible;text-align:center;justify-items:center;max-width:460px;
+  padding:clamp(34px,5vh,52px) clamp(30px,3.4vw,48px);border-radius:3px;backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:rgba(250,246,238,.94) var(--paper-url) center/420px;box-shadow:0 26px 60px -22px rgba(59,35,80,.5)}
+.story-text::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,164,78,.75);pointer-events:none}
+.story-text::after{content:"";position:absolute;inset:14px;border:1px solid rgba(201,164,78,.35);pointer-events:none}
+.story-text .divider{margin:2px auto 4px}
+.story-text .corner.sc{position:absolute;width:52px;height:52px;pointer-events:none}
+.story-text .sc.tl{left:9px;top:9px}
+.story-text .sc.tr{right:9px;top:9px;transform:scaleX(-1)}
+.story-text .sc.bl{left:9px;bottom:9px;transform:scaleY(-1)}
+.story-text .sc.br{right:9px;bottom:9px;transform:scale(-1,-1)}
+.story-text .sprig{position:absolute;right:-46px;top:-40px;width:150px;transform:rotate(-18deg);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(80,60,20,.18))}
+@media (max-aspect-ratio:1/1){
+  .story-text{padding:26px 24px}
+  .story-text .corner.sc{width:38px;height:38px}
+  .story-text .sprig{width:104px;right:-22px;top:-30px}
+}
+
+/* ---------- Ambient mist over the still palaces ---------- */
+.mist i{position:absolute;left:-60%;width:220%;height:22%;bottom:var(--b,6%);border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(255,236,242,var(--a,.42)) 0%,rgba(255,236,242,0) 70%);filter:blur(14px);
+  animation:mistDrift var(--d,46s) ease-in-out infinite alternate}
+.mist i:nth-child(2){--b:14%;--d:62s;--a:.3;animation-delay:-20s;height:16%}
+.mist i:nth-child(3){--b:-2%;--d:38s;--a:.5;animation-delay:-8s;height:26%}
+.mist.dusk i{background:radial-gradient(ellipse at center,rgba(196,160,220,var(--a,.32)) 0%,rgba(196,160,220,0) 70%)}
+@keyframes mistDrift{from{transform:translateX(-6%)}to{transform:translateX(12%)}}
+@media (min-aspect-ratio:1/1){#countdown + * {} }
+
+/* ---------- Finale: legible sign-off ---------- */
+.finale-inner::before{top:4vh;height:70vh;width:min(980px,140vw);background:radial-gradient(closest-side,rgba(24,12,38,.78),rgba(24,12,38,.35) 60%,rgba(24,12,38,0))}
+.signoff{color:#FCEBC0;font-weight:500;letter-spacing:.18em;text-shadow:0 1px 2px rgba(20,10,30,.9),0 0 22px rgba(20,10,30,.85)}
+.hashtag{color:#F3E8FF;text-shadow:0 1px 2px rgba(20,10,30,.9),0 0 16px rgba(20,10,30,.8)}
+.finale-line{text-shadow:0 2px 4px rgba(20,10,30,.6),0 2px 24px rgba(20,10,30,.8)}
+[data-page="finale"] .page-bg img{object-position:62% 45%}
+@media (min-aspect-ratio:1/1){
+  .count{justify-items:start;text-align:left;align-content:center;padding-top:0;padding-left:max(5vw,var(--gutter))}
+  .count-row{width:min(500px,40vw);gap:12px}
+  .count-row b{font-size:clamp(30px,3.6vw,54px)}
+}
+
+/* ---------- Finale: everything centred and symmetric inside the gold frame ---------- */
+.finale-inner{align-content:center;justify-content:center;gap:14px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 70px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}
+.finale-inner::before{top:50%;transform:translate(-50%,-50%);height:min(78vh,720px)}
+/* The menu steps aside on the framed opening and closing pages */
+.topbar{transition:opacity .6s,transform .6s}
+body.framed .topbar{opacity:0!important;pointer-events:none}
+body.framed .topbar > *{pointer-events:none}
+
+/* ---------- Blessing: words spread evenly from the arch's crown to its base ---------- */
+.arch-text{align-content:space-evenly;gap:0;padding:2% 4% 3%}
+.arch-text .deity svg{width:min(11cqh,30cqw);height:auto}
+.arch-text .invocation{font-size:clamp(10px,min(2.1cqh,3.6cqw),15px)}
+.arch-text .small-caps{font-size:clamp(9px,min(1.75cqh,3.2cqw),13px)}
+.arch-text .parents{font-size:clamp(11px,min(2.3cqh,3.9cqw),16px)}
+.arch-text .prose{font-size:clamp(14px,min(2.9cqh,5cqw),20px)}
+.arch-text .card-names{font-size:clamp(26px,min(7cqh,11cqw),56px)}
+.arch-text .divider{margin:0 auto}
+.arch-text .invocation{font-size:clamp(9.5px,min(2.1cqh,3.1cqw),15px);letter-spacing:.16em;padding:0 6%}
+
+/* ---------- Liquid glass menu ---------- */
+.nav-links{position:relative;isolation:isolate;gap:2px;padding:5px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 45%,rgba(255,255,255,.22));
+  backdrop-filter:blur(20px) saturate(185%) brightness(1.05);-webkit-backdrop-filter:blur(20px) saturate(185%) brightness(1.05);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.2),inset 0 0 18px rgba(255,255,255,.12),0 10px 36px -8px rgba(31,15,46,.35)}
+.nav-links::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%)}
+.nav-links a{position:relative;z-index:1;background:none!important;color:var(--aub);text-shadow:0 1px 0 rgba(255,255,255,.45);transition:color .4s}
+.nav-links .glass-pill{position:absolute;z-index:0;top:5px;left:0;height:calc(100% - 10px);width:0;border-radius:999px;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.32));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -2px 5px rgba(142,111,176,.18),0 4px 14px -4px rgba(59,35,80,.35);
+  backdrop-filter:blur(6px) saturate(160%);-webkit-backdrop-filter:blur(6px) saturate(160%)}
+body.nav-dark .nav-links{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.14));border-color:rgba(255,255,255,.35)}
+body.nav-dark .nav-links a{color:#FFF6EC;text-shadow:0 1px 6px rgba(20,10,30,.6)}
+body.nav-dark .nav-links a.active,body.nav-dark .nav-links a.hover{color:var(--aub);text-shadow:none}
+
+/* ---------- Edge to edge: the art runs under the Dynamic Island and Safari's toolbar ---------- */
+#scenes,#gate,#intro{top:0;bottom:auto;height:100vh;height:100lvh}
+html,body{background:#2A1838}
+
+/* ---------- Seal: the monogram cut-out is ready before the first paint; softer glow ---------- */
+.seal-mono{-webkit-mask:url("assets/monogram.svg") center/contain no-repeat;mask:url("assets/monogram.svg") center/contain no-repeat}
+.seal-glow{background:radial-gradient(circle,rgba(255,236,190,.75) 0%,rgba(255,220,160,.35) 32%,rgba(255,220,160,0) 64%)}
+.bloom{background:radial-gradient(circle at 50% 50%,rgba(255,248,238,.95) 0%,rgba(255,244,232,.85) 35%,rgba(255,240,228,.55) 65%,rgba(255,240,228,.25) 100%)}
+
+/* ---------- Phones and tablets: one page per swipe, lighter effects for a steady 60fps ---------- */
+@media (pointer:coarse){
+  html{scroll-snap-type:y mandatory}
+  .page{scroll-snap-align:start;scroll-snap-stop:always}
+  .lantern{filter:none;box-shadow:0 0 calc(var(--s,20px)*1.1) calc(var(--s,20px)*.3) rgba(255,176,90,.38)}
+  .mist i{filter:none}
+  .count-row div{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(58,30,62,.42)}
+  .story-text{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .clouds .cl{animation-duration:120s}
+  .scene{will-change:opacity}
+}
+
+/* ---------- Things to know fits shorter phone screens ---------- */
+@media (max-width:719px) and (max-height:780px){
+  .info-inner{gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 40px)}
+  .info-inner .page-title{font-size:22px}
+  .info-grid{gap:10px 12px;margin-top:6px}
+  .info-item{gap:3px}
+  .info-item svg{width:22px;height:22px}
+  .info-item h3{font-size:12px}
+  .info-item p{font-size:12.5px;line-height:1.3}
+}
+
+/* ---------- Phones: free, natural scrolling (no page snapping) ---------- */
+@media (pointer:coarse){
+  html{scroll-snap-type:none}
+  .page{scroll-snap-align:none;scroll-snap-stop:normal}
+}
+html,body{transition:background-color .6s ease}
+
+/* ---------- Phones: a clean top on the landing and finale; the champa sprays frame the bottom corners ---------- */
+@media (max-width:719px){
+  .gold-frame .spray{width:40vw}
+  .gold-frame .spray.tl{top:auto;bottom:calc(var(--fi) - 6px);left:calc(var(--fi) - 8px);transform:rotate(-6deg)}
+  .gold-frame .spray.tr{top:auto;bottom:calc(var(--fi) - 6px);right:calc(var(--fi) - 8px);transform:scaleX(-1) rotate(-6deg)}
+  .gold-frame .corner.bl,.gold-frame .corner.br{opacity:0}
+}
+
+/* ---------- Older browsers (iOS < 15.4, older Chrome/Firefox): fall back to vh where svh/lvh are unknown ---------- */
+@supports not (height:1svh){
+  .page,body.locked{height:100vh}
+  .stage{width:max(100vw,calc(100vh * var(--r)));height:max(100vh,calc(100vw / var(--r)))}
+}
+
+/* ---------- Phones and tablets: the art runs edge to edge behind Safari's bars ----------
+   iOS 26 Safari shows the page's own scrolling content through the Dynamic Island strip and under its
+   floating toolbar (once the page is scrolled a little), but paints flat bands over anything fixed at
+   those edges. So on touch screens:
+   - every section is a full screen tall (behind the bars too), so no neighbour peeks in;
+   - between sections a short gap blends one scene into the next (mirrored, softly fading art);
+   - the seal and the film scroll with the page instead of being fixed, on a short runway at the top. */
+.bleed{display:none}
+@media (pointer:coarse){
+  :root{--ph:100lvh;--vis:100svh;--gap:30svh;--runway:72px}
+  body.runway{padding-top:var(--runway)}
+  body.locked{height:auto}
+  #pages{overflow-x:clip}
+  #scenes{display:none}
+  .page{height:var(--ph)}
+  .page + .page{margin-top:var(--gap)}
+  /* the words stay in the part of the screen that Safari's toolbar never covers */
+  .page-inner{height:var(--vis)}
+  .page > .page-bg,.page > .stage{will-change:auto}
+  .stage{width:max(100vw,calc(var(--ph) * var(--r)));height:max(var(--ph),calc(100vw / var(--r)))}
+  /* the seal and the film: part of the page (not fixed), sized to the full screen */
+  #gate,#intro{position:absolute;left:0;right:0;top:var(--runway);bottom:auto;height:var(--ph);touch-action:none}
+  #gate{top:0;height:calc(var(--ph) + var(--runway));padding-top:var(--runway);box-sizing:border-box}
+  #intro .skip{top:calc(env(safe-area-inset-top,0px) + 14px);bottom:auto;right:calc(var(--gutter-r) + 2px)}
+  /* mirrored continuations of each scene, filling the gaps */
+  .bleed{display:block;position:absolute;left:0;right:0;z-index:0;overflow:hidden;pointer-events:none;
+    --ah:var(--ph);--aw:100vw}
+  .bleed.of-stage{--ah:max(var(--ph),calc(100vw / var(--r)));--aw:max(100vw,calc(var(--ph) * var(--r)))}
+  .bleed.down{top:100%;height:var(--gap)}
+  .bleed.up{bottom:100%;height:var(--gap);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.12) 22%,rgba(0,0,0,.45) 48%,rgba(0,0,0,.85) 76%,#000 100%);
+            mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.12) 22%,rgba(0,0,0,.45) 48%,rgba(0,0,0,.85) 76%,#000 100%)}
+  .bleed.up.first{height:calc(var(--runway) + 60px);-webkit-mask-image:none;mask-image:none}
+  .bleed .bleed-art{position:absolute;inset:auto;left:50%;right:auto;width:var(--aw);height:var(--ah);margin-left:calc(var(--aw) / -2);
+    transform:scaleY(-1);will-change:auto;z-index:auto}
+  /* reflected across the page edge: below the page, and above it */
+  .bleed.down .bleed-art{top:calc(var(--ph) / 2 - var(--ah) / 2)}
+  .bleed.up .bleed-art{top:calc(100% - var(--ph) / 2 - var(--ah) / 2)}
+  .bleed picture,.bleed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  /* petals stay just clear of the top and bottom edges so Safari never reads them as a band */
+  #petals{top:12px;bottom:auto;height:calc(100% - 24px)}
+  /* the gold frame sits inside the visible area: below the island, above the toolbar */
+  .gold-frame{top:env(safe-area-inset-top,0px);bottom:max(env(safe-area-inset-bottom,0px),calc(var(--ph) - var(--vis)))}
+  /* the menu floats clear of the edges, and is only as wide as its pill */
+  .topbar{left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);padding:0!important;
+    top:calc(env(safe-area-inset-top,0px) + 22px);bottom:auto}
+  .story-text .page-title .tl-line{display:block}
+}
+@media (pointer:coarse) and (max-width:719px){
+  .topbar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+}
+@supports not (height:1svh){ @media (pointer:coarse){ :root{--ph:100vh;--vis:100vh;--gap:30vh} } }
+
+/* ---------- RSVP button: a slow golden shimmer and glow once the card has appeared ---------- */
+.btn.gold.glow{animation:btnGlow 3.2s ease-in-out infinite}
+@keyframes btnGlow{
+  0%,100%{background-position:0% 0;box-shadow:0 8px 20px -8px rgba(184,145,58,.7),0 0 0 0 rgba(242,220,156,0)}
+  50%{background-position:100% 0;box-shadow:0 10px 26px -8px rgba(184,145,58,.85),0 0 0 7px rgba(242,220,156,.22)}
+}
+@media (prefers-reduced-motion:reduce){.btn.gold.glow{animation:none}}
+
+/* Phones: before the scripts run, the page colour already matches the sky behind the island */
+@media (pointer:coarse) and (max-aspect-ratio:1/1){html,body{background-color:#ac87a9}}
+
+/* ---------- Phones: scenes dissolve through colour (no mirrored art) ----------
+   Each scene's top and bottom edges melt into the scene's own edge colour; the space between two
+   scenes is a soft wash from one colour to the next. Nothing of a neighbouring scene shows while a
+   section fills the screen. */
+.gap{display:none}
+.ev-date .tl-line,.story-text .page-title .tl-line{display:block}
+@media (pointer:coarse){
+  :root{--gap:24svh;--fade:10lvh}
+  .bleed.down,.bleed.up:not(.first){display:none}
+  .gap{display:block;position:absolute;left:0;right:0;z-index:-1;pointer-events:none;
+    top:calc(100% - var(--fade));height:calc(var(--gap) + var(--fade) * 2);
+    background:linear-gradient(to bottom,var(--ga) 0,var(--ga) var(--fade),var(--gb) calc(100% - var(--fade)),var(--gb) 100%)}
+  .page > .page-bg,.page > .stage{
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.55) calc(var(--fade) * .45),#000 var(--fade),#000 calc(100% - var(--fade)),rgba(0,0,0,.55) calc(100% - var(--fade) * .45),transparent 100%);
+            mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.55) calc(var(--fade) * .45),#000 var(--fade),#000 calc(100% - var(--fade)),rgba(0,0,0,.55) calc(100% - var(--fade) * .45),transparent 100%)}
+  /* the landing page keeps its sky crisp behind the island; the last page keeps its lake to the very bottom */
+  .page:first-child > .page-bg,.page:first-child > .stage{
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--fade)),rgba(0,0,0,.55) calc(100% - var(--fade) * .45),transparent 100%);
+            mask-image:linear-gradient(to bottom,#000 calc(100% - var(--fade)),rgba(0,0,0,.55) calc(100% - var(--fade) * .45),transparent 100%)}
+  .page:last-child > .page-bg,.page:last-child > .stage{
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.55) calc(var(--fade) * .45),#000 var(--fade));
+            mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.55) calc(var(--fade) * .45),#000 var(--fade))}
+  /* nothing hangs below the last page, so the end of the invitation sits exactly on screen */
+  .page-fx.lanterns{overflow:hidden}
+  .page:last-child{overflow:clip visible}
+  /* buttons: no transform easing to fight the entrance animations */
+  .btn{transition:background-position .6s}
+}
+@supports not (height:1lvh){ @media (pointer:coarse){ :root{--fade:10vh;--gap:24vh} } }
+
+/* ---------- Countdown: a soft light sweeps across each box as it settles ---------- */
+.count-row div{position:relative;overflow:hidden}
+.count-row div::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,240,214,.38) 50%,transparent 70%);transform:translateX(-130%)}
+.count-row div.sheen::after{animation:boxSheen 1.5s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes boxSheen{to{transform:translateX(130%)}}
+.count-row b{display:block}
+
+/* ---------- RSVP card: room for the button inside the gold border ---------- */
+.rsvp-panel{padding-bottom:clamp(30px,4vh,40px)}
+.rsvp-panel .btn{margin-top:6px}
+
+/* ---------- Landing page on phones: no corner flowers (a clean frame) ---------- */
+@media (max-width:719px){ [data-page="hero"] .gold-frame .spray{display:none} }
+
+/* =====================================================================================================
+   Landing page: the couple's photograph, full screen on phones (a framed portrait card on wide screens),
+   with the names set over its lower part. Layout after the reference invitation the couple chose.
+   ===================================================================================================== */
+.home{--hh:100vh;--hh:100svh;position:relative;z-index:2;height:var(--hh);isolation:isolate;background:#28151f;color:#FBF6EE;will-change:opacity}
+.home-backdrop{position:absolute;inset:0;z-index:0;overflow:hidden;clip-path:inset(0);background:#5a3a30}
+.home-backdrop::before{content:"";position:absolute;inset:-6%;background:url("assets/couple/hero-blur.jpg") center/cover;filter:blur(28px) saturate(1.1);opacity:.9}
+.home-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,24,40,.18),rgba(43,24,40,.42))}
+.home-card{position:absolute;inset:0;z-index:1;overflow:hidden}
+.home-words{position:relative;z-index:2;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 22px) 24px calc(env(safe-area-inset-bottom,0px) + 26px);will-change:transform,opacity}
+.home-photo{position:absolute;inset:0;z-index:0;overflow:hidden;background:#d9b8a6}
+.home-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform-origin:50% 30%;will-change:transform;user-select:none;-webkit-user-select:none}
+/* a warm veil: clear over the faces, deepening behind the words */
+.home{--top:#b2856e;--rw:0px}
+.home-veil{position:absolute;left:0;right:0;bottom:0;top:calc(var(--rw) * -1);z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,var(--top) 0,var(--top) calc(var(--rw) + env(safe-area-inset-top,0px)),rgba(178,133,110,.55) calc(var(--rw) + env(safe-area-inset-top,0px) + 34px),rgba(178,133,110,0) calc(var(--rw) + env(safe-area-inset-top,0px) + 110px)),
+             linear-gradient(180deg,rgba(58,30,40,0) 40%,rgba(52,26,40,.5) 60%,rgba(40,20,32,.86) 82%,#28151f 100%),
+             radial-gradient(ellipse at 50% 30%,transparent 0 24%,rgba(70,38,46,.26) 72%)}
+.home-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font:400 clamp(9px,2.5vw,10px)/1.4 var(--f-sans);letter-spacing:.22em;text-transform:uppercase;color:rgba(251,246,238,.88);text-shadow:0 1px 8px rgba(40,20,30,.45)}
+.home-center{margin-top:auto;text-align:center;padding-bottom:22px;display:grid;justify-items:center}
+.home-dear{margin:0 0 6px;font:italic 400 19px/1.2 var(--f-serif);color:rgba(251,246,238,.92)}
+.home-meta > span{flex:1 1 0;min-width:0;white-space:nowrap;padding-top:2px}
+.home-meta > span:last-child{text-align:right}
+.home-emblem.emblem.small{flex:0 0 auto;width:clamp(96px,27vw,124px);margin:-8px 0 0}
+.home-kicker{margin:0 0 clamp(8px,1.8svh,14px);font:400 10px/1.4 var(--f-sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(251,246,238,.8)}
+.home-names{margin:0 0 clamp(6px,1.4svh,10px);font-family:var(--f-serif);font-weight:400;font-size:clamp(38px,min(13.4vw,7.4svh),62px);line-height:.95;letter-spacing:-.02em;color:#FBF6EE;text-shadow:0 2px 24px rgba(30,14,26,.35)}
+/* two lines, after the reference: "Yaswanth &" / "Rakshitha" */
+.home-names{display:flex;flex-direction:column;align-items:center}
+.home-names > .name{display:block;white-space:nowrap}
+.home-names{perspective:700px}
+.home-names .fc{transform-origin:50% 90%;backface-visibility:hidden}
+.home-emblem .glint{position:absolute;left:50%;top:0;width:60%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;overflow:hidden;pointer-events:none;z-index:3}
+.home-emblem .glint::before{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,251,238,.9) 50%,transparent 60%);transform:translateX(var(--gx,-130%))}
+.home-dear .wd,.home-invite .wd{display:inline-block}
+.home-names .amp{display:block;font-family:var(--f-serif);font-style:italic;font-weight:400;color:var(--gold-hi);font-size:.62em;line-height:1;margin:.02em 0 .06em}
+/* the names in ivory foil: a soft champagne light passes along them now and then */
+.home-names .foil-chars .fc{background-image:linear-gradient(100deg,#FBF6EE 0%,#FBF6EE 38%,#F3DFA8 47%,#FFF8E6 50%,#F3DFA8 53%,#FBF6EE 62%,#FBF6EE 100%)}
+.home-invite{margin:0 0 clamp(8px,1.6svh,12px);font:italic 400 clamp(16px,4.6vw,19px)/1.25 var(--f-serif);color:rgba(251,246,238,.9);text-shadow:0 1px 12px rgba(30,14,26,.4)}
+.home-date{margin:0;white-space:nowrap;font:400 clamp(9.5px,2.8vw,11px)/1.5 var(--f-sans);letter-spacing:.18em;text-transform:uppercase;color:rgba(251,246,238,.86)}
+.home-rsvp{align-self:center;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px 0 20px;border:1px solid rgba(251,246,238,.62);border-radius:99px;
+  color:#FBF6EE;text-decoration:none;font:500 11px/1 var(--f-sans);letter-spacing:.24em;text-transform:uppercase;background:rgba(40,20,32,.28);
+  transition:background .3s,transform .3s}
+.home-rsvp:hover{background:rgba(251,246,238,.18);transform:translateY(2px)}
+.home-rsvp svg{animation:homeBob 2.4s ease-in-out infinite}
+@keyframes homeBob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+/* before the seal opens, everything waits */
+body:not(.ready) .home-meta,body:not(.ready) .home-center > *,body:not(.ready) .home-rsvp{opacity:0}
+
+/* wide screens: the photograph as a portrait card over a soft, blurred copy of itself */
+@media (min-aspect-ratio:3/4){
+  .home-card{inset:auto;left:50%;top:50%;height:min(calc(100svh - 64px),940px);aspect-ratio:2/3;transform:translate(-50%,-50%);border-radius:3px;
+    box-shadow:0 30px 90px rgba(40,18,30,.45),0 0 0 1px rgba(251,246,238,.12)}
+  .home-words{padding:26px 28px 30px}
+  .home-names{font-size:clamp(46px,6.4svh,70px)}
+}
+
+/* gold foil, letter by letter: every letter shows its own slice of one shared foil (see fitFoil) */
+.foil-chars{position:relative;display:inline-block;--p:1}
+.foil-chars .w{display:inline-block;white-space:nowrap}
+.foil-chars .fc{display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;background-repeat:no-repeat;
+  background-image:linear-gradient(100deg,#6E5418 0%,#8A6420 30%,#B8913A 42%,#F6E3A6 50%,#C9A44E 58%,#8A6420 70%,#6E5418 100%);
+  background-size:var(--fw,300%) 100%;background-position:calc(var(--ox,0px) - var(--p) * var(--fw2,0px)) 0;will-change:transform,opacity}
+
+/* phones: the photograph fills the whole screen behind Safari's bars, and reaches up over the short runway above it
+   (so scrolling back to the top never shows a bare strip); the words stay in the visible part */
+@media (pointer:coarse){
+  .home{--hh:var(--ph);--rw:var(--runway)}
+  .home + .page{margin-top:0;background:linear-gradient(#28151f 0,#28151f var(--fade),rgba(40,21,31,0) calc(var(--gap) * 1.7))}
+  .home + .page::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--gap) * 1.7);z-index:1;pointer-events:none;
+    background:linear-gradient(#28151f 0,rgba(40,21,31,.9) 18%,rgba(40,21,31,.62) 42%,rgba(40,21,31,.28) 70%,rgba(40,21,31,0) 100%)}
+}
+@media (pointer:coarse) and (max-aspect-ratio:3/4){
+  .home-card{overflow:visible;bottom:auto;height:var(--ph)}
+  .home-photo{top:calc(var(--rw) * -1)}
+  .home-backdrop{display:none}
+  .home-words{height:var(--vis)}
+}
+/* leaving the landing page, driven by the browser's own scrolling where it can (smooth under the finger on iPhone) */
+@keyframes homeWordsOut{to{opacity:0;transform:translate3d(0,-48px,0)}}
+@keyframes homeCardOut{to{opacity:.32}}
+@supports (animation-timeline:scroll()){
+  @media (pointer:coarse) and (max-aspect-ratio:3/4){
+    .home-words{animation:homeWordsOut linear both;animation-timeline:scroll(root);animation-range:var(--runway) calc(var(--runway) + 36svh)}
+    .home-card{animation:homeCardOut linear both;animation-timeline:scroll(root);animation-range:calc(var(--runway) + 6svh) calc(var(--runway) + 80svh)}
+  }
+}
+
+/* =====================================================================================================
+   The seal: pressed, it glows and dissolves into light; a soft circle of light opens from where it was
+   ===================================================================================================== */
+#gate.iris{-webkit-mask-image:radial-gradient(circle at var(--ix,50%) var(--iy,50%),transparent calc(var(--iris,0) * 92vmax - 16vmax),#000 calc(var(--iris,0) * 92vmax));
+  mask-image:radial-gradient(circle at var(--ix,50%) var(--iy,50%),transparent calc(var(--iris,0) * 92vmax - 16vmax),#000 calc(var(--iris,0) * 92vmax))}
+.seal-img,.seal-mono{will-change:transform,opacity}
+/* =====================================================================================================
+   The seal breaks: a gold hairline runs down the wax, then the two halves fall apart
+   ===================================================================================================== */
+.seal-shard{position:absolute;inset:0;z-index:2;pointer-events:none;will-change:transform,opacity}
+.seal-crack{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;opacity:0;pointer-events:none}
+.seal-crack polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;vector-effect:non-scaling-stroke}
+.seal-crack .shadow{stroke:rgba(52,18,58,.78);stroke-width:1.25}
+.seal-crack .edge{stroke:rgba(255,240,250,.22);stroke-width:.6;transform:translate(.4px,.4px)}
+
+/* =====================================================================================================
+   Event panel listing two events (the receptions in Kadapa and Vizag)
+   ===================================================================================================== */
+.ev-stop{display:grid;gap:7px;padding-top:12px;border-top:1px solid var(--line)}
+.ev-city{margin:0;font-family:var(--f-display);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.ev-when{margin:-2px 0 2px;font-family:var(--f-serif);font-size:19px;line-height:1.25;color:var(--aub)}
+@media (max-width:719px){
+  .ev-stop{gap:5px;padding-top:9px}
+  .ev-when{font-size:17px}
+  .ev-stop .actions .btn{padding-top:8px;padding-bottom:8px}
+}
