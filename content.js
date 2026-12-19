@@ -69,12 +69,15 @@ window.INVITE = {
     {
       id: "vratham", page: "vratham",
       name: "Vratham", city: "Visakhapatnam",
+      title: "Satyanarayana Vratham",                     // the full name, on its own painting and in the RSVP form
       subtitle: "A morning of prayer",
       date: "2027-02-24",
       start: null, end: null, timeText: "Morning",        // PLACEHOLDER: exact time to confirm
-      venue: "Varsha Marina",
-      address: "Sagar Nagar, Visakhapatnam",
-      mapUrl: "https://www.google.com/maps/search/?api=1&query=Varsha+Marina,+Sagar+Nagar,+Visakhapatnam,+Andhra+Pradesh"
+      // The venue is a family residence that is not fixed yet: no Directions button until mapUrl is set
+      venue: "The family residence",
+      address: "Visakhapatnam",
+      venueNote: "Hosted at the family residence in Visakhapatnam. The address will be shared with you closer to the day.",
+      mapUrl: null
     },
     {
       id: "reception_vizag", page: "reception",
@@ -107,7 +110,7 @@ window.INVITE = {
   ],
 
   media: {
-    music: "assets/music/mangalam.m4a", // an original piece (tools/compose_music.py); starts when the guest taps the seal
+    music: "assets/music/seetha-kalyana-vaibhogame.m4a", // Seetha Kalyana Vaibhogame, cut and levelled; starts when the guest taps the seal
     landingSky: { landscape: "assets/gate-vizag-landscape.webp", portrait: "assets/gate-vizag-portrait.webp" }, // behind the seal: the Vizag coast
     waxSeal:  "assets/wax-seal.webp",
     monogram: "assets/monogram.svg",

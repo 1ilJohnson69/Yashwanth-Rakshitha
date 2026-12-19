@@ -206,6 +206,9 @@ p{margin:0}
 .wed .mh{display:inline-block;margin-top:6px;font:500 11px/1 var(--f-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .vr .over{top:8%;text-align:left;right:16%}
 .vr .kick{letter-spacing:.24em}
+.vr .t .pre{display:block;font:italic 400 29px/1.1 var(--f-serif);color:#F2D9A6;margin-bottom:2px}
+.vr .vnote{margin-top:8px;font:300 12.5px/1.5 var(--f-sans);color:rgba(255,245,230,.8);max-width:16em}
+.prose.small{font-size:15px;margin-top:16px}
 .vr .btns{justify-content:flex-start}
 
 

@@ -26,7 +26,7 @@
   const evEnd = (e) => e.end ? when(e.date, e.end) : new Date(evStart(e).getTime() + 3 * 3600e3);
   const dayStamp = (date, plus = 0) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + plus); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
   const cityShort = (c) => c === 'Visakhapatnam' ? 'Vizag' : c;
-  const evLabel = (e) => e.name + (C.events.filter((x) => x.name === e.name).length > 1 ? ` (${cityShort(e.city)})` : '');
+  const evLabel = (e) => (e.title || e.name) + (C.events.filter((x) => x.name === e.name).length > 1 ? ` (${cityShort(e.city)})` : '');
   const byTime = (a, b) => evStart(a) - evStart(b);
   // "Directions" opens Google Maps' route to the venue from wherever the guest is
   const dirUrl = (e) => {
@@ -102,8 +102,15 @@
       + (wedding.muhurtham ? `<p class="when">Muhurtham · ${fmtTime(wedding.muhurtham)}</p>` : `<p class="when">${esc(timeText(wedding))}</p>`)
       + `<p class="where">${esc(wedding.venue)}, ${esc(wedding.city)}</p><div class="btns">${dirBtn(wedding, true)}${calBtn(wedding)}</div>`;
     const vr = byId('vratham');
-    if (vr) $('#evVratham').innerHTML = head(vr) + `<p class="when">${esc(timeText(vr))}</p>`
-      + `<p class="where">${esc(vr.venue)},<br>${esc(vr.address.split(',')[0])}</p><div class="btns">${dirBtn(vr)}${calBtn(vr)}</div>`;
+    if (vr) {
+      const words = (vr.title || vr.name).split(' ');
+      $('#evVratham').innerHTML = `<p class="kick">${esc(fmt(vr.date, { weekday: 'long' }))} · ${esc(dateParts(vr.date).dm)}</p>`
+        + `<p class="t">${words.length > 1 ? `<span class="pre">${esc(words.slice(0, -1).join(' '))}</span>` : ''}${esc(words[words.length - 1])}</p>`
+        + `<p class="when">${esc(timeText(vr))}</p>`
+        + (vr.venueNote ? `<p class="where">At the family residence<br>in ${esc(vr.city)}</p><p class="vnote">The address will be shared with you closer to the day.</p>`
+                        : `<p class="where">${esc(vr.venue)},<br>${esc(vr.address.split(',')[0])}</p>`)
+        + `<div class="btns">${vr.mapUrl ? dirBtn(vr) : ''}${calBtn(vr)}</div>`;
+    }
     $('#evReceptions').innerHTML = events.filter((e) => e.name === 'Reception').map((e) => `<div class="rec">
         <p class="kick">${esc(fmt(e.date, { weekday: 'long' }))} · ${esc(dateParts(e.date).dm)}</p>
         <p class="where">${esc(e.venue)}, ${esc(e.city)}</p>
@@ -335,14 +342,15 @@
     const a = document.createElement('a'); a.href = url; a.download = `${e.id}.ics`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-  const calHTML = (e) => `<p class="eyebrow">${esc(e.name)} · ${esc(cityShort(e.city))}</p>
+  const calHTML = (e) => `<p class="eyebrow">${esc(e.title || e.name)} · ${esc(cityShort(e.city))}</p>
       <h2 class="title">${esc(fmt(e.date, { weekday: 'long' }))}, ${esc(dateParts(e.date).rest)}</h2>
       <p class="prose">${e.muhurtham ? `Muhurtham ${fmtTime(e.muhurtham)}` : esc(timeText(e))} · ${esc(e.venue)}, ${esc(e.city)}</p>
       <div class="cal-actions">
         <a class="btn fill" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener">Google Calendar</a>
         <button class="btn ghost" type="button" data-ics="${esc(e.id)}">Apple / Outlook calendar</button>
-        <a class="btn ghost" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>
-      </div>`;
+        ${e.mapUrl ? `<a class="btn ghost" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>` : ''}
+      </div>
+      ${e.venueNote ? `<p class="prose small">${esc(e.venueNote)}</p>` : ''}`;
 
   /* ---------- Bottom sheet ---------- */
   const sheet = $('#sheet');
