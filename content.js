@@ -107,7 +107,7 @@ window.INVITE = {
   ],
 
   media: {
-    music: null, // e.g. "assets/music.mp3" (starts after the guest taps the seal)
+    music: "assets/music/mangalam.m4a", // an original piece (tools/compose_music.py); starts when the guest taps the seal
     landingSky: { landscape: "assets/gate-vizag-landscape.webp", portrait: "assets/gate-vizag-portrait.webp" }, // behind the seal: the Vizag coast
     waxSeal:  "assets/wax-seal.webp",
     monogram: "assets/monogram.svg",

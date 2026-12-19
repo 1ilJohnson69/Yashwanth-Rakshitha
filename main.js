@@ -310,7 +310,8 @@
       ticking = false;
       const y = Math.max(0, window.scrollY - RUNWAY), h = hero.offsetHeight;
       if (!sdt && !reduce && !G && y <= h) apply(y);
-      bar.classList.toggle('show', revealed && y > h * 0.6);
+      bar.classList.toggle('show', revealed);                       // the music note, from the moment the invitation opens
+      bar.classList.toggle('past', revealed && y > h * 0.6);         // and the RSVP pill once the landing has scrolled away
       if (revealed) setEdges(y > h * 0.55 ? 'paper' : 'sky');
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
@@ -493,6 +494,7 @@
     window.scrollTo(0, RUNWAY);
     fitHero(true); setScrollVars();
     heroIntro();
+    $('#bar').classList.add('show');
   }
 
   if (document.fonts && document.fonts.load) ['500 13px Cinzel', '500 50px "Cormorant Garamond"', 'italic 400 20px "Cormorant Garamond"', '300 14px Jost', '400 15px "Tiro Telugu"']

@@ -27,6 +27,8 @@ Text arrives line by line (GSAP). The falling petals run throughout. Every paint
 
 Built for smooth scrolling on phones: every reveal only moves or fades layers (no masks, blurs or blend modes, which Safari has to repaint), paintings are decoded before they appear, and the landing's scroll motion runs on the browser's compositor where it can (Safari 26 and Chrome, via CSS scroll timelines), with GSAP easing it elsewhere.
 
+**Music:** an original piece made for the invitation (`tools/compose_music.py`, so there's no licence to worry about): a tanpura drone, a bansuri-style flute in Raga Mohanam, a soft mridangam under the theme, and temple bells, about 2 minutes, looping. It starts when the guest taps the seal (phones only allow sound after a tap), and the gold music note in the top corner mutes or resumes it. To use a different track you have the rights to, put it in `assets/music/` and change `media.music` in `content.js`.
+
 It's a static site with no build step. Every push to `main` on GitHub deploys to Vercel.
 
 ## Files
