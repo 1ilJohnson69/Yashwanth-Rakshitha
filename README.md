@@ -4,15 +4,17 @@ A minimal, modern invitation with a traditional touch, made for phones (most gue
 
 The guest taps the wax seal (the same opening as before), and the landing appears through a circle of light:
 
-1. **Landing:** a cloudy watercolour sky. A full-width gopuram rises from the foot of the screen and paints itself in from its base. Then *Srirasthu · Subhamasthu · Avighnamasthu*, the greeting, the names, the invitation and the date float up from behind it and settle above it. On scroll, the sky and the words drift up more slowly than the page, so they slip behind the temple as it grows slightly.
+1. **Landing:** a cloudy watercolour sky. A full-width gopuram rises from the foot of the screen. Then the couple's gold monogram (with a slow shine passing over it), a small gold ornament, the greeting, the names (letter by letter), the invitation and the date float up from behind the temple and settle above it. On scroll, the sky and the words drift up more slowly than the page, so they slip behind the temple as it grows slightly.
 2. **Blessing:** a painted doorway with Sri Ganesha in its arch, then the blessing, both sets of parents and the invitation. The doorway draws itself as a pencil sketch, then its colour washes in. It grows taller (more pillar panels) until the text fits inside.
 3. **Families:** each family photo in a painted frame cut from the doorway's own border. The photo develops from sepia to colour.
 4. **Countdown** to the muhurtham, on a frosted plaque inside a sunlit temple courtyard.
 5. **Celebrations:** the four dates in order, over a sketched gopuram.
 6. **Wedding**, 7. **Vratham**, 8. **Receptions** (Kadapa and Vizag together), each over its painting, with Directions and Add to calendar.
-9. **RSVP** over a white temple at sunrise, 10. **Things to know** and who to call, 11. **Farewell** over a golden lake palace.
+9. **RSVP** over a white temple at sunrise, 10. **Things to know** and who to call, inside a painted maroon frame with three lit lamps (it grows to fit the notes), 11. **Farewell** over a golden lake palace.
 
-A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seams between two paper sections. Each painting arrives once, as it scrolls into view: a wet brush stroke for the full-width paintings, a watercolour bloom for the small ones, and pencil-then-colour for the doorway and the sketched gopuram. The falling petals run throughout.
+A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seam above the families. Each painting arrives once, as it scrolls into view: a sheet of paper with a wet edge slides off the full-width paintings, and the doorway and the sketched gopuram show their pencil lines first, then their colour. Text arrives line by line (GSAP). The falling petals run throughout.
+
+Built for smooth scrolling on phones: every reveal only moves or fades layers (no masks, blurs or blend modes, which Safari has to repaint), paintings are decoded before they appear, and the landing's scroll motion runs on the browser's compositor where it can (Safari 26 and Chrome, via CSS scroll timelines), with GSAP easing it elsewhere.
 
 It's a static site with no build step. Every push to `main` on GitHub deploys to Vercel.
 
@@ -23,7 +25,7 @@ It's a static site with no build step. Every push to `main` on GitHub deploys to
 | `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, the landing, reveals, countdown, calendar, RSVP) |
 | `assets/paint/` | The paintings, prepared for phones: soft painted edges, light backgrounds made white so they melt into the paper, pencil-line layers for the sketch reveal |
 | `assets/` | The seal and its sky, petals, family photos, and `og-image.jpg` (the WhatsApp link preview) |
-| `tools/` | The scripts that made `assets/paint/` from the original images (sky painting, edges, masks, the taller doorways, the photo frame, the mist) |
+| `tools/` | The scripts that made `assets/paint/` from the original images (sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 

@@ -67,6 +67,7 @@
     const map = { groom: C.couple.groom, bride: C.couple.bride, blessing: C.families.blessing, groomParents: C.families.groomParents,
       brideParents: C.families.brideParents, invite: C.families.invite, signoff: C.families.signoff };
     $$('[data-f]').forEach((el) => { const v = map[el.dataset.f]; if (v != null) el.textContent = v; });
+    $$('.names .nm').forEach((el) => { const t = el.textContent; el.setAttribute('aria-label', t); el.innerHTML = [...t].map((c) => `<span class="ch" aria-hidden="true">${esc(c)}</span>`).join(''); });
     // the parents' names break after the mother's name, as on a printed card
     $$('.par').forEach((el) => { el.innerHTML = esc(el.textContent).replace(/ &amp; /, '<br>&amp; '); });
     document.title = `${C.couple.groom} & ${C.couple.bride} · Wedding Invitation`;
@@ -142,6 +143,20 @@
     ins.style.justifyContent = ''; ins.style.gap = '';
   }
 
+  /* ---------- Things to know: the lamp frame grows until the notes fit between its borders ---------- */
+  const THINGS = [1387, 1581, 1775, 1969], T_TOP = 92, T_LAMPS = 940, T_BAND = 194;
+  const FLAMES = [[50.2, 960], [26.2, 1042], [74.6, 1015]];       // in the 780-wide frame, above its bottom part
+  function fitThings() {
+    const sec = $('#info'), ins = $('#thingsInside'), w = sec.clientWidth, s = w / 780;
+    const need = (ins.offsetHeight + 28) / s;
+    let n = 0; while (n < 3 && T_LAMPS + T_BAND * n - T_TOP < need) n++;
+    const img = $('#thingsImg');
+    if (!img.src.endsWith(`things-${n}.webp`)) img.src = `assets/paint/things-${n}.webp`;
+    img.style.aspectRatio = `780 / ${THINGS[n]}`;
+    ins.style.top = `${(T_TOP * s).toFixed(1)}px`;
+    $$('#info .flame').forEach((f, i) => { f.style.left = FLAMES[i][0] + '%'; f.style.top = ((FLAMES[i][1] + T_BAND * n) / THINGS[n] * 100).toFixed(2) + '%'; });
+  }
+
   /* ---------- The landing: a full-width temple, from just under the words to past the foot of the screen ---------- */
   const hero = $('#home'), wordsBox = $('.hero-words'), skyWrap = $('.sky-wrap'), templeWrap = $('.temple-wrap');
   let VH = Math.max(innerHeight, document.documentElement.clientHeight), TT = 0, TH = 0, lastW = 0;
@@ -158,17 +173,44 @@
   /* ---------- Bring things in as they come into view ---------- */
   function watch() {
     const sections = $$('#walk > section:not(.hero)');
+    // each full-width painting sits in a frame with a sheet of paper over it, slid off when it is revealed
+    $$('img.wash').forEach((img) => {
+      const wrap = document.createElement('div'); wrap.className = 'wash-wrap';
+      img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+      const c = document.createElement('i'); c.className = 'cover'; c.setAttribute('aria-hidden', 'true'); wrap.appendChild(c);
+      c.addEventListener('transitionend', () => c.classList.add('gone'), { once: true });
+    });
+    $$('.sketch').forEach((sk) => {
+      const c = document.createElement('i'); c.className = 'cover-x'; c.setAttribute('aria-hidden', 'true'); sk.appendChild(c);
+      c.addEventListener('transitionend', () => c.classList.add('gone'), { once: true });
+    });
+    const staggers = $$('[data-stagger]');
+    if (G && !reduce && !still) document.documentElement.classList.add('gs');
+    const playStagger = (box) => {
+      if (!document.documentElement.classList.contains('gs')) return;
+      const delay = parseFloat(box.dataset.stagger) || 0.2;
+      if (box.hasAttribute('data-whole')) G.fromTo(box, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', delay, clearProps: 'transform' });
+      else G.fromTo(box.children, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out', stagger: 0.09, delay, clearProps: 'transform' });
+    };
     // a drifting band of mist across the seam at the top of every section after the landing
     sections.forEach((s) => { const m = document.createElement('div'); m.className = 'mist'; m.setAttribute('aria-hidden', 'true'); s.prepend(m); });
-    const inner = $$('.doorframe .rise, .fam .rise, .info .rise, .chapter .rise');
+    const inner = $$('.doorframe .rise, .fam .rise');
     if (still) $$('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
     if (still || reduce || !('IntersectionObserver' in window)) {
-      sections.concat(inner).forEach((el) => el.classList.add('go')); $$('.mist').forEach((m) => m.classList.add('live')); return;
+      sections.concat(inner).forEach((el) => el.classList.add('go')); $$('.mist').forEach((m) => m.classList.add('live'));
+      $$('.cover, .cover-x').forEach((c) => c.classList.add('gone')); return;
     }
     // a section's painting is revealed only once it has loaded (or after 4 s, whichever comes first)
-    const ready = (el) => Promise.race([new Promise((r) => setTimeout(r, 4000)),
-      Promise.all($$('img', el).filter((i) => !i.complete).map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })))]);
-    const once = (els, opts) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); ready(e.target).then(() => e.target.classList.add('go')); } }), opts); els.forEach((el) => io.observe(el)); };
+    const loaded = (i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))
+      .then(() => (i.decode ? i.decode().catch(() => {}) : null));
+    const ready = (el) => Promise.race([new Promise((r) => setTimeout(r, 4000)), Promise.all($$('img', el).map(loaded))]);
+    // start loading and decoding a section's paintings well before it arrives, so revealing it never stalls a frame
+    const pre = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { pre.unobserve(e.target); $$('img', e.target).forEach((i) => { i.loading = 'eager'; loaded(i); }); } }), { rootMargin: '120% 0px' });
+    sections.forEach((s) => pre.observe(s));
+    const once = (els, opts) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); ready(e.target).then(() => {
+      e.target.classList.add('go');
+      $$('[data-stagger]', e.target).forEach(playStagger);
+    }); } }), opts); els.forEach((el) => io.observe(el)); };
     once(sections, { threshold: 0.22 });
     once(inner, { threshold: 0.3 });
     // the mist, the stars and the sun glow only move while on screen
@@ -180,33 +222,58 @@
     cd.observe($('#countRow'));
   }
 
-  /* ---------- The landing's entrance, once the seal opens ---------- */
+  /* ---------- The landing's entrance, once the seal opens (GSAP) ----------
+     The sky fades in and the temple rises; then each line floats up from behind the temple and settles,
+     the monogram first; the names arrive letter by letter; a gold shine passes over the monogram. */
   function heroIntro() {
-    const words = $$('.hero .fl');
+    const words = $$('.hero .fl'), temple = $('.hero .temple');
     requestAnimationFrame(() => hero.classList.add('on'));
-    if (reduce || still) { words.forEach((w) => { w.style.transition = 'none'; w.classList.add('up'); }); if (!still) petals.on(); return; }
-    // each line starts behind the body of the temple and floats up to its place, the highest line first
-    setTimeout(() => {
-      const from = TT + TH * 0.3;
-      words.forEach((w) => { let y = 0; for (let el = w; el && el !== hero; el = el.offsetParent) y += el.offsetTop; w.style.setProperty('--fy', `${Math.max(120, from - y)}px`); });
-      words.forEach((w, i) => setTimeout(() => w.classList.add('up'), 1500 + i * 260));
-    }, 30);
-    setTimeout(() => petals.on(), 2900);
+    if (!G || reduce || still) { hero.classList.add('shown'); if (!still) petals.on(); return; }
+    const from = TT + TH * 0.3, top = (el) => { let y = 0; for (let n = el; n && n !== hero; n = n.offsetParent) y += n.offsetTop; return y; };
+    G.set(words, { y: (i, el) => Math.max(120, from - top(el)), opacity: 0 });
+    G.set('.names .ch', { opacity: 0, yPercent: 35 });
+    G.set('.orn i', { scaleX: 0 });
+    G.timeline({ defaults: { overwrite: 'auto' } })
+      .fromTo(temple, { yPercent: 22, opacity: 0, scale: 0.97 }, { yPercent: 0, opacity: 1, scale: 1, duration: 2.2, ease: 'power3.out', transformOrigin: '50% 100%', clearProps: 'transform' }, 0.25)
+      .to(words, { y: 0, duration: 2.4, ease: 'power3.out', stagger: 0.17 }, 1.25)
+      .to(words, { opacity: 1, duration: 1, ease: 'sine.out', stagger: 0.17 }, 1.45)
+      .to('.names .ch', { opacity: 1, yPercent: 0, duration: 0.9, ease: 'power2.out', stagger: 0.035 }, 1.9)
+      .to('.orn i', { scaleX: 1, duration: 1.3, ease: 'expo.out' }, 2.0)
+      .add(() => petals.on(), 2.6)
+      .add(() => G.fromTo('.mono', { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 2.2, ease: 'sine.inOut', repeat: -1, repeatDelay: 5 }), 3.0);
   }
 
-  /* ---------- Scrolling: the sky and the words drift up slower than the page, so the temple rises over them ---------- */
+  /* ---------- Scrolling: the sky and the words drift up slower than the page, so the temple rises over them ----------
+     Where the browser can run scroll-linked animation itself (Safari 26, Chrome), the CSS does it off the main
+     thread, so it stays smooth whatever else is happening. Elsewhere, GSAP eases towards the scroll position. */
+  const sdt = !reduce && window.CSS && CSS.supports('animation-timeline: scroll()');
+  if (sdt) document.documentElement.classList.add('sdt');
+  function setScrollVars() {
+    const r = document.documentElement.style;
+    r.setProperty('--r0', RUNWAY + 'px'); r.setProperty('--r1', (RUNWAY + VH) + 'px');
+    r.setProperty('--sky', (VH * 0.3).toFixed(0) + 'px'); r.setProperty('--wy', (VH * 0.6).toFixed(0) + 'px');
+  }
   function onScroll() {
     const bar = $('#bar');
-    let ticking = false;
+    setScrollVars();
+    let cur = 0, ticking = false;
+    const apply = (y) => {
+      skyWrap.style.transform = `translate3d(0,${(y * 0.3).toFixed(1)}px,0)`;
+      wordsBox.style.transform = `translate3d(0,${(y * 0.6).toFixed(1)}px,0)`;
+      wordsBox.style.opacity = Math.max(0, 1 - y / (VH * 0.55)).toFixed(3);
+    };
+    if (!sdt && !reduce && G) {
+      // ease towards the scroll position every frame: no jumps when scroll events arrive unevenly
+      G.ticker.add(() => {
+        const t = Math.min(Math.max(0, window.scrollY - RUNWAY), hero.offsetHeight);
+        if (Math.abs(t - cur) < 0.1) return;
+        cur += (t - cur) * 0.22; apply(cur);
+      });
+    }
     const update = () => {
       ticking = false;
       const y = Math.max(0, window.scrollY - RUNWAY), h = hero.offsetHeight;
-      if (!reduce && y <= h) {
-        skyWrap.style.transform = `translate3d(0,${(y * 0.3).toFixed(1)}px,0)`;
-        wordsBox.style.transform = `translate3d(0,${(y * 0.6).toFixed(1)}px,0)`;
-        wordsBox.style.opacity = Math.max(0, 1 - y / (VH * 0.5)).toFixed(3);
-        templeWrap.style.transform = `scale(${(1 + Math.min(y / VH, 1) * 0.07).toFixed(4)})`;
-      }
+      if (!sdt && !reduce && !G && y <= h) apply(y);
       bar.classList.toggle('show', revealed && y > h * 0.6);
       if (revealed) setEdges(y > h * 0.55 ? 'paper' : 'sky');
     };
@@ -388,7 +455,7 @@
     document.body.classList.remove('locked');
     setEdges('sky');
     window.scrollTo(0, RUNWAY);
-    fitHero(true);
+    fitHero(true); setScrollVars();
     heroIntro();
   }
 
@@ -503,9 +570,9 @@
   /* ---------- Boot ---------- */
   if (still) document.documentElement.classList.add('still');
   fill();
-  fitArch(); addEventListener('resize', () => { fitArch(); fitHero(); });
-  fitHero(true);
-  if (document.fonts) document.fonts.ready.then(() => { fitArch(); fitHero(true); });
+  const fitAll = (force) => { fitArch(); fitThings(); fitHero(force); setScrollVars(); };
+  fitAll(true); addEventListener('resize', () => fitAll(false));
+  if (document.fonts) document.fonts.ready.then(() => fitAll(true));
   watch();
   onScroll();
   setupRsvp();

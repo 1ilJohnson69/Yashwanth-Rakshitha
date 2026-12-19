@@ -64,7 +64,6 @@ main > section{position:relative}
 .te{font-family:var(--f-te)}
 .h2{margin:8px 0 22px;font:400 34px/1.1 var(--f-serif)}
 .art{display:block;width:100%;height:auto}
-.mult{mix-blend-mode:multiply}
 p{margin:0}
 
 /* Buttons */
@@ -83,24 +82,29 @@ p{margin:0}
 .hero .sky-wrap{position:absolute;inset:0;will-change:transform}
 .hero .sky{position:absolute;inset:-2% -6%;background:url("assets/paint/sky.webp") center top/cover;opacity:0;transition:opacity 1.2s ease;animation:drift 70s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-.hero-words{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:1;text-shadow:0 1px 14px rgba(30,60,110,.35);will-change:transform,opacity}
-.hero .te{font-size:14px;opacity:.95;letter-spacing:.04em}
-.hero .dear{font:italic 400 19px/1 var(--f-serif);margin-top:18px}
-.names{margin:14px 0 0;font:500 50px/.98 var(--f-serif);letter-spacing:.01em}
-.names .amp{font:italic 400 30px/1.2 var(--f-serif);color:#FBE7B5}
-.hero .inv{font:300 14px/1.5 var(--f-sans);letter-spacing:.04em;margin-top:14px}
-.hero .date{font:500 11px/1 var(--f-sans);letter-spacing:.36em;text-transform:uppercase;margin-top:12px;opacity:.92}
+.hero-words{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:1;text-shadow:0 2px 16px rgba(18,44,92,.42);will-change:transform,opacity}
+/* the couple's monogram, in burnished gold with a slow shine passing over it */
+.mono-wrap{width:72px;margin:0 auto;filter:drop-shadow(0 3px 10px rgba(18,44,92,.35))}
+.mono{width:72px;aspect-ratio:1270/1210;background:linear-gradient(115deg,#A8752A 0%,#E2B860 30%,#FFF3CF 46%,#F1CF7E 54%,#B8862F 72%,#8C5E1F 100%);background-size:260% 100%;background-position:100% 0;
+  -webkit-mask:url("assets/monogram.svg") center/contain no-repeat;mask:url("assets/monogram.svg") center/contain no-repeat}
+.hero .orn.fl{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px}
+.orn i{display:block;width:54px;height:1px;background:linear-gradient(90deg,rgba(255,231,173,0),#FFE7AD);transform-origin:100% 50%}
+.orn i:last-child{background:linear-gradient(270deg,rgba(255,231,173,0),#FFE7AD);transform-origin:0 50%}
+.orn b{display:block;width:6px;height:6px;background:#FFE7AD;transform:rotate(45deg);box-shadow:0 0 10px rgba(255,224,150,.8)}
+.hero .dear{font:italic 400 19px/1 var(--f-serif);margin-top:14px;color:#FFFDF7}
+.names{margin:12px 0 0;font:500 50px/.98 var(--f-serif);letter-spacing:.01em;color:#FFEAC0}
+.names .amp{font:italic 400 30px/1.2 var(--f-serif);color:#FFC98A}
+.names .ch{display:inline-block}
+.hero .inv{font:300 14px/1.5 var(--f-sans);letter-spacing:.04em;margin-top:14px;color:#FFFDF7}
+.hero .date{display:inline-block!important;font:500 11px/1 var(--f-sans);letter-spacing:.36em;text-transform:uppercase;margin-top:14px;color:#FFE3A3;padding:8px 6px 8px 14px;border-top:1px solid rgba(255,227,163,.45);border-bottom:1px solid rgba(255,227,163,.45)}
 .hero .temple-wrap{position:absolute;left:0;right:0;top:380px;z-index:2;transform-origin:50% 100%;will-change:transform}
-.hero .temple{display:block;width:100%;height:auto;opacity:0;transform:translateY(24%);
-  -webkit-mask:linear-gradient(to top,#000 45%,transparent 60%) 0 0/100% 300% no-repeat;mask:linear-gradient(to top,#000 45%,transparent 60%) 0 0/100% 300% no-repeat;
-  transition:transform 2s cubic-bezier(.16,.8,.24,1) .35s,opacity .6s ease .35s,-webkit-mask-position 2.2s ease .35s,mask-position 2.2s ease .35s}
+.hero .temple{display:block;width:100%;height:auto;opacity:0;will-change:transform,opacity}
 .hero.on .sky{opacity:1}
-.hero.on .temple{transform:none;opacity:1;-webkit-mask-position:0 100%;mask-position:0 100%}
-.hero .fl{display:block;opacity:0;transform:translateY(var(--fy,260px));transition:transform 2.6s cubic-bezier(.33,0,.15,1),opacity .9s ease .25s}
-.hero .fl.up{opacity:1;transform:none}
+.hero .fl{display:block;opacity:0;will-change:transform,opacity}
+/* without GSAP (or with reduced motion) everything simply appears */
+.hero.shown .temple,.hero.shown .fl{opacity:1}
 /* the foot of the landing melts into the paper of the next section */
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;z-index:1;background:var(--paper) url("assets/paint/paper.jpg");
-  -webkit-mask:linear-gradient(transparent,#000 78%);mask:linear-gradient(transparent,#000 78%);pointer-events:none}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;z-index:1;background:linear-gradient(rgba(248,243,233,0),#F8F3E9 80%);pointer-events:none}
 
 /* 2. The blessing inside the painted doorway */
 .blessing{padding:18px 0 22px;text-align:center}
@@ -126,7 +130,7 @@ p{margin:0}
 .framed .mat img{filter:sepia(.9) saturate(.4) brightness(1.12) contrast(.9);transition:filter 1.8s ease .5s}
 .framed.go .mat img{filter:none}
 /* a small watercolour lotus marks the seam between two paper sections */
-.lotus{display:block;width:120px;margin:-6px auto 18px;mix-blend-mode:multiply;opacity:.9}
+.lotus{display:block;width:120px;margin:-6px auto 18px;opacity:.9}
 
 /* Painted scenes, full width, with text in their open spaces */
 .scene{color:#FFF5E6;text-align:center}
@@ -139,7 +143,7 @@ p{margin:0}
 
 /* 4. The countdown, on a frosted plaque over the courtyard's sunlit floor */
 .count .plaque{left:22px;right:22px;bottom:15%;padding:18px 12px 16px;border-radius:20px;color:var(--ink);
-  background:rgba(251,246,236,.78);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);
+  background:linear-gradient(180deg,rgba(252,248,239,.93),rgba(248,241,228,.9));
   border:1px solid rgba(184,134,47,.35);box-shadow:0 18px 40px -22px rgba(40,25,10,.65)}
 .count .plaque .kick{color:#94661C}
 .nums{display:flex;justify-content:center;gap:20px;margin-top:12px}
@@ -166,7 +170,6 @@ p{margin:0}
 .vr .over{top:8%;text-align:left;right:16%}
 .vr .kick{letter-spacing:.24em}
 .vr .btns{justify-content:flex-start}
-.rv{margin-top:-70px}
 .rv .over{top:12%}
 .rv .t{margin-bottom:4px}
 .rv .rec{padding:16px 0 4px}
@@ -180,7 +183,23 @@ p{margin:0}
 .rs .btn{margin-top:16px;padding:14px 26px}
 .rs .note.done{margin-top:12px;font:italic 400 17px/1.3 var(--f-serif)}
 
-/* 10. Things to know */
+/* 10. Things to know, inside the painted frame with the three lamps */
+.things{color:#F7EBD8}
+.things .over{left:13%;right:13%;padding:0;top:7%}
+.things .kick{color:#E5C27A}
+.things .h2{color:#FBF1DF;margin-bottom:14px}
+.things .tiles{gap:0 18px}
+.things .tile{background:none;border:0;border-top:1px solid rgba(229,194,122,.3);border-radius:0;padding:12px 2px 10px}
+.things .tile b{color:#E5C27A}
+.things .tile p{color:rgba(247,235,216,.86);font-size:12px}
+.things .call{margin:16px 0 0}
+.things .call .kick{color:#E5C27A}
+.things .btn{color:#FBF1DF;border-color:rgba(251,241,223,.6)}
+.flame{position:absolute;width:30%;aspect-ratio:1;margin:-15% 0 0 -15%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,120,.42),rgba(255,160,70,.14) 55%,rgba(255,150,60,0));animation:flick 2.4s ease-in-out infinite alternate;pointer-events:none}
+.flame:nth-of-type(2){animation-delay:-.8s}.flame:nth-of-type(3){animation-delay:-1.5s}
+@keyframes flick{0%{opacity:.55;transform:scale(.92)}35%{opacity:1;transform:scale(1.04)}60%{opacity:.75;transform:scale(.97)}100%{opacity:.95;transform:scale(1.02)}}
+.scene:not(.live) .flame{animation-play-state:paused}
+/* (older) Things to know on paper */
 .info{padding:20px 24px 30px;text-align:center}
 .info .ghats{width:86%;margin:0 auto -6px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-top:4px}
@@ -199,24 +218,28 @@ p{margin:0}
 /* ---------- Motion: each painting arrives once, as it scrolls into view ---------- */
 .rise{opacity:0;transform:translateY(16px);transition:opacity .9s ease var(--d,0s),transform 1.1s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
 .go .rise,.go.rise{opacity:1;transform:none}
-/* watercolour bloom: the painting soaks outward from the middle */
-.bloom{-webkit-mask:url("assets/paint/m-bloom.png") center/0% 0% no-repeat;mask:url("assets/paint/m-bloom.png") center/0% 0% no-repeat;transition:-webkit-mask-size 2.4s cubic-bezier(.3,.6,.25,1),mask-size 2.4s cubic-bezier(.3,.6,.25,1)}
-.go .bloom{-webkit-mask-size:330% 330%;mask-size:330% 330%}
-/* wash: a wet brush stroke travels down the painting */
-.wash{-webkit-mask:url("assets/paint/m-wash.png") 0 100%/100% 300% no-repeat;mask:url("assets/paint/m-wash.png") 0 100%/100% 300% no-repeat;transition:-webkit-mask-position 2.2s cubic-bezier(.45,.05,.3,1),mask-position 2.2s cubic-bezier(.45,.05,.3,1)}
-.go .wash{-webkit-mask-position:0 0;mask-position:0 0}
-/* sketch: pencil lines draw on, then the colour washes in under them */
-.sketch{position:relative}
-.sketch .lines{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(115deg,#000 40%,transparent 60%) 100% 0/300% 100% no-repeat;mask:linear-gradient(115deg,#000 40%,transparent 60%) 100% 0/300% 100% no-repeat;
-  transition:-webkit-mask-position 2s ease-in-out,mask-position 2s ease-in-out,opacity 1.2s ease 2.6s}
-.sketch .colour{opacity:0;transition:opacity 1.6s ease 1.7s}
-.go .sketch .lines{-webkit-mask-position:0 0;mask-position:0 0;opacity:.28}
+/* wash: a sheet of paper with a wet, ragged edge slides off the painting, top to bottom */
+.wash-wrap{position:relative;overflow:hidden}
+.wash-wrap > .cover{position:absolute;left:0;right:0;top:calc(-1 * min(23vw,102px));bottom:0;background:#F8F3E9 url("assets/paint/cover.webp") center top/100% auto no-repeat;
+  transform:translate3d(0,0,0);transition:transform 2.3s cubic-bezier(.45,.05,.25,1);will-change:transform;pointer-events:none}
+.go .wash-wrap > .cover{transform:translate3d(0,100%,0)}
+/* sketch: pencil lines are uncovered left to right, then the colour washes in under them */
+.sketch{position:relative;overflow:hidden}
+.sketch .lines{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s ease 2.8s}
+.sketch .colour{opacity:0;transition:opacity 1.6s ease 1.8s}
+.sketch > .cover-x{position:absolute;top:0;bottom:0;left:-35%;width:135%;background:linear-gradient(90deg,rgba(248,243,233,0),#F8F3E9 26%);
+  transform:translate3d(0,0,0);transition:transform 2s cubic-bezier(.5,.1,.3,1);will-change:transform;pointer-events:none}
+.go .sketch > .cover-x{transform:translate3d(100%,0,0)}
+.go .sketch .lines{opacity:.28}
 .go .sketch .colour{opacity:1}
+.cover.gone,.cover-x.gone{display:none}
+/* text that GSAP brings in line by line starts hidden */
+.gs [data-stagger]:not([data-whole]) > *,.gs [data-whole]{opacity:0}
 /* small living details */
 .spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,236,190,.8);animation:tw 3s ease-in-out infinite;pointer-events:none}
 @keyframes tw{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 .sunglow{position:absolute;left:19.4%;top:87.8%;width:70%;aspect-ratio:1;margin:-35% 0 0 -35%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.55),rgba(255,200,120,.15) 50%,rgba(255,200,120,0));
-  animation:glow 6s ease-in-out infinite alternate;mix-blend-mode:screen;pointer-events:none}
+  animation:glow 6s ease-in-out infinite alternate;pointer-events:none}
 @keyframes glow{from{opacity:.5;transform:scale(.9)}to{opacity:1;transform:scale(1.06)}}
 /* mist across every seam between sections: two layers drifting at different speeds, only while on screen */
 .mist{position:absolute;left:0;right:0;top:-85px;height:170px;z-index:6;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.4s ease}
@@ -253,7 +276,7 @@ p{margin:0}
 .form-status{margin:0;min-height:1.2em;font:italic 400 16px/1.3 var(--f-serif);color:#8A3B2A;text-align:center}
 .sheet-content.done .rsvp-head{display:none}
 .thanks{display:grid;justify-items:center;gap:4px;padding-top:6px}
-.thanks-art{width:150px;mix-blend-mode:multiply;margin-bottom:6px}
+.thanks-art{width:150px;margin-bottom:6px}
 .thanks-summary{margin:10px 0 0;font:500 11px/1.3 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);padding:9px 14px;border:1px solid rgba(184,134,47,.5);border-radius:999px;background:#FFFDF8}
 .thanks-sign{margin:12px 0 0;font:italic 500 24px/1.2 var(--f-serif);color:var(--gold)}
 .thanks-close{margin-top:16px}
@@ -270,13 +293,21 @@ p{margin:0}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .rise,.hero .fl,.hero .temple,.hero .sky,.sketch .colour{opacity:1!important;transform:none!important}
-  .bloom,.wash,.hero .temple,.sketch .lines{-webkit-mask:none!important;mask:none!important}
+  .rise,.hero .fl,.hero .temple,.hero .sky,.sketch .colour,[data-stagger] > *,[data-whole]{opacity:1!important;transform:none!important}
+  .cover,.cover-x{display:none!important}
   .sketch .lines{opacity:.28!important}
   .framed .mat img{filter:none!important}
   .mist{opacity:1!important}
 }
 
+@supports (animation-timeline: scroll()) {
+  .sdt .hero .sky-wrap{animation:pSky linear both;animation-timeline:scroll(root);animation-range:var(--r0,0px) var(--r1,100vh)}
+  .sdt .hero-words{animation:pWords linear both;animation-timeline:scroll(root);animation-range:var(--r0,0px) var(--r1,100vh)}
+  .sdt .hero .temple-wrap{animation:pTemple linear both;animation-timeline:scroll(root);animation-range:var(--r0,0px) var(--r1,100vh)}
+}
+@keyframes pSky{to{transform:translate3d(0,var(--sky,250px),0)}}
+@keyframes pWords{55%{opacity:0}to{transform:translate3d(0,var(--wy,500px),0);opacity:0}}
+@keyframes pTemple{to{transform:scale(1.07)}}
 /* ambient motion pauses when its section is off screen; ?still shows everything at once (for screenshots) */
 .hero.away .sky,.scene:not(.live) .spark,.scene:not(.live) .sunglow{animation-play-state:paused}
 .still *,.still *::before,.still *::after{transition:none!important;animation-play-state:paused!important}

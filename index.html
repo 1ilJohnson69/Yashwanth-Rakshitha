@@ -19,6 +19,7 @@
 <link rel="preload" as="image" href="assets/landing-sky-landscape.jpg" media="(min-aspect-ratio: 1/1)">
 <link rel="preload" as="image" href="assets/paint/sky.webp">
 <link rel="preload" as="image" href="assets/paint/temple.webp">
+<link rel="preload" as="image" href="assets/monogram.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Tiro+Telugu&display=swap">
@@ -53,9 +54,10 @@
   <section class="hero" id="home" aria-label="Welcome">
     <div class="sky-wrap" aria-hidden="true"><div class="sky"></div></div>
     <div class="hero-words">
-      <p class="te fl" lang="te">శ్రీరస్తు · శుభమస్తు · అవిఘ్నమస్తు</p>
+      <div class="mono-wrap fl" aria-hidden="true"><div class="mono"></div></div>
+      <p class="orn fl" aria-hidden="true"><i></i><b></b><i></i></p>
       <p class="dear fl" id="tDear">Dear family &amp; friends,</p>
-      <h1 class="names"><span class="fl" data-f="groom">Yaswanth</span><span class="amp fl">&amp;</span><span class="fl" data-f="bride">Rakshitha</span></h1>
+      <h1 class="names"><span class="fl nm" data-f="groom">Yaswanth</span><span class="amp fl">&amp;</span><span class="fl nm" data-f="bride">Rakshitha</span></h1>
       <p class="inv fl" id="homeInvite">invite you to celebrate their wedding</p>
       <p class="date fl" id="heroDate"></p>
     </div>
@@ -65,9 +67,9 @@
   <!-- 2. The blessing, inside a painted doorway, with Sri Ganesha in its arch -->
   <section class="blessing" id="blessing" aria-label="Blessing">
     <div class="doorframe" id="door">
-      <div class="sketch mult" aria-hidden="true"><img class="art colour" id="archImg" alt="" decoding="async"><img class="lines" id="archLines" alt="" decoding="async"></div>
+      <div class="sketch" aria-hidden="true"><img class="art colour" id="archImg" alt="" decoding="async"><img class="lines" id="archLines" alt="" decoding="async"></div>
       <div class="inside" id="archInside">
-        <img class="ganesha-in mult rise" src="assets/paint/ganesha-sm.webp" alt="Sri Ganesha" loading="lazy" decoding="async">
+        <img class="ganesha-in rise" src="assets/paint/ganesha-sm.webp" alt="Sri Ganesha" loading="lazy" decoding="async">
         <p class="te rise" lang="te" style="--d:.15s">॥ శ్రీ గణేశాయ నమః ॥</p>
         <p class="lead rise" style="--d:.3s" data-f="blessing">With the blessings of our elders</p>
         <p class="par rise" style="--d:.45s" data-f="groomParents"></p>
@@ -89,7 +91,7 @@
   <!-- 4. The countdown, inside the temple courtyard -->
   <section class="scene count" id="countdown" aria-label="Countdown">
     <img class="art wash" src="assets/paint/countdown.webp" alt="" loading="lazy" decoding="async">
-    <div class="over plaque rise" style="--d:1.2s">
+    <div class="over plaque" data-stagger="1.1" data-whole>
       <p class="kick" id="countLabel">Until the temple bells ring</p>
       <div class="nums" id="countRow">
         <div><b id="cD">00</b><span>Days</span></div>
@@ -105,27 +107,27 @@
   <section class="chapter" id="celebrations" aria-label="The celebrations">
     <p class="kick">The celebrations</p>
     <p class="city" id="celRange"></p>
-    <ul class="sched rise" id="sched"></ul>
-    <div class="sketch mult" aria-hidden="true"><img class="art colour" src="assets/paint/celebrations.webp" alt="" loading="lazy" decoding="async"><img class="lines" src="assets/paint/celebrations-lines.webp" alt="" loading="lazy" decoding="async"></div>
+    <ul class="sched" id="sched" data-stagger=".2"></ul>
+    <div class="sketch" aria-hidden="true"><img class="art colour" src="assets/paint/celebrations.webp" alt="" loading="lazy" decoding="async"><img class="lines" src="assets/paint/celebrations-lines.webp" alt="" loading="lazy" decoding="async"></div>
   </section>
 
   <!-- 6. The wedding -->
   <section class="scene wed" id="wedding" aria-label="The wedding">
     <img class="art wash" src="assets/paint/wedding.webp" alt="" loading="lazy" decoding="async">
-    <div class="below rise" style="--d:1.2s" id="evWedding"></div>
+    <div class="below" id="evWedding" data-stagger="1.1"></div>
   </section>
 
   <!-- 7. The vratham -->
   <section class="scene vr" id="vratham" aria-label="The vratham">
     <img class="art wash" src="assets/paint/vratham.webp" alt="" loading="lazy" decoding="async">
-    <div class="over rise" style="--d:1.3s" id="evVratham"></div>
+    <div class="over" id="evVratham" data-stagger="1.2"></div>
   </section>
 
   <!-- 8. Both receptions -->
   <section class="scene rv" id="receptions" aria-label="The receptions">
     <img class="art wash" src="assets/paint/receptions.webp" alt="" loading="lazy" decoding="async">
     <div class="sparks" aria-hidden="true"></div>
-    <div class="over rise" style="--d:1.3s">
+    <div class="over" data-stagger="1.2">
       <p class="kick">Two evenings</p>
       <p class="t gold">Receptions</p>
       <div id="evReceptions"></div>
@@ -134,9 +136,9 @@
 
   <!-- 9. RSVP -->
   <section class="scene rs" id="rsvp" aria-label="RSVP">
-    <img class="art wash mult" src="assets/paint/rsvp.webp" alt="" loading="lazy" decoding="async">
+    <img class="art wash" src="assets/paint/rsvp.webp" alt="" loading="lazy" decoding="async">
     <i class="sunglow" aria-hidden="true"></i>
-    <div class="over rise" style="--d:1s">
+    <div class="over" data-stagger="1">
       <p class="kick">RSVP</p>
       <p class="h">Will you join us?</p>
       <p class="note" id="rsvpLead"></p>
@@ -145,20 +147,22 @@
     </div>
   </section>
 
-  <!-- 10. Things to know -->
-  <section class="info" id="info" aria-label="Things to know">
-    <img class="lotus" src="assets/paint/lotus.webp" alt="" aria-hidden="true">
-    <img class="art mult bloom ghats" src="assets/paint/ghats.webp" alt="" loading="lazy" decoding="async">
-    <p class="kick">Good to know</p>
-    <h2 class="h2">Things to know</h2>
-    <div class="tiles rise" id="infoGrid"></div>
-    <div class="call rise" id="callUs"></div>
+  <!-- 10. Things to know, inside the painted frame with the three lamps -->
+  <section class="scene things" id="info" aria-label="Things to know">
+    <img class="art wash" id="thingsImg" src="assets/paint/things-1.webp" alt="" loading="lazy" decoding="async">
+    <i class="flame" aria-hidden="true"></i><i class="flame" aria-hidden="true"></i><i class="flame" aria-hidden="true"></i>
+    <div class="over" id="thingsInside" data-stagger>
+      <p class="kick">Good to know</p>
+      <h2 class="h2">Things to know</h2>
+      <div class="tiles" id="infoGrid"></div>
+      <div class="call" id="callUs"></div>
+    </div>
   </section>
 
   <!-- 11. Farewell -->
   <section class="scene fin" id="finale" aria-label="See you there">
     <img class="art wash" src="assets/paint/finale.webp" alt="" loading="lazy" decoding="async">
-    <div class="over rise" style="--d:1s">
+    <div class="over" data-stagger="1">
       <p class="h">We can't wait to<br>celebrate with you</p>
       <p class="sig" data-f="signoff"></p>
       <p class="tag" id="finaleTag"></p>
