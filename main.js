@@ -120,7 +120,7 @@
     if (C.rsvp && !C.rsvp.enabled) { $('#openRsvp').hidden = true; $('.bar-rsvp').hidden = true; }
 
     // Things to know, and who to call
-    $('#infoGrid').innerHTML = (C.info || []).map((it) => `<div class="tile"><b>${esc(it.title)}</b><p>${esc(it.text)}</p></div>`).join('');
+    $('#infoGrid').innerHTML = (C.info || []).filter((it) => !['gift', 'tag'].includes(it.icon)).map((it) => `<div class="tile"><b>${esc(it.title)}</b><p>${esc(it.text)}</p></div>`).join('');
     const phones = (C.rsvp && C.rsvp.phones) || [];
     $('#callUs').innerHTML = phones.length ? `<p class="kick">Need a hand? Call us</p><div class="btns">${phones.map((p) => `<a class="btn" href="tel:${esc(p.replace(/[^+\d]/g, ''))}">${esc(p.replace(/^\+91\s*/, ''))}</a>`).join('')}</div>` : '';
     const tag = (C.info || []).find((i) => i.icon === 'tag');
@@ -144,8 +144,8 @@
   }
 
   /* ---------- Things to know: the lamp frame grows until the notes fit between its borders ---------- */
-  // the deepam photo, extended upward into darkness by 700, 820, 940 or 1060 px (at 780 wide)
-  const THINGS = [1660, 1780, 1900, 2020], T_TOP = 96, T_ROOM = 830, T_BAND = 120, FLAME = [82.2, 1103];
+  // the deepam photo, extended upward into darkness by 520, 620, 720 or 820 px (at 780 wide), and below by 170
+  const THINGS = [1650, 1750, 1850, 1950], T_TOP = 96, T_ROOM = 650, T_BAND = 100, FLAME = [82.2, 923];
   function fitThings() {
     const sec = $('#info'), ins = $('#thingsInside'), w = sec.clientWidth, s = w / 780;
     const need = (ins.offsetHeight + 28) / s;
@@ -192,7 +192,10 @@
       if (!document.documentElement.classList.contains('gs')) return;
       const delay = parseFloat(box.dataset.stagger) || 0.2;
       if (box.hasAttribute('data-whole')) G.fromTo(box, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', delay, clearProps: 'transform' });
-      else G.fromTo([...box.children].filter((c) => !c.hasAttribute('data-own')), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out', stagger: 0.09, delay, clearProps: 'transform' });
+      else {
+        const quick = box.hasAttribute('data-quick');
+        G.fromTo([...box.children].filter((c) => !c.hasAttribute('data-own')), { opacity: 0, y: quick ? 12 : 18 }, { opacity: 1, y: 0, duration: quick ? 0.55 : 0.95, ease: 'power3.out', stagger: quick ? 0.05 : 0.09, delay, clearProps: 'transform' });
+      }
     };
     // each painting's own entrance, played once when its section is revealed
     const REVEAL = {

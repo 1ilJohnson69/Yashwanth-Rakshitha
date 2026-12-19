@@ -40,8 +40,16 @@ fg_a[780:] = 1
 rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32)
 yy = np.arange(H, dtype=np.float32)[:, None]
 top = np.clip(yy / (H * 0.075), 0, 1); top = top * top * (3 - 2 * top); top = np.repeat(top, W, 1)   # the hazy sky at the very top fades out
-Image.fromarray(np.dstack([rgb, top * 255]).astype(np.uint8), 'RGBA').save(f'{P}/landing-bg.webp', quality=80, alpha_quality=70, method=6)
-Image.fromarray(np.dstack([rgb, fg_a * 255]).astype(np.uint8), 'RGBA').save(f'{P}/landing-fg.webp', quality=80, alpha_quality=70, method=6)
+# the pool dissolves into the paper below with a soft, irregular watercolour edge, so the page continues the photograph
+def n1(sc, seed):
+    g = np.random.default_rng(seed).random(int(W / sc) + 3).astype(np.float32)
+    return cv2.resize(g[None, :], (W, 1), interpolation=cv2.INTER_CUBIC)[0]
+depth = H * (0.2 + 0.07 * (n1(70, 3) * 0.65 + n1(20, 4) * 0.35))           # 20-27% of the height, varying across
+bot = np.clip((H - 1 - yy) / depth[None, :], 0, 1)
+blot = cv2.GaussianBlur(np.random.default_rng(6).random((H, W)).astype(np.float32), (0, 0), 8); blot = (blot - blot.mean()) / blot.std()
+bot = np.clip(bot + blot * 0.07 * (bot < 1) * (bot > 0), 0, 1); bot = bot * bot * (3 - 2 * bot)
+Image.fromarray(np.dstack([rgb, top * bot * 255]).astype(np.uint8), 'RGBA').save(f'{P}/landing-bg.webp', quality=80, alpha_quality=70, method=6)
+Image.fromarray(np.dstack([rgb, fg_a * bot * 255]).astype(np.uint8), 'RGBA').save(f'{P}/landing-fg.webp', quality=80, alpha_quality=70, method=6)
 sky = img[:24].reshape(-1, 3).mean(0)[::-1]
 print('sky colour at the top of the photo: #%02x%02x%02x' % tuple(int(c) for c in sky))
 

@@ -108,7 +108,7 @@ window.INVITE = {
 
   media: {
     music: null, // e.g. "assets/music.mp3" (starts after the guest taps the seal)
-    landingSky: { landscape: "assets/gate-vizag-landscape.jpg", portrait: "assets/gate-vizag-portrait.jpg" }, // behind the seal: the Vizag coast
+    landingSky: { landscape: "assets/gate-vizag-landscape.webp", portrait: "assets/gate-vizag-portrait.webp" }, // behind the seal: the Vizag coast
     waxSeal:  "assets/wax-seal.webp",
     monogram: "assets/monogram.svg",
     petals:   "assets/petals-sheet.webp"  // 3 x 2 grid of petals

@@ -59,8 +59,17 @@ h, w = f.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
 vig = 1 - 0.28 * np.clip(np.hypot((xx - w * .52) / (w * .75), (yy - h * .5) / (h * .7)) - 0.35, 0, 1)
 f = np.clip(f * vig[..., None], 0, 1)
 out = (f * 255).astype(np.uint8)
-cv2.imwrite('assets/gate-vizag-portrait.jpg', out[:, 230:821], [cv2.IMWRITE_JPEG_QUALITY, 84])
-cv2.imwrite('assets/gate-vizag-landscape.jpg', cv2.resize(out[300:940, :], (1280, 800), interpolation=cv2.INTER_CUBIC), [cv2.IMWRITE_JPEG_QUALITY, 84])
+def enhance(bgr, scale, seed=5):
+    # the original is 1024 x 1280: a phone needs about twice that, so enlarge carefully and restore crispness
+    den = cv2.fastNlMeansDenoisingColored(bgr, None, 3, 3, 7, 21)                 # lift the JPEG blockiness first
+    up = cv2.resize(den, None, fx=scale, fy=scale, interpolation=cv2.INTER_LANCZOS4)
+    det = cv2.detailEnhance(up, sigma_s=8, sigma_r=0.12)                          # edge-aware local detail
+    up = cv2.addWeighted(up, 0.55, det, 0.45, 0)
+    bl = cv2.GaussianBlur(up, (0, 0), 1.5); up = cv2.addWeighted(up, 1.55, bl, -0.55, 0)   # crisp edges
+    grain = np.random.default_rng(seed).normal(0, 2.4, up.shape[:2]).astype(np.float32)[..., None]
+    return np.clip(up.astype(np.float32) + grain, 0, 255).astype(np.uint8)
+Image.fromarray(cv2.cvtColor(enhance(out[:, 230:821], 2), cv2.COLOR_BGR2RGB)).save('assets/gate-vizag-portrait.webp', quality=84, method=6)
+Image.fromarray(cv2.cvtColor(enhance(out[300:940, :], 1.5, 6), cv2.COLOR_BGR2RGB)).save('assets/gate-vizag-landscape.webp', quality=84, method=6)
 top = out[:30, 230:821].reshape(-1, 3).mean(0)[::-1]; print('gate top colour #%02x%02x%02x' % tuple(int(c) for c in top))
 topL = out[300:330].reshape(-1, 3).mean(0)[::-1]; print('gate landscape top #%02x%02x%02x' % tuple(int(c) for c in topL))
 
@@ -68,11 +77,14 @@ topL = out[300:330].reshape(-1, 3).mean(0)[::-1]; print('gate landscape top #%02
 gn = np.asarray(Image.open(f'{SRC}/ganesha2.jpg').convert('RGB')).astype(np.float32)
 bg = np.median(np.concatenate([gn[20:60, 40:120].reshape(-1, 3), gn[-60:-20, 40:120].reshape(-1, 3), gn[20:60, -120:-40].reshape(-1, 3)]), 0)
 gn = np.clip(gn * 255 / bg, 0, 255)
-gn = gn[40:1150, 60:790]                                                # the figure, its halo and the splashes
-hh = gn.shape[0]; fade = np.clip((np.arange(hh) - hh * 0.84) / (hh * 0.16), 0, 1)[:, None, None]
-gn = gn * (1 - fade) + 255 * fade
+gn = gn[0:1180, 30:800]                                                 # the figure, its whole halo and the splashes
 gn = cv2.resize(gn, (584, round(gn.shape[0] * 584 / gn.shape[1])), interpolation=cv2.INTER_AREA)
-webp(to_alpha(gn), f'{P}/ganesha-sm.webp', 76); print('ganesha', gn.shape)
+ga = to_alpha(gn)
+hh, ww = ga.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
+soft = lambda t: np.clip(t, 0, 1) ** 1.5
+edge = soft(yy / (hh * 0.05)) * soft((hh - yy) / (hh * 0.2)) * soft(xx / (ww * 0.06)) * soft((ww - xx) / (ww * 0.06))
+ga[..., 3] *= edge
+webp(ga, f'{P}/ganesha-sm.webp', 76); print('ganesha', gn.shape)
 
 # 3. The kalyanam for the wedding: website, logo and Telugu lines painted out of the cream sky
 k = cv2.imread(f'{SRC}/kalyanam.jpg')
@@ -92,8 +104,16 @@ leaves = cv2.dilate((diff > 14).astype(np.uint8) * (~region).astype(np.uint8), n
 sky_region = cv2.GaussianBlur(sky_region * (1 - leaves), (0, 0), 12)
 grain = (np.random.default_rng(3).random(kf.shape[:2]).astype(np.float32)[..., None] - 0.5) * 3
 k = np.clip(kf * (1 - sky_region[..., None]) + (sky + grain) * sky_region[..., None], 0, 255).astype(np.uint8)
-kr = cv2.cvtColor(k, cv2.COLOR_BGR2RGB)
-kr = cv2.resize(kr, (780, round(1280 * 780 / 1024)), interpolation=cv2.INTER_AREA).astype(np.float32)
+kr = cv2.cvtColor(k, cv2.COLOR_BGR2RGB).astype(np.float32)
+EXT = 490                                                                 # rows of sky added above (at 1024 wide)
+row0 = cv2.GaussianBlur(kr[:24].mean(0, keepdims=True), (0, 0), 30)
+row1 = cv2.GaussianBlur(kr[120:144].mean(0, keepdims=True), (0, 0), 30)
+t = np.linspace(1, 0, EXT, dtype=np.float32)[:, None, None]               # 1 at the new top, 0 where the painting begins
+up = np.clip(row0 + (row0 - row1) * t * (EXT / 120) * 0.35, 0, 255)        # the gentle gradient continues, a little lighter
+up = up + (np.random.default_rng(4).random((EXT, kr.shape[1], 1)).astype(np.float32) - 0.5) * 3
+kr = np.concatenate([up, kr])
+kr = cv2.resize(kr, (780, round(kr.shape[0] * 780 / 1024)), interpolation=cv2.INTER_AREA).astype(np.float32)
+print('wedding: lamps at %.1f%%, homam at %.1f%%' % ((1065 + EXT) / (1280 + EXT) * 100, (1190 + EXT) / (1280 + EXT) * 100))
 a = ragged_alpha(kr.shape[0], 780, 60, 100, 57)
 webp(np.dstack([kr, a * 255]), f'{P}/wedding.webp')
 gk = kr.mean(2, keepdims=True)
@@ -113,17 +133,26 @@ d = cv2.resize(d, (780, round(1280 * 780 / 1040)), interpolation=cv2.INTER_AREA)
 PH = d.shape[0]
 prof = cv2.GaussianBlur(d[:60].mean(0, keepdims=True), (0, 0), 40)  # the colour along the photo's top edge, softened
 deep = np.array([12, 8, 6], np.float32)
-for n, E in enumerate((700, 820, 940, 1060)):
+LOW = 170                                                                 # darkness added below the photo
+last = cv2.GaussianBlur(d[-40:].mean(0, keepdims=True), (0, 0), 30)
+for n, E in enumerate((520, 620, 720, 820)):
     y = np.arange(E, dtype=np.float32)[:, None, None] / E
     ext = deep * (1 - y ** 2) + prof * (y ** 2)                         # darkness above, easing into the photo
     grain = (np.random.default_rng(n).random((E, 780, 1)).astype(np.float32) - 0.5) * 4
-    img = np.concatenate([ext + grain, d])
-    B = 140                                                              # blend the seam
+    yb = np.arange(LOW, dtype=np.float32)[:, None, None] / LOW
+    below = last * (1 - yb) ** 1.4 + deep * (1 - (1 - yb) ** 1.4)
+    below = below + (np.random.default_rng(20 + n).random((LOW, 780, 1)).astype(np.float32) - 0.5) * 4
+    img = np.concatenate([ext + grain, d, below])
+    B = 140                                                              # blend the seam above
     w = np.linspace(0, 1, B, dtype=np.float32)[:, None, None]
     img[E:E + B] = (prof + (np.random.default_rng(9).random((B, 780, 1)) - .5) * 4) * (1 - w) + d[:B] * w
-    a = ragged_alpha(img.shape[0], 780, 60, 90, 70 + n)
+    B2 = 50                                                              # and the seam below
+    w2 = np.linspace(0, 1, B2, dtype=np.float32)[:, None, None]
+    s0 = E + PH - B2
+    img[s0:s0 + B2] = d[-B2:] * (1 - w2) + below[:1] * w2
+    a = ragged_alpha(img.shape[0], 780, 60, 70, 70 + n)
     webp(np.dstack([img, a * 255]), f'{P}/deepam-{n}.webp', 76)
-    print('deepam', n, img.shape[0])
+    print('deepam', n, img.shape[0], 'flame at', E + round(0.42 * PH))
 
 # 5. The couple's portrait, out of its screenshot border
 c = np.asarray(Image.open(f'{SRC}/couple.jpg').convert('RGB'))
