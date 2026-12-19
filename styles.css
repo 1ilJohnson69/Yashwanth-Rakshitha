@@ -203,7 +203,13 @@ p{margin:0}
 
 
 /* 9. RSVP */
-.rs .over{top:8%;color:var(--ink)}
+/* 9. RSVP: the invitation to reply, then the musicians */
+.rsvp-sec{padding-bottom:26px}
+.rsvp-sec .note{font:300 13px/1.5 var(--f-sans);color:var(--soft);margin-top:4px}
+.rsvp-sec .btn{margin-top:16px;padding:14px 26px}
+.rsvp-sec .note.done{margin-top:12px;font:italic 400 17px/1.3 var(--f-serif)}
+.stage.musicians{margin-top:22px}
+html:not(.gs) .layer.sepia{display:none}
 .rs .h{font:400 38px/1.05 var(--f-serif);margin:8px 0}
 .rs .note{font:300 13px/1.5 var(--f-sans);color:var(--soft)}
 .rs .btn{margin-top:16px;padding:14px 26px}
@@ -344,7 +350,7 @@ html:not(.gs) .things .flame{opacity:.85}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rise,.hero .fl,.hero .temple,.hero .bgimg,.hero .sky,.sketch .colour,[data-stagger] > *,[data-whole]{opacity:1!important;transform:none!important}
-  .cover,.cover-x,.cloud,.layer.dim,.layer.dark,.layer.dawn,.layer.dusk{display:none!important}
+  .cover,.cover-x,.cloud,.layer.dim,.layer.dark,.layer.dawn,.layer.dusk,.layer.sepia{display:none!important}
   .drawing .colour{opacity:1!important}.drawing .svg-host{display:none!important}
   .sketch .lines{opacity:.28!important}
   .framed .mat img{filter:none!important}

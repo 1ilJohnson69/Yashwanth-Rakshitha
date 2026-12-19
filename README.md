@@ -10,7 +10,7 @@ The guest taps the wax seal, which sits over an aerial photo of the Vizag coast 
 4. **Countdown** to the muhurtham, on a frosted plaque inside a sunlit temple courtyard.
 5. **Celebrations:** the four dates in order, over a sketched gopuram.
 6. **Wedding** (the Sita-Rama kalyanam, with the details in its open sky), 7. **Vratham**, 8. **Receptions** (Kadapa and Vizag together, on paper over an ink-and-watercolour drawing of the Radisson Blu Resort), each over its painting, with Directions and Add to calendar.
-9. **RSVP** over the sepia ghats at sunset, with lamps floating on the water, 10. **Things to know** and who to call, on the darkness above a lit brass peacock deepam (the photo extends upward to fit the notes), 11. **Farewell** over a golden lake palace.
+9. **RSVP** with a photo of the nadaswaram and thavil below it, its edges dissolving into the paper, 10. **Things to know** and who to call, on the darkness above a lit brass peacock deepam (the photo extends upward to fit the notes), 11. **Farewell** over a golden lake palace.
 
 A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seam above the families. Each painting has its own entrance, played once as it scrolls into view:
 - the doorway shows its pencil lines first, then its colour; the family photos develop from sepia;
@@ -19,7 +19,7 @@ A band of slowly drifting mist runs across every seam between sections, and a sm
 - the wedding's kalyanam starts dim and light shafts flood it, with the homam and the two lamps glowing;
 - the vratham (toned down, so it doesn't outshine the others) is revealed by a wet wash, then warm lights drift up through the dark;
 - the receptions' Radisson Blu Resort is drawn stroke by stroke, then coloured, like the gopuram;
-- the RSVP's ghats come out of the dusk as the sun glows, and the lamps on the water light one by one;
+- the RSVP photo of the musicians develops from a sepia print into colour;
 - Things to know is washed in and the deepam's flame lights;
 - the farewell's mist lifts off the lake and the wax seal with the couple's monogram is pressed on the letter.
 
@@ -36,7 +36,7 @@ It's a static site with no build step. Every push to `main` on GitHub deploys to
 | `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, the landing, reveals, countdown, calendar, RSVP) |
 | `assets/paint/` | The paintings, prepared for phones: soft painted edges, light backgrounds made white so they melt into the paper, pencil-line layers for the sketch reveal |
 | `assets/` | The seal and its sky, petals, family photos, and `og-image.jpg` (the WhatsApp link preview) |
-| `tools/` | The scripts that made `assets/paint/` from the original images (`prep_radisson.py`: the watercolour of the Radisson Blu Resort and its pen strokes; `prep_final.py`: the RSVP ghats and the toned-down vratham; sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, each section's reveal layers in `prep_reveals.py`, and `prep_round4.py`: the Vizag gate photo, the watercolour Ganesha, the kalyanam with its printed text painted out, the deepam and the couple's portrait) |
+| `tools/` | The scripts that made `assets/paint/` from the original images (`prep_radisson.py`: the watercolour of the Radisson Blu Resort and its pen strokes; `prep_final.py`: the RSVP musicians and the toned-down vratham; sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, each section's reveal layers in `prep_reveals.py`, and `prep_round4.py`: the Vizag gate photo, the watercolour Ganesha, the kalyanam with its printed text painted out, the deepam and the couple's portrait) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 

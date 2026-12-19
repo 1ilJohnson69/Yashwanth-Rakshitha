@@ -216,11 +216,10 @@
           .to(dim, { opacity: 0, duration: 2.6, ease: 'power2.inOut', onComplete: () => dim.remove() }, 0.5)
           .to(rays, { opacity: 0.3, duration: 1.8, ease: 'sine.inOut' }, 1.9);
       },
-      dusk(st) {     // RSVP: the ghats come out of the dusk as the sun glows; the lamps on the water light one by one (CSS)
-        const dusk = $('.dusk', st), sun = $('.sunglow', st);
-        G.timeline()
-          .fromTo(sun, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 2.4, ease: 'power2.out' }, 0.1)
-          .to(dusk, { opacity: 0, duration: 2.6, ease: 'power1.inOut', onComplete: () => dusk.remove() }, 0.3);
+      develop(st) {  // RSVP: the musicians' photo develops from a sepia print into colour, settling as it does
+        const sep = $('.sepia', st), art = $('.art', st);
+        G.fromTo(art, { scale: 1.05 }, { scale: 1, duration: 2.8, ease: 'power2.out', clearProps: 'transform' });
+        G.to(sep, { opacity: 0, duration: 2.2, ease: 'power1.inOut', delay: 0.5, onComplete: () => sep.remove() });
       }
     };
     // the celebrations' line drawing is fetched once and laid over its painting

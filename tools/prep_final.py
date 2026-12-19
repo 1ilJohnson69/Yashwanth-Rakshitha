@@ -1,5 +1,5 @@
 # The last round of paintings (run from the repository root: python3 tools/prep_final.py SRC_PAINTINGS)
-#   - RSVP: the sepia ghats at sunset with lamps floating on the water (the Hindi words on the wall painted out)
+#   - RSVP: the nadaswaram and thavil, its edges dissolving into the paper
 #   - Vratham: the kalasam painting toned down (less saturated, a little darker) so it no longer outshines the others
 import numpy as np, cv2, sys
 from PIL import Image
@@ -19,32 +19,27 @@ def ragged(rgb, top, bottom, seed=1):
         t = np.clip(t + g * 0.10 * (t < 1) * (t > 0), 0, 1); al = np.minimum(al, t * t * (3 - 2 * t))
     rim = np.clip(1 - np.abs(al - 0.55) / 0.25, 0, 1) * 0.10
     return np.dstack([np.clip(rgb * (1 - rim[..., None]), 0, 255), al * 255])
-def save(arr, path, q=78):
-    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGBA').save(path, quality=q, alpha_quality=60, method=6)
+def save(arr, path, q=78, aq=60):
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGBA').save(path, quality=q, alpha_quality=aq, method=6)
 
-# 1. RSVP: the ghats at sunset
-k = cv2.imread(f'{SRC}/68.jpg')                                        # 941 x 1672
-g = cv2.cvtColor(k, cv2.COLOR_BGR2GRAY).astype(np.int16)
-box = np.zeros(g.shape, bool); box[1018:1098, 798:934] = True
-text = box & (cv2.medianBlur(g.astype(np.uint8), 21).astype(np.int16) - g > 22)
-mask = cv2.dilate(text.astype(np.uint8), np.ones((5, 5), np.uint8)) * 255
-k = cv2.inpaint(k, mask, 6, cv2.INPAINT_TELEA)
-kf = k.astype(np.float32)
-grain = cv2.GaussianBlur(np.random.default_rng(2).random(g.shape).astype(np.float32), (0, 0), 0.8)
-mk = cv2.GaussianBlur(mask.astype(np.float32) / 255, (0, 0), 2)[..., None]
-kf = kf + (grain[..., None] - 0.5) * 14 * mk                            # the repaired wall keeps its grain
-rgb = cv2.cvtColor(np.clip(kf, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB).astype(np.float32)
-rgb = cv2.resize(rgb, (780, round(rgb.shape[0] * 780 / rgb.shape[1])), interpolation=cv2.INTER_AREA)
-save(ragged(rgb, 70, 90, 68), f'{P}/rsvp.webp')
-dusk = rgb * 0.42 + np.array([10, 8, 14], np.float32)                   # before the lamps are lit
-save(np.dstack([dusk, ragged(rgb, 70, 90, 68)[..., 3]]), f'{P}/rsvp-dusk.webp', 72)
-# where the little flames float, for their glows
-hsv = cv2.cvtColor(k, cv2.COLOR_BGR2HSV)
-fl = ((hsv[..., 2] > 215) & (hsv[..., 1] > 70) & (hsv[..., 0] < 40)).astype(np.uint8)
-fl[:1150] = 0
-n, lab, st, cen = cv2.connectedComponentsWithStats(cv2.dilate(fl, np.ones((3, 3), np.uint8)))
-spots = sorted([(int(st[i][4]), cen[i][0] / k.shape[1] * 100, cen[i][1] / k.shape[0] * 100) for i in range(1, n) if 12 < st[i][4] < 2500], reverse=True)[:9]
-print('flames (x%, y%):', [(round(x, 1), round(y, 1)) for _, x, y in sorted(spots, key=lambda s: s[2])])
+# 1. RSVP: the nadaswaram and thavil (mangala vaadyam), its edges dissolving into the paper on every side,
+#    and a sepia print of it for the reveal (it develops into colour). The photo is passed as a second argument.
+mu = cv2.cvtColor(cv2.imread(sys.argv[2]), cv2.COLOR_BGR2RGB)[:, 268:1248]     # the players, the drum and the pipe; the microphone left out
+mu = cv2.resize(mu, (780, round(mu.shape[0] * 780 / mu.shape[1])), interpolation=cv2.INTER_AREA).astype(np.float32)
+bl = cv2.GaussianBlur(mu, (0, 0), 1.1); mu = np.clip(mu * 1.3 - bl * 0.3, 0, 255)  # a little crisper
+mh, mw = mu.shape[:2]
+yy, xx = np.mgrid[0:mh, 0:mw].astype(np.float32)
+blot = cv2.GaussianBlur(np.random.default_rng(31).random((mh, mw)).astype(np.float32), (0, 0), 26); blot = (blot - blot.mean()) / blot.std()
+def side(d, depth, seed):
+    return np.clip(d / depth + blot * 0.11, 0, 1)
+e = np.minimum.reduce([side(xx, mw * 0.09, 1), side(mw - 1 - xx, mw * 0.09, 2), side(yy, mh * 0.12, 3), side(mh - 1 - yy, mh * 0.14, 4)])
+corner = np.clip(1 - np.clip(np.hypot((xx / mw - 0.5) / 0.62, (yy / mh - 0.5) / 0.66) - 0.62, 0, 1) * 2.2, 0, 1)   # rounder corners
+al = cv2.GaussianBlur((e * e * (3 - 2 * e)) * corner, (0, 0), 2.5)          # a soft, slightly irregular feather
+save(np.dstack([mu, al * 255]), f'{P}/rsvp.webp', 82, 100)   # a smooth feather needs a finely kept alpha
+g = mu.mean(2, keepdims=True)
+sep = np.clip(g * np.array([1.07, 0.95, 0.78], np.float32) + np.array([14, 6, -6], np.float32), 0, 255)
+save(np.dstack([sep, al * 255]), f'{P}/rsvp-sepia.webp', 72, 100)
+print('rsvp', mu.shape[:2])
 
 # 2. Vratham, toned down
 v = cv2.cvtColor(cv2.imread(f'{SRC}/58.jpg'), cv2.COLOR_BGR2RGB).astype(np.float32)
