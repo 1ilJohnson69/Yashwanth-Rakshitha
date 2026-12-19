@@ -207,21 +207,23 @@
     const at = (ms, fn) => (reduce ? fn() : setTimeout(fn, ms));
     const on = (sel) => $$(sel).forEach((el) => el.classList.add('on', 'live'));
     const inn = (sel, base) => $$(sel).forEach((el) => { el.style.setProperty('--base', '0ms'); if (base) el.style.setProperty('--base', base + 'ms'); el.classList.add('in'); });
-    at(0, () => { $('#heroSun').classList.add('on'); on('#heroSun svg'); });
-    at(80, () => on('#heroGopuram svg'));
+    // first the words, from the top: the blessing, the greeting, the names, the date
     at(300, () => on('#heroToranam svg'));
-    at(380, () => inn('.sri'));
-    at(1100, () => on('.hero-lamp svg'));
-    at(1500, () => inn('.dear'));
-    at(1800, () => inn('.kicker'));
-    at(2050, () => {
+    at(250, () => inn('.sri'));
+    at(900, () => inn('.dear'));
+    at(1200, () => inn('.kicker'));
+    at(1450, () => {
       const names = $('.names'), [g, b] = $$('.names .name');
       $('.names .amp').style.setProperty('--base', '520ms');
       b.style.setProperty('--base', '680ms');
       names.classList.add('in'); g.classList.add('in'); b.classList.add('in');
     });
-    at(3250, () => inn('.invite'));
-    at(3650, () => $$('.hero .date, .hero .enter').forEach((el, i) => { el.style.setProperty('--base', i * 260 + 'ms'); el.classList.add('in'); }));
+    at(2600, () => inn('.invite'));
+    at(2950, () => { const d = $('.hero .date'); d.style.setProperty('--base', '0ms'); d.classList.add('in'); });
+    // then the temple rises at the foot of the screen, the sun behind it, and the lamps are lit
+    at(2700, () => { $('.hero-art').classList.add('in'); on('#heroGopuram svg'); });
+    at(3300, () => { $('#heroSun').classList.add('on'); on('#heroSun svg'); });
+    at(3900, () => on('.hero-lamp svg'));
     at(1200, () => petals.on());
   }
 
