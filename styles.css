@@ -190,11 +190,30 @@ p{margin:0}
 .vr .over{top:8%;text-align:left;right:16%}
 .vr .kick{letter-spacing:.24em}
 .vr .btns{justify-content:flex-start}
-.rv .over{top:12%}
+.rv .over{top:9%}
 .rv .t{margin-bottom:4px}
 .rv .rec{padding:16px 0 4px}
 .rv .rec + .rec{border-top:1px solid rgba(242,217,166,.25);margin-top:12px}
 .rv .rec .where{margin-top:6px}
+/* the venue's photos: a sideways gallery in thin gold frames, the next photo peeking in */
+.venue{margin:16px -34px 0}
+.venue-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 34px 2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.venue-track::-webkit-scrollbar{display:none}
+.venue figure{flex:0 0 86%;margin:0;scroll-snap-align:center}
+.venue img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;
+  box-shadow:0 0 0 1px rgba(242,217,166,.55),0 0 0 5px rgba(13,22,44,.6),0 0 0 6px rgba(242,217,166,.3),0 18px 30px -14px rgba(0,0,0,.6)}
+.venue figcaption{margin-top:10px;font:500 9.5px/1 var(--f-sans);letter-spacing:.26em;text-transform:uppercase;color:#E8CD95}
+.venue-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.venue-dots button{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:rgba(242,217,166,.35);transition:background .3s,transform .3s;cursor:pointer}
+.venue-dots button.on{background:#F2D9A6;transform:scale(1.3)}
+.venue figure:only-child{margin:0 auto}
+@media (max-width:380px){
+  .scene .over{padding:0 22px}
+  .venue{margin-left:-22px;margin-right:-22px}
+  .venue-track{padding-left:22px;padding-right:22px}
+  .btns.sm .btn{padding:9px 11px;letter-spacing:.13em}
+  .scene .t{font-size:40px}
+}
 
 /* 9. RSVP */
 .rs .over{top:7%;color:var(--ink)}

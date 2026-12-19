@@ -84,7 +84,12 @@ window.INVITE = {
       start: "19:00", end: null,
       venue: "Radisson Blu Resort",
       address: "Visakhapatnam",
-      mapUrl: "https://www.google.com/maps/search/?api=1&query=Radisson+Blu+Resort+Visakhapatnam,+Rushikonda,+Visakhapatnam"
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Radisson+Blu+Resort+Visakhapatnam,+Rushikonda,+Visakhapatnam",
+      // photos of the venue, shown as a small gallery under this reception (swipe, or they turn by themselves)
+      gallery: [
+        { src: "assets/photos/radisson-gate.webp", caption: "The resort", width: 960, height: 498 },
+        { src: "assets/photos/radisson-hall.webp", caption: "The ballroom", width: 960, height: 572 }
+      ]
     }
   ],
 

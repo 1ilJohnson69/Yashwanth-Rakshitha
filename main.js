@@ -63,6 +63,29 @@
   const calBtn = (e) => `<button class="btn" type="button" data-cal="${esc(e.id)}">Add to calendar</button>`;
   const dirBtn = (e, fill) => `<a class="btn${fill ? ' fill' : ''}" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>`;
 
+  // a few photos of a venue, swiped sideways, with dots below
+  const galleryHTML = (e) => (e.gallery && e.gallery.length) ? `<div class="venue" aria-label="Photos of ${esc(e.venue)}">
+      <div class="venue-track">${e.gallery.map((g) => `<figure><img src="${esc(g.src)}" width="${g.width || 960}" height="${g.height || 600}" alt="${esc(g.caption ? `${e.venue}: ${g.caption}` : e.venue)}" loading="lazy" decoding="async">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`).join('')}</div>
+      ${e.gallery.length > 1 ? `<div class="venue-dots">${e.gallery.map((_, k) => `<button type="button" aria-label="Photo ${k + 1}"${k ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}
+    </div>` : '';
+  function setupGalleries() {
+    $$('.venue').forEach((v) => {
+      const track = $('.venue-track', v), dots = $$('.venue-dots button', v), figs = [...track.children], n = figs.length;
+      if (n < 2) return;
+      let cur = 0, timer = 0, touched = false;
+      const show = (k) => { cur = (k + n) % n; const f = figs[cur]; track.scrollTo({ left: f.offsetLeft - (track.clientWidth - f.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
+      track.addEventListener('scroll', () => {
+        const mid = track.scrollLeft + track.clientWidth / 2;
+        let best = 0; figs.forEach((f, k) => { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid) < Math.abs(figs[best].offsetLeft + figs[best].offsetWidth / 2 - mid)) best = k; });
+        cur = best; dots.forEach((d, k) => d.classList.toggle('on', k === best));
+      }, { passive: true });
+      dots.forEach((d, k) => d.addEventListener('click', () => { touched = true; show(k); }));
+      ['touchstart', 'pointerdown', 'wheel'].forEach((t) => track.addEventListener(t, () => { touched = true; }, { passive: true }));
+      // the photos turn by themselves while the gallery is on screen, until the guest swipes
+      new IntersectionObserver((es) => { clearInterval(timer); if (es[0].isIntersecting && !reduce && !still) timer = setInterval(() => { if (!touched) show(cur + 1); }, 4200); }, { threshold: 0.6 }).observe(v);
+    });
+  }
+
   function fill() {
     const map = { groom: C.couple.groom, bride: C.couple.bride, blessing: C.families.blessing, groomParents: C.families.groomParents,
       brideParents: C.families.brideParents, invite: C.families.invite, signoff: C.families.signoff };
@@ -108,7 +131,7 @@
         <p class="kick">${esc(fmt(e.date, { weekday: 'long' }))} · ${esc(dateParts(e.date).dm)}</p>
         <p class="where">${esc(e.venue)}, ${esc(e.city)}</p>
         <p class="when">${esc(timeText(e))}</p>
-        <div class="btns sm">${dirBtn(e)}${calBtn(e)}</div></div>`).join('');
+        <div class="btns sm">${dirBtn(e)}${calBtn(e)}</div>${galleryHTML(e)}</div>`).join('');
     $('.sparks').innerHTML = [[12, 9, .3], [31, 4, 1.6], [47, 13, 2.2], [66, 6, .9], [84, 11, 2.7], [22, 19, 1.2], [58, 22, .1], [78, 26, 1.9], [40, 30, 2.5], [90, 34, .6]]
       .map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:-${d}s"></i>`).join('');
 
@@ -155,6 +178,16 @@
     img.style.aspectRatio = `780 / ${THINGS[n]}`;
     ins.style.top = `${(T_TOP * s).toFixed(1)}px`;
     const f = $('#info .flame'); f.style.left = FLAME[0] + '%'; f.style.top = ((FLAME[1] + T_BAND * n) / THINGS[n] * 100).toFixed(2) + '%';
+  }
+
+  /* ---------- Receptions: the venue photos shrink a little on small phones, so they never cover the dancing couple ---------- */
+  function fitReceptions() {
+    const sec = $('#receptions'), over = $('#receptions .over'), figs = $$('#receptions .venue figure');
+    if (!figs.length) return;
+    const limit = sec.offsetHeight * 0.735;                          // where the couple begins
+    let basis = 86;
+    figs.forEach((f) => { f.style.flexBasis = basis + '%'; });
+    while (over.offsetTop + over.offsetHeight > limit && basis > 56) { basis -= 4; figs.forEach((f) => { f.style.flexBasis = basis + '%'; }); }
   }
 
   /* ---------- The landing: a full-width temple, from just under the words to past the foot of the screen ---------- */
@@ -630,12 +663,13 @@
   /* ---------- Boot ---------- */
   if (still) document.documentElement.classList.add('still');
   fill();
-  const fitAll = (force) => { fitArch(); fitThings(); fitHero(force); setScrollVars(); };
+  const fitAll = (force) => { fitArch(); fitThings(); fitReceptions(); fitHero(force); setScrollVars(); };
   fitAll(true); addEventListener('resize', () => fitAll(false));
   if (document.fonts) document.fonts.ready.then(() => fitAll(true));
   watch();
   onScroll();
   setupRsvp();
+  setupGalleries();
   tick(); setInterval(tick, 1000);
   if (touch) {
     const toRunway = () => { if (!revealed) window.scrollTo(0, RUNWAY); };
