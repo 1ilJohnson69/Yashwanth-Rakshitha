@@ -61,7 +61,7 @@
       <p class="inv fl" id="homeInvite">invite you to celebrate their wedding</p>
       <p class="date fl" id="heroDate"></p>
     </div>
-    <div class="temple-wrap" aria-hidden="true"><img class="temple" src="assets/paint/temple.webp" alt="" fetchpriority="high" decoding="async"></div>
+    <div class="temple-wrap" aria-hidden="true"><img class="temple" src="assets/paint/temple.webp" width="720" height="1172" alt="" fetchpriority="high" decoding="async"></div>
   </section>
 
   <!-- 2. The blessing, inside a painted doorway, with Sri Ganesha in its arch -->
@@ -69,7 +69,7 @@
     <div class="doorframe" id="door">
       <div class="sketch" aria-hidden="true"><img class="art colour" id="archImg" alt="" decoding="async"><img class="lines" id="archLines" alt="" decoding="async"></div>
       <div class="inside" id="archInside">
-        <img class="ganesha-in rise" src="assets/paint/ganesha-sm.webp" alt="Sri Ganesha" loading="lazy" decoding="async">
+        <img class="ganesha-in rise" src="assets/paint/ganesha-sm.webp" width="579" height="918" alt="Sri Ganesha" loading="lazy" decoding="async">
         <p class="te rise" lang="te" style="--d:.15s">॥ శ్రీ గణేశాయ నమః ॥</p>
         <p class="lead rise" style="--d:.3s" data-f="blessing">With the blessings of our elders</p>
         <p class="par rise" style="--d:.45s" data-f="groomParents"></p>
@@ -82,7 +82,7 @@
 
   <!-- 3. The two families, each photo in a painted frame -->
   <section class="fam" id="families" aria-label="Our families">
-    <img class="lotus" src="assets/paint/lotus.webp" alt="" aria-hidden="true">
+    <img class="lotus" src="assets/paint/lotus.webp" width="344" height="125" alt="" aria-hidden="true">
     <p class="kick">Families</p>
     <h2 class="h2">Two families,<br>one beginning</h2>
     <div id="famList"></div>
@@ -90,7 +90,11 @@
 
   <!-- 4. The countdown, inside the temple courtyard -->
   <section class="scene count" id="countdown" aria-label="Countdown">
-    <img class="art wash" src="assets/paint/countdown.webp" alt="" loading="lazy" decoding="async">
+    <div class="stage" data-reveal="clouds">
+      <img class="art" src="assets/paint/countdown.webp" width="780" height="1387" alt="" loading="lazy" decoding="async">
+      <img class="cloud l" src="assets/paint/cloud-l.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="cloud r" src="assets/paint/cloud-r.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+    </div>
     <div class="over plaque" data-stagger="1.1" data-whole>
       <p class="kick" id="countLabel">Until the temple bells ring</p>
       <div class="nums" id="countRow">
@@ -108,24 +112,34 @@
     <p class="kick">The celebrations</p>
     <p class="city" id="celRange"></p>
     <ul class="sched" id="sched" data-stagger=".2"></ul>
-    <div class="sketch" aria-hidden="true"><img class="art colour" src="assets/paint/celebrations.webp" alt="" loading="lazy" decoding="async"><img class="lines" src="assets/paint/celebrations-lines.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="drawing" data-reveal="draw" aria-hidden="true"><img class="art colour" src="assets/paint/celebrations.webp" width="780" height="641" alt="" loading="lazy" decoding="async"><div class="svg-host" data-svg="assets/paint/celebrations-sketch.svg"></div></div>
   </section>
 
   <!-- 6. The wedding -->
   <section class="scene wed" id="wedding" aria-label="The wedding">
-    <img class="art wash" src="assets/paint/wedding.webp" alt="" loading="lazy" decoding="async">
+    <div class="stage" data-reveal="light">
+      <img class="art" src="assets/paint/wedding.webp" width="780" height="780" alt="" loading="lazy" decoding="async">
+      <img class="layer dim" src="assets/paint/wedding-dim.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="layer rays" src="assets/paint/wedding-rays.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <i class="fire" aria-hidden="true"></i>
+    </div>
     <div class="below" id="evWedding" data-stagger="1.1"></div>
   </section>
 
   <!-- 7. The vratham -->
   <section class="scene vr" id="vratham" aria-label="The vratham">
-    <img class="art wash" src="assets/paint/vratham.webp" alt="" loading="lazy" decoding="async">
+    <img class="art wash" src="assets/paint/vratham.webp" width="780" height="1386" alt="" loading="lazy" decoding="async">
+    <div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="over" id="evVratham" data-stagger="1.2"></div>
   </section>
 
   <!-- 8. Both receptions -->
   <section class="scene rv" id="receptions" aria-label="The receptions">
-    <img class="art wash" src="assets/paint/receptions.webp" alt="" loading="lazy" decoding="async">
+    <div class="stage" data-reveal="lights">
+      <img class="art" src="assets/paint/receptions.webp" width="780" height="1386" alt="" loading="lazy" decoding="async">
+      <img class="layer dark" src="assets/paint/receptions-dark.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <i class="spot" aria-hidden="true"></i>
+    </div>
     <div class="sparks" aria-hidden="true"></div>
     <div class="over" data-stagger="1.2">
       <p class="kick">Two evenings</p>
@@ -136,8 +150,12 @@
 
   <!-- 9. RSVP -->
   <section class="scene rs" id="rsvp" aria-label="RSVP">
-    <img class="art wash" src="assets/paint/rsvp.webp" alt="" loading="lazy" decoding="async">
-    <i class="sunglow" aria-hidden="true"></i>
+    <div class="stage" data-reveal="sunrise">
+      <img class="art" src="assets/paint/rsvp.webp" width="780" height="1387" alt="" loading="lazy" decoding="async">
+      <img class="layer dawn" src="assets/paint/rsvp-dawn.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <i class="sunglow" aria-hidden="true"></i>
+      <svg class="birds" viewBox="0 0 120 40" aria-hidden="true"><g fill="none" stroke="#5B4A3A" stroke-width="1.6" stroke-linecap="round"><path class="b1" d="M8 20q5-6 10 0q5-6 10 0"/><path class="b2" d="M44 10q4-5 8 0q4-5 8 0"/><path class="b3" d="M76 26q3.5-4.5 7 0q3.5-4.5 7 0"/></g></svg>
+    </div>
     <div class="over" data-stagger="1">
       <p class="kick">RSVP</p>
       <p class="h">Will you join us?</p>
@@ -149,9 +167,9 @@
 
   <!-- 10. Things to know, inside the painted frame with the three lamps -->
   <section class="scene things" id="info" aria-label="Things to know">
-    <img class="art wash" id="thingsImg" src="assets/paint/things-1.webp" alt="" loading="lazy" decoding="async">
+    <img class="art wash" id="thingsImg" src="assets/paint/things-1.webp" width="780" height="1581" alt="" loading="lazy" decoding="async">
     <i class="flame" aria-hidden="true"></i><i class="flame" aria-hidden="true"></i><i class="flame" aria-hidden="true"></i>
-    <div class="over" id="thingsInside" data-stagger>
+    <div class="over" id="thingsInside" data-stagger="1.5">
       <p class="kick">Good to know</p>
       <h2 class="h2">Things to know</h2>
       <div class="tiles" id="infoGrid"></div>
@@ -161,8 +179,13 @@
 
   <!-- 11. Farewell -->
   <section class="scene fin" id="finale" aria-label="See you there">
-    <img class="art wash" src="assets/paint/finale.webp" alt="" loading="lazy" decoding="async">
-    <div class="over" data-stagger="1">
+    <div class="stage" data-reveal="mist">
+      <img class="art" src="assets/paint/finale.webp" width="780" height="1384" alt="" loading="lazy" decoding="async">
+      <img class="cloud l soft" src="assets/paint/cloud-l.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="cloud r soft" src="assets/paint/cloud-r.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+    </div>
+    <div class="over" data-stagger="1.4">
+      <div class="end-seal" data-own aria-hidden="true"><img src="assets/wax-seal.webp" width="1271" height="1238" alt="" loading="lazy" decoding="async"><span class="seal-mono"></span></div>
       <p class="h">We can't wait to<br>celebrate with you</p>
       <p class="sig" data-f="signoff"></p>
       <p class="tag" id="finaleTag"></p>
@@ -198,13 +221,16 @@
         <p class="form-status" id="rsvpStatus" role="status"></p>
       </form>
       <div class="thanks" id="rsvpThanks" hidden>
-        <img class="thanks-art" src="assets/paint/thanks.webp" alt="" aria-hidden="true" loading="lazy">
-        <p class="eyebrow">With love</p>
-        <h3 class="title thanks-title" id="thanksTitle">Thank you</h3>
-        <p class="prose" id="thanksText">Your reply has reached both families. We can't wait to celebrate with you.</p>
-        <p class="thanks-summary" id="thanksSummary" hidden></p>
-        <p class="thanks-sign" id="thanksSign"></p>
-        <button class="btn ghost thanks-close" type="button" data-close>Close</button>
+        <div class="ty">
+          <div class="ty-medal" aria-hidden="true"><i class="ty-ring"></i><div class="mono"></div></div>
+          <p class="eyebrow">With love</p>
+          <h3 class="title thanks-title" id="thanksTitle">Thank you</h3>
+          <p class="orn ty-orn" aria-hidden="true"><i></i><b></b><i></i></p>
+          <p class="prose" id="thanksText">Your reply has reached both families. We can't wait to celebrate with you.</p>
+          <ul class="ty-chips" id="thanksSummary" hidden></ul>
+          <p class="thanks-sign" id="thanksSign"></p>
+          <button class="btn ghost thanks-close" type="button" data-close>Close</button>
+        </div>
       </div>
     </div>
   </div>

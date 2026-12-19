@@ -12,7 +12,18 @@ The guest taps the wax seal (the same opening as before), and the landing appear
 6. **Wedding**, 7. **Vratham**, 8. **Receptions** (Kadapa and Vizag together), each over its painting, with Directions and Add to calendar.
 9. **RSVP** over a white temple at sunrise, 10. **Things to know** and who to call, inside a painted maroon frame with three lit lamps (it grows to fit the notes), 11. **Farewell** over a golden lake palace.
 
-A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seam above the families. Each painting arrives once, as it scrolls into view: a sheet of paper with a wet edge slides off the full-width paintings, and the doorway and the sketched gopuram show their pencil lines first, then their colour. Text arrives line by line (GSAP). The falling petals run throughout.
+A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seam above the families. Each painting has its own entrance, played once as it scrolls into view:
+- the doorway shows its pencil lines first, then its colour; the family photos develop from sepia;
+- the countdown's courtyard appears as two banks of cloud part to either side;
+- the celebrations' gopuram is drawn stroke by stroke (`celebrations-sketch.svg`), then its colour washes in;
+- the wedding's mandapam starts dim and light shafts flood it, with the sacred fire flickering;
+- the vratham is revealed by a wet wash, then warm lights drift up through the dark;
+- the receptions' ballroom lights come up under a spotlight, and stars twinkle;
+- dawn breaks over the RSVP's white temple as the sun rises and three birds cross the sky;
+- Things to know is washed in and its three lamps light one after another;
+- the farewell's mist lifts off the lake and the wax seal with the couple's monogram is pressed on the letter.
+
+Text arrives line by line (GSAP). The falling petals run throughout. Every painting reserves its space before it loads, so the page never jumps as you scroll.
 
 Built for smooth scrolling on phones: every reveal only moves or fades layers (no masks, blurs or blend modes, which Safari has to repaint), paintings are decoded before they appear, and the landing's scroll motion runs on the browser's compositor where it can (Safari 26 and Chrome, via CSS scroll timelines), with GSAP easing it elsewhere.
 
@@ -25,7 +36,7 @@ It's a static site with no build step. Every push to `main` on GitHub deploys to
 | `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, the landing, reveals, countdown, calendar, RSVP) |
 | `assets/paint/` | The paintings, prepared for phones: soft painted edges, light backgrounds made white so they melt into the paper, pencil-line layers for the sketch reveal |
 | `assets/` | The seal and its sky, petals, family photos, and `og-image.jpg` (the WhatsApp link preview) |
-| `tools/` | The scripts that made `assets/paint/` from the original images (sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist) |
+| `tools/` | The scripts that made `assets/paint/` from the original images (sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, and each section's reveal layers in `prep_reveals.py`) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 

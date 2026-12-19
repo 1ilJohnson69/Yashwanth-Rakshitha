@@ -196,7 +196,12 @@ p{margin:0}
 .things .call .kick{color:#E5C27A}
 .things .btn{color:#FBF1DF;border-color:rgba(251,241,223,.6)}
 .flame{position:absolute;width:30%;aspect-ratio:1;margin:-15% 0 0 -15%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,120,.42),rgba(255,160,70,.14) 55%,rgba(255,150,60,0));animation:flick 2.4s ease-in-out infinite alternate;pointer-events:none}
-.flame:nth-of-type(2){animation-delay:-.8s}.flame:nth-of-type(3){animation-delay:-1.5s}
+.things .flame{opacity:0;animation:none}
+.things.go .flame{animation:ignite 1s ease-out 1.9s forwards,flick 2.4s ease-in-out 2.9s infinite alternate}
+.things.go .flame:nth-of-type(2){animation-delay:2.2s,3.2s}
+.things.go .flame:nth-of-type(3){animation-delay:2.5s,3.5s}
+@keyframes ignite{from{opacity:0;transform:scale(.15)}to{opacity:.95;transform:scale(1)}}
+html:not(.gs) .things .flame{opacity:.85}
 @keyframes flick{0%{opacity:.55;transform:scale(.92)}35%{opacity:1;transform:scale(1.04)}60%{opacity:.75;transform:scale(.97)}100%{opacity:.95;transform:scale(1.02)}}
 .scene:not(.live) .flame{animation-play-state:paused}
 /* (older) Things to know on paper */
@@ -275,10 +280,25 @@ p{margin:0}
 .checks label:last-child{background:transparent;border-style:dashed;color:var(--soft)}
 .form-status{margin:0;min-height:1.2em;font:italic 400 16px/1.3 var(--f-serif);color:#8A3B2A;text-align:center}
 .sheet-content.done .rsvp-head{display:none}
-.thanks{display:grid;justify-items:center;gap:4px;padding-top:6px}
-.thanks-art{width:150px;margin-bottom:6px}
-.thanks-summary{margin:10px 0 0;font:500 11px/1.3 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);padding:9px 14px;border:1px solid rgba(184,134,47,.5);border-radius:999px;background:#FFFDF8}
-.thanks-sign{margin:12px 0 0;font:italic 500 24px/1.2 var(--f-serif);color:var(--gold)}
+/* the thank-you card: ivory, with a double gold hairline, the gold monogram in a medallion */
+.thanks{padding-top:4px}
+.ty{position:relative;display:grid;justify-items:center;gap:4px;padding:30px 20px 24px;border-radius:22px;overflow:hidden;
+  background:radial-gradient(120% 55% at 50% 0%,rgba(241,207,126,.32),rgba(241,207,126,0) 62%),radial-gradient(90% 40% at 50% 100%,rgba(214,154,170,.14),rgba(214,154,170,0) 70%),#FFFCF5;
+  box-shadow:inset 0 0 0 1px rgba(184,134,47,.55),inset 0 0 0 6px #FFFCF5,inset 0 0 0 7px rgba(184,134,47,.3),0 24px 50px -30px rgba(70,45,20,.5)}
+.ty-medal{position:relative;width:88px;height:88px;margin-bottom:10px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,#FFFBF0 0,#FBF1DC 70%);box-shadow:inset 0 0 0 1px rgba(184,134,47,.6),inset 0 0 0 5px #FFFBF0,inset 0 0 0 6px rgba(184,134,47,.35),0 10px 24px -12px rgba(140,94,31,.6)}
+.ty-medal .mono{width:50px}
+.ty-ring{position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(184,134,47,.45);opacity:0}
+.ty .title{font-size:36px}
+.ty .prose{max-width:22em;font-size:17px;margin-top:6px}
+.ty-orn{margin:10px 0 2px!important;display:flex;align-items:center;justify-content:center;gap:9px}
+.ty-orn i{display:block;width:46px;height:1px;background:linear-gradient(90deg,rgba(184,134,47,0),#B8862F)}
+.ty-orn i:last-child{background:linear-gradient(270deg,rgba(184,134,47,0),#B8862F)}
+.ty-orn b{display:block;width:6px;height:6px;background:#B8862F;transform:rotate(45deg)}
+.ty-chips{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:340px}
+.ty-chips li{font:500 10.5px/1.2 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);padding:8px 12px;border:1px solid rgba(184,134,47,.5);border-radius:999px;background:#FFFDF8}
+.ty-chips li.n{background:var(--ink);color:#FFF8EA;border-color:var(--ink)}
+.thanks-sign{margin:16px 0 0;font:italic 500 24px/1.2 var(--f-serif);color:var(--gold)}
 .thanks-close{margin-top:16px}
 .fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
 
@@ -294,7 +314,8 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rise,.hero .fl,.hero .temple,.hero .sky,.sketch .colour,[data-stagger] > *,[data-whole]{opacity:1!important;transform:none!important}
-  .cover,.cover-x{display:none!important}
+  .cover,.cover-x,.cloud,.layer.dim,.layer.dark,.layer.dawn{display:none!important}
+  .drawing .colour{opacity:1!important}.drawing .svg-host{display:none!important}
   .sketch .lines{opacity:.28!important}
   .framed .mat img{filter:none!important}
   .mist{opacity:1!important}
@@ -308,6 +329,70 @@ p{margin:0}
 @keyframes pSky{to{transform:translate3d(0,var(--sky,250px),0)}}
 @keyframes pWords{55%{opacity:0}to{transform:translate3d(0,var(--wy,500px),0);opacity:0}}
 @keyframes pTemple{to{transform:scale(1.07)}}
+/* ---------- Each painting's own entrance (all of it moves or fades layers only) ---------- */
+.stage{position:relative}
+.stage > .art{transform-origin:50% 50%}
+.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+html:not(.gs) .layer.dim,html:not(.gs) .layer.dark,html:not(.gs) .layer.dawn{display:none}
+/* countdown and farewell: banks of cloud part to either side */
+.cloud{position:absolute;top:-6%;height:112%;width:78%;pointer-events:none;will-change:transform,opacity}
+.cloud.l{left:-8%}
+.cloud.r{right:-8%}
+.cloud.soft{opacity:.92}
+html:not(.gs) .cloud{display:none}
+/* wedding: the dim mandapam, light shafts and the sacred fire */
+.rays{opacity:0}
+.go .rays{animation:raysBreathe 7s ease-in-out 3.2s infinite alternate}
+@keyframes raysBreathe{from{opacity:.22}to{opacity:.38}}
+.fire{position:absolute;left:50%;top:80%;width:44%;aspect-ratio:1;margin:-22% 0 0 -22%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,190,90,.55),rgba(255,140,50,.18) 55%,rgba(255,120,40,0));opacity:0;pointer-events:none}
+.go .fire{animation:fireFlick 2.2s ease-in-out 2s infinite alternate}
+@keyframes fireFlick{0%{opacity:.5;transform:scale(.92)}40%{opacity:.95;transform:scale(1.05)}70%{opacity:.7;transform:scale(.97)}100%{opacity:.9;transform:scale(1.02)}}
+/* vratham: warm lights drift up through the dark */
+.bokeh{position:absolute;left:30%;right:0;top:28%;height:46%;pointer-events:none}
+.bokeh i{position:absolute;width:var(--s,26px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,120,.55),rgba(255,170,90,.18) 60%,rgba(255,170,90,0));opacity:0}
+.go .bokeh i{animation:bokeh 9s ease-in-out infinite}
+.bokeh i:nth-child(1){left:52%;top:20%;--s:34px;animation-delay:2.4s!important}
+.bokeh i:nth-child(2){left:70%;top:46%;--s:22px;animation-delay:3.4s!important}
+.bokeh i:nth-child(3){left:84%;top:12%;--s:40px;animation-delay:4.6s!important}
+.bokeh i:nth-child(4){left:62%;top:70%;--s:18px;animation-delay:5.2s!important}
+.bokeh i:nth-child(5){left:90%;top:58%;--s:28px;animation-delay:6.4s!important}
+.bokeh i:nth-child(6){left:76%;top:30%;--s:16px;animation-delay:7.2s!important}
+.bokeh i:nth-child(7){left:58%;top:4%;--s:24px;animation-delay:8s!important}
+@keyframes bokeh{0%{opacity:0;transform:translate3d(0,20px,0) scale(.8)}30%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate3d(-12px,-60px,0) scale(1.1)}}
+.scene:not(.live) .bokeh i,.scene:not(.live) .fire,.scene:not(.live) .rays{animation-play-state:paused}
+/* receptions: a spotlight, then the room's lights */
+.spot{position:absolute;left:50%;top:0;width:90%;height:70%;margin-left:-45%;pointer-events:none;opacity:0;transform-origin:50% 0;
+  background:radial-gradient(60% 100% at 50% 0,rgba(255,240,205,.5),rgba(255,236,190,.16) 45%,rgba(255,236,190,0) 75%)}
+/* RSVP: dawn over the white temple; three birds cross the sky */
+.rs .sunglow{opacity:0;animation:none}
+.rs.go .sunglow{animation:glow2 6s ease-in-out 3.4s infinite alternate}
+@keyframes glow2{from{opacity:1;transform:none}to{opacity:.72;transform:scale(1.06)}}
+html:not(.gs) .rs .sunglow{opacity:.9}
+.birds{position:absolute;left:0;top:52%;width:34%;opacity:0;pointer-events:none}
+.birds path{transform-box:fill-box;transform-origin:50% 80%;animation:flap .9s ease-in-out infinite alternate}
+.birds .b2{animation-delay:-.3s}.birds .b3{animation-delay:-.6s}
+@keyframes flap{to{transform:scaleY(.45)}}
+.scene:not(.live) .birds path{animation-play-state:paused}
+/* celebrations: the gopuram drawn stroke by stroke, then its colour washes in */
+.drawing{position:relative;margin-top:4px}
+.drawing .colour{opacity:0;transition:opacity 1.8s ease 2.6s}
+.drawing .svg-host{position:absolute;inset:0;transition:opacity 1.4s ease 3.6s}
+.drawing svg{display:block;width:100%;height:100%}
+.drawing path{stroke-width:1.7;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.85}
+.drawing .p1{transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)}
+.drawing .p2{transition:stroke-dashoffset 1.7s cubic-bezier(.4,0,.2,1) .6s}
+.drawing .p3{transition:stroke-dashoffset 1.9s cubic-bezier(.4,0,.2,1) 1.2s;stroke-width:1.2;opacity:.7}
+.go .drawing path{stroke-dashoffset:0}
+.go .drawing .colour{opacity:1}
+.go .drawing .svg-host{opacity:.22}
+html:not(.gs) .drawing .colour{opacity:1}
+html:not(.gs) .drawing .svg-host{display:none}
+/* the farewell: the wax seal with the couple's monogram, pressed onto the letter */
+.end-seal{position:relative;width:92px;aspect-ratio:1271/1238;margin:0 auto 12px;filter:drop-shadow(0 10px 14px rgba(70,40,60,.35))}
+.end-seal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fin .over{top:4%}
+
 /* ambient motion pauses when its section is off screen; ?still shows everything at once (for screenshots) */
 .hero.away .sky,.scene:not(.live) .spark,.scene:not(.live) .sunglow{animation-play-state:paused}
 .still *,.still *::before,.still *::after{transition:none!important;animation-play-state:paused!important}

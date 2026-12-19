@@ -190,8 +190,47 @@
       if (!document.documentElement.classList.contains('gs')) return;
       const delay = parseFloat(box.dataset.stagger) || 0.2;
       if (box.hasAttribute('data-whole')) G.fromTo(box, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', delay, clearProps: 'transform' });
-      else G.fromTo(box.children, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out', stagger: 0.09, delay, clearProps: 'transform' });
+      else G.fromTo([...box.children].filter((c) => !c.hasAttribute('data-own')), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out', stagger: 0.09, delay, clearProps: 'transform' });
     };
+    // each painting's own entrance, played once when its section is revealed
+    const REVEAL = {
+      clouds(st) {   // the countdown: banks of cloud part to either side, and the courtyard settles into place
+        const [l, r] = $$('.cloud', st);
+        G.fromTo($('.art', st), { scale: 1.07 }, { scale: 1, duration: 3.4, ease: 'power2.out', clearProps: 'transform' });
+        G.to(l, { xPercent: -88, opacity: 0, duration: 3.1, ease: 'power2.inOut' });
+        G.to(r, { xPercent: 88, opacity: 0, duration: 3.1, ease: 'power2.inOut', delay: 0.12, onComplete: () => { l.remove(); r.remove(); } });
+      },
+      mist(st, sec) { // the farewell: mist lifts off the lake, then the wax seal is pressed onto the letter
+        const [l, r] = $$('.cloud', st);
+        G.to(l, { xPercent: -80, opacity: 0, duration: 3.6, ease: 'sine.inOut' });
+        G.to(r, { xPercent: 80, opacity: 0, duration: 3.6, ease: 'sine.inOut', onComplete: () => { l.remove(); r.remove(); } });
+        G.fromTo($('.end-seal', sec), { opacity: 0, scale: 1.8, rotate: -16, y: -10 }, { opacity: 1, scale: 1, rotate: 0, y: 0, duration: 0.85, ease: 'back.out(1.5)', delay: 1.2 });
+      },
+      light(st) {    // the wedding: light shafts flood the dim mandapam, then settle into a slow glow
+        const dim = $('.dim', st), rays = $('.rays', st);
+        G.timeline()
+          .fromTo(rays, { opacity: 0 }, { opacity: 0.9, duration: 1.3, ease: 'sine.out' }, 0.15)
+          .to(dim, { opacity: 0, duration: 2.6, ease: 'power2.inOut', onComplete: () => dim.remove() }, 0.5)
+          .to(rays, { opacity: 0.3, duration: 1.8, ease: 'sine.inOut' }, 1.9);
+      },
+      lights(st) {   // the receptions: a spotlight, then the room's lights come up
+        const dark = $('.dark', st), spot = $('.spot', st);
+        G.timeline()
+          .fromTo(spot, { opacity: 0, scaleY: 0.55 }, { opacity: 1, scaleY: 1, duration: 1.1, ease: 'power2.out' }, 0.1)
+          .to(dark, { opacity: 0, duration: 1.9, ease: 'power2.inOut', onComplete: () => dark.remove() }, 0.9)
+          .to(spot, { opacity: 0.4, duration: 1.6, ease: 'sine.inOut' }, 2.2);
+      },
+      sunrise(st) {  // RSVP: dawn breaks, the sun rises and warms the white temple, three birds cross the sky
+        const dawn = $('.dawn', st), sun = $('.sunglow', st), birds = $('.birds', st);
+        G.timeline()
+          .fromTo(sun, { opacity: 0, yPercent: 35 }, { opacity: 1, yPercent: 0, duration: 3, ease: 'power2.out' }, 0.1)
+          .to(dawn, { opacity: 0, duration: 2.8, ease: 'power1.inOut', onComplete: () => dawn.remove() }, 0.4)
+          .fromTo(birds, { opacity: 0, x: -30, y: 24 }, { opacity: 0.8, x: () => st.clientWidth * 0.75, y: -40, duration: 12, ease: 'none' }, 1.4)
+          .to(birds, { opacity: 0, duration: 1.4 }, 11.8);
+      }
+    };
+    // the celebrations' line drawing is fetched once and laid over its painting
+    const svgReady = Promise.all($$('.svg-host[data-svg]').map((h) => fetch(h.dataset.svg).then((r) => r.text()).then((t) => { h.innerHTML = t; }).catch(() => {})));
     // a drifting band of mist across the seam at the top of every section after the landing
     sections.forEach((s) => { const m = document.createElement('div'); m.className = 'mist'; m.setAttribute('aria-hidden', 'true'); s.prepend(m); });
     const inner = $$('.doorframe .rise, .fam .rise');
@@ -203,13 +242,16 @@
     // a section's painting is revealed only once it has loaded (or after 4 s, whichever comes first)
     const loaded = (i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))
       .then(() => (i.decode ? i.decode().catch(() => {}) : null));
-    const ready = (el) => Promise.race([new Promise((r) => setTimeout(r, 4000)), Promise.all($$('img', el).map(loaded))]);
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const ready = (el) => Promise.race([new Promise((r) => setTimeout(r, 4000)), Promise.all($$('img', el).map(loaded).concat($('.svg-host', el) ? [svgReady] : []))]).then(frame);
     // start loading and decoding a section's paintings well before it arrives, so revealing it never stalls a frame
     const pre = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { pre.unobserve(e.target); $$('img', e.target).forEach((i) => { i.loading = 'eager'; loaded(i); }); } }), { rootMargin: '120% 0px' });
     sections.forEach((s) => pre.observe(s));
     const once = (els, opts) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); ready(e.target).then(() => {
       e.target.classList.add('go');
       $$('[data-stagger]', e.target).forEach(playStagger);
+      const st = $('[data-reveal]', e.target);
+      if (st && document.documentElement.classList.contains('gs') && REVEAL[st.dataset.reveal]) REVEAL[st.dataset.reveal](st, e.target);
     }); } }), opts); els.forEach((el) => io.observe(el)); };
     once(sections, { threshold: 0.22 });
     once(inner, { threshold: 0.3 });
@@ -536,13 +578,25 @@
           : 'Your reply has reached both families. We can\'t wait to celebrate with you.';
         const sum = $('#thanksSummary');
         sum.hidden = declined;
-        if (!declined) sum.textContent = `${n} ${n === 1 ? 'guest' : 'guests'} · ${list}`;
+        if (!declined) sum.innerHTML = `<li class="n">${n} ${n === 1 ? 'guest' : 'guests'}</li>`
+          + chosen.map((x) => { const ev = byId(x.dataset.ev); return `<li>${esc(ev ? `${ev.name} · ${cityShort(ev.city)} · ${fmt(ev.date, { day: 'numeric', month: 'short' })}` : x.value)}</li>`; }).join('');
         $('#thanksSign').textContent = `With love, ${C.couple.groom} & ${C.couple.bride}`;
         if (preview) $('#thanksText').textContent += ' (This is a preview: replies start arriving once the RSVP sheet is connected.)';
         form.hidden = true; $('#rsvpStatus').textContent = '';
         $('#sheetRsvp').classList.add('done'); $('#rsvpThanks').hidden = false;
         $('#rsvpDone').hidden = false; $('#openRsvp').textContent = 'View your RSVP';
-        if (G && !reduce) G.fromTo($$('#rsvpThanks > *'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' });
+        if (G && !reduce) {
+          const ty = $('#rsvpThanks .ty');
+          G.timeline()
+            .fromTo(ty, { opacity: 0, y: 24, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: 'power3.out', clearProps: 'transform' })
+            .fromTo('.ty-medal', { scale: 0.4, rotate: -40, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: 1, ease: 'back.out(1.7)' }, 0.2)
+            .fromTo('.ty-ring', { scale: 0.7, opacity: 0.9 }, { scale: 1.35, opacity: 0, duration: 1.4, ease: 'power2.out' }, 0.7)
+            .fromTo('.ty .mono', { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 1.6, ease: 'sine.inOut' }, 0.8)
+            .fromTo($$('.ty > .eyebrow, .ty > .title, .ty > .prose'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', clearProps: 'transform' }, 0.45)
+            .fromTo('.ty-orn i', { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'expo.out' }, 0.7)
+            .fromTo('#thanksSummary li', { opacity: 0, y: 10, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.07, ease: 'back.out(2)', clearProps: 'transform' }, 0.95)
+            .fromTo($$('.ty > .thanks-sign, .ty > .thanks-close'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out', clearProps: 'transform' }, 1.3);
+        }
         petals.burst();
         fireworks($('.sheet-panel'));
       };
