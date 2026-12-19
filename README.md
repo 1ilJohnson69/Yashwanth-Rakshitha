@@ -2,25 +2,25 @@
 
 A minimal, modern invitation with a traditional touch, made for phones (most guests open it from WhatsApp). The whole page is one long sheet of watercolour paper, with each painting laid onto it.
 
-The guest taps the wax seal (the same opening as before), and the landing appears through a circle of light:
+The guest taps the wax seal, which sits over an aerial photo of the Vizag coast under a stormy sky, and the landing appears through a circle of light:
 
 1. **Landing:** a cloudy watercolour sky. A full-width gopuram rises from the foot of the screen. Then the couple's gold monogram (with a slow shine passing over it), a small gold ornament, the greeting, the names (letter by letter), the invitation and the date float up from behind the temple and settle above it. On scroll, the sky and the words drift up more slowly than the page, so they slip behind the temple as it grows slightly.
-2. **Blessing:** a painted doorway with Sri Ganesha in its arch, then the blessing, both sets of parents and the invitation. The doorway draws itself as a pencil sketch, then its colour washes in. It grows taller (more pillar panels) until the text fits inside.
+2. **Blessing:** a painted doorway with a watercolour Sri Ganesha in its arch, then the blessing, both sets of parents and the invitation. The doorway draws itself as a pencil sketch, then its colour washes in. It grows taller (more pillar panels) until the text fits inside.
 3. **Families:** each family photo in a painted frame cut from the doorway's own border. The photo develops from sepia to colour.
 4. **Countdown** to the muhurtham, on a frosted plaque inside a sunlit temple courtyard.
 5. **Celebrations:** the four dates in order, over a sketched gopuram.
-6. **Wedding**, 7. **Vratham**, 8. **Receptions** (Kadapa and Vizag together), each over its painting, with Directions and Add to calendar.
-9. **RSVP** over a white temple at sunrise, 10. **Things to know** and who to call, inside a painted maroon frame with three lit lamps (it grows to fit the notes), 11. **Farewell** over a golden lake palace.
+6. **Wedding** (the Sita-Rama kalyanam, with the details in its open sky), 7. **Vratham**, 8. **Receptions** (Kadapa and Vizag together), each over its painting, with Directions and Add to calendar.
+9. **RSVP** over a white temple at sunrise, 10. **Things to know** and who to call, on the darkness above a lit brass peacock deepam (the photo extends upward to fit the notes), 11. **Farewell** over a golden lake palace.
 
 A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seam above the families. Each painting has its own entrance, played once as it scrolls into view:
 - the doorway shows its pencil lines first, then its colour; the family photos develop from sepia;
 - the countdown's courtyard appears as two banks of cloud part to either side;
 - the celebrations' gopuram is drawn stroke by stroke (`celebrations-sketch.svg`), then its colour washes in;
-- the wedding's mandapam starts dim and light shafts flood it, with the sacred fire flickering;
+- the wedding's kalyanam starts dim and light shafts flood it, with the homam and the two lamps glowing;
 - the vratham is revealed by a wet wash, then warm lights drift up through the dark;
 - the receptions' ballroom lights come up under a spotlight, and stars twinkle;
 - dawn breaks over the RSVP's white temple as the sun rises and three birds cross the sky;
-- Things to know is washed in and its three lamps light one after another;
+- Things to know is washed in and the deepam's flame lights;
 - the farewell's mist lifts off the lake and the wax seal with the couple's monogram is pressed on the letter.
 
 Text arrives line by line (GSAP). The falling petals run throughout. Every painting reserves its space before it loads, so the page never jumps as you scroll.
@@ -36,7 +36,7 @@ It's a static site with no build step. Every push to `main` on GitHub deploys to
 | `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, the landing, reveals, countdown, calendar, RSVP) |
 | `assets/paint/` | The paintings, prepared for phones: soft painted edges, light backgrounds made white so they melt into the paper, pencil-line layers for the sketch reveal |
 | `assets/` | The seal and its sky, petals, family photos, and `og-image.jpg` (the WhatsApp link preview) |
-| `tools/` | The scripts that made `assets/paint/` from the original images (sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, and each section's reveal layers in `prep_reveals.py`) |
+| `tools/` | The scripts that made `assets/paint/` from the original images (sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, each section's reveal layers in `prep_reveals.py`, and `prep_round4.py`: the Vizag gate photo, the watercolour Ganesha, the kalyanam with its printed text painted out, the deepam and the couple's portrait) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 
@@ -45,6 +45,8 @@ Save it as `assets/photos/bride-family.jpg` (any landscape photo; it is shown at
 `{ name: "The Munaga family", photo: "assets/photos/bride-family.jpg", alt: "Rakshitha with her parents" }`.
 
 ## RSVPs
+The form opens with the couple's portrait in an arch-topped gold frame.
+
 Replies go to the Google Sheet through the Apps Script web app in `content.js → rsvp.sheetUrl`. Each reply is one row: name, phone, response, number of attendees, the celebrations chosen, a headcount for each celebration, food preferences and the note. A Summary tab totals them.
 
 ## Personal links

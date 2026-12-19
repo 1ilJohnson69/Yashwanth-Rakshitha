@@ -39,7 +39,7 @@
 
   /* ---------- The strip behind the Dynamic Island and Safari's toolbar ----------
      The seal's sky, then the landing's blue sky, then the paper once the landing has scrolled away. */
-  const GATE = { landscape: '#b782b7', portrait: '#ac87a9' };
+  const GATE = { landscape: '#4f6789', portrait: '#9ca5b4' };
   const SKY = '#6497CF', PAPER = '#F8F3E9';
   const themeMeta = $('meta[name="theme-color"]');
   const RUNWAY = touch ? 72 : 0; // phones: the page sits slightly scrolled, so Safari shows it behind its bars
@@ -144,17 +144,17 @@
   }
 
   /* ---------- Things to know: the lamp frame grows until the notes fit between its borders ---------- */
-  const THINGS = [1387, 1581, 1775, 1969], T_TOP = 92, T_LAMPS = 940, T_BAND = 194;
-  const FLAMES = [[50.2, 960], [26.2, 1042], [74.6, 1015]];       // in the 780-wide frame, above its bottom part
+  // the deepam photo, extended upward into darkness by 700, 820, 940 or 1060 px (at 780 wide)
+  const THINGS = [1660, 1780, 1900, 2020], T_TOP = 96, T_ROOM = 830, T_BAND = 120, FLAME = [82.2, 1103];
   function fitThings() {
     const sec = $('#info'), ins = $('#thingsInside'), w = sec.clientWidth, s = w / 780;
     const need = (ins.offsetHeight + 28) / s;
-    let n = 0; while (n < 3 && T_LAMPS + T_BAND * n - T_TOP < need) n++;
+    let n = 0; while (n < 3 && T_ROOM + T_BAND * n - T_TOP < need) n++;
     const img = $('#thingsImg');
-    if (!img.src.endsWith(`things-${n}.webp`)) img.src = `assets/paint/things-${n}.webp`;
+    if (!img.src.endsWith(`deepam-${n}.webp`)) img.src = `assets/paint/deepam-${n}.webp`;
     img.style.aspectRatio = `780 / ${THINGS[n]}`;
     ins.style.top = `${(T_TOP * s).toFixed(1)}px`;
-    $$('#info .flame').forEach((f, i) => { f.style.left = FLAMES[i][0] + '%'; f.style.top = ((FLAMES[i][1] + T_BAND * n) / THINGS[n] * 100).toFixed(2) + '%'; });
+    const f = $('#info .flame'); f.style.left = FLAME[0] + '%'; f.style.top = ((FLAME[1] + T_BAND * n) / THINGS[n] * 100).toFixed(2) + '%';
   }
 
   /* ---------- The landing: a full-width temple, from just under the words to past the foot of the screen ---------- */

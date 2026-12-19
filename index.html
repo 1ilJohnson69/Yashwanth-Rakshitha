@@ -13,10 +13,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ac87a9">
+<meta name="theme-color" content="#9ca5b4">
 <link rel="preload" as="image" href="assets/wax-seal.webp">
-<link rel="preload" as="image" href="assets/landing-sky-portrait.jpg" media="(max-aspect-ratio: 1/1)">
-<link rel="preload" as="image" href="assets/landing-sky-landscape.jpg" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="assets/gate-vizag-portrait.jpg" media="(max-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="assets/gate-vizag-landscape.jpg" media="(min-aspect-ratio: 1/1)">
 <link rel="preload" as="image" href="assets/paint/sky.webp">
 <link rel="preload" as="image" href="assets/paint/temple.webp">
 <link rel="preload" as="image" href="assets/monogram.svg">
@@ -69,7 +69,7 @@
     <div class="doorframe" id="door">
       <div class="sketch" aria-hidden="true"><img class="art colour" id="archImg" alt="" decoding="async"><img class="lines" id="archLines" alt="" decoding="async"></div>
       <div class="inside" id="archInside">
-        <img class="ganesha-in rise" src="assets/paint/ganesha-sm.webp" width="579" height="918" alt="Sri Ganesha" loading="lazy" decoding="async">
+        <img class="ganesha-in rise" src="assets/paint/ganesha-sm.webp" width="584" height="888" alt="Sri Ganesha" loading="lazy" decoding="async">
         <p class="te rise" lang="te" style="--d:.15s">॥ శ్రీ గణేశాయ నమః ॥</p>
         <p class="lead rise" style="--d:.3s" data-f="blessing">With the blessings of our elders</p>
         <p class="par rise" style="--d:.45s" data-f="groomParents"></p>
@@ -118,12 +118,12 @@
   <!-- 6. The wedding -->
   <section class="scene wed" id="wedding" aria-label="The wedding">
     <div class="stage" data-reveal="light">
-      <img class="art" src="assets/paint/wedding.webp" width="780" height="780" alt="" loading="lazy" decoding="async">
+      <img class="art" src="assets/paint/wedding.webp" width="780" height="975" alt="" loading="lazy" decoding="async">
       <img class="layer dim" src="assets/paint/wedding-dim.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <img class="layer rays" src="assets/paint/wedding-rays.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <i class="fire" aria-hidden="true"></i>
+      <i class="fire" aria-hidden="true"></i><i class="lampglow l" aria-hidden="true"></i><i class="lampglow r" aria-hidden="true"></i>
     </div>
-    <div class="below" id="evWedding" data-stagger="1.1"></div>
+    <div class="over" id="evWedding" data-stagger="2"></div>
   </section>
 
   <!-- 7. The vratham -->
@@ -167,8 +167,8 @@
 
   <!-- 10. Things to know, inside the painted frame with the three lamps -->
   <section class="scene things" id="info" aria-label="Things to know">
-    <img class="art wash" id="thingsImg" src="assets/paint/things-1.webp" width="780" height="1581" alt="" loading="lazy" decoding="async">
-    <i class="flame" aria-hidden="true"></i><i class="flame" aria-hidden="true"></i><i class="flame" aria-hidden="true"></i>
+    <img class="art wash" id="thingsImg" src="assets/paint/deepam-1.webp" width="780" height="1780" alt="" loading="lazy" decoding="async">
+    <i class="flame" aria-hidden="true"></i>
     <div class="over" id="thingsInside" data-stagger="1.5">
       <p class="kick">Good to know</p>
       <h2 class="h2">Things to know</h2>
@@ -200,6 +200,7 @@
     <button class="sheet-close" type="button" data-close aria-label="Close">×</button>
     <div class="sheet-content" id="sheetDetails" hidden></div>
     <div class="sheet-content" id="sheetRsvp" hidden>
+      <figure class="rsvp-portrait rsvp-head"><img src="assets/photos/couple-portrait.jpg" width="720" height="823" alt="Yaswanth and Rakshitha" loading="lazy" decoding="async"></figure>
       <p class="eyebrow rsvp-head">Kindly respond</p>
       <h2 class="title rsvp-head" id="sheetTitle">Will you join us?</h2>
       <form name="rsvp" id="rsvpForm" class="rsvp-form">
