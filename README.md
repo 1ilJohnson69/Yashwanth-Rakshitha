@@ -36,7 +36,7 @@ It's a static site with no build step. Every push to `main` on GitHub deploys to
 | `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, the landing, reveals, countdown, calendar, RSVP) |
 | `assets/paint/` | The paintings, prepared for phones: soft painted edges, light backgrounds made white so they melt into the paper, pencil-line layers for the sketch reveal |
 | `assets/` | The seal and its sky, petals, family photos, and `og-image.jpg` (the WhatsApp link preview) |
-| `tools/` | The scripts that made `assets/paint/` from the original images (`prep_radisson.py`: the drawing of the Radisson Blu Resort; `prep_final.py`: the RSVP ghats and the toned-down vratham; sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, each section's reveal layers in `prep_reveals.py`, and `prep_round4.py`: the Vizag gate photo, the watercolour Ganesha, the kalyanam with its printed text painted out, the deepam and the couple's portrait) |
+| `tools/` | The scripts that made `assets/paint/` from the original images (`prep_radisson.py`: the watercolour of the Radisson Blu Resort and its pen strokes; `prep_final.py`: the RSVP ghats and the toned-down vratham; sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, each section's reveal layers in `prep_reveals.py`, and `prep_round4.py`: the Vizag gate photo, the watercolour Ganesha, the kalyanam with its printed text painted out, the deepam and the couple's portrait) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 
