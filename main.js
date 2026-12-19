@@ -2,7 +2,6 @@
   'use strict';
   const C = window.INVITE;
   const M = C.media;
-  const A = window.ART;
   const G = window.gsap;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -14,20 +13,15 @@
   const QS = new URLSearchParams(location.search);
   const invitee = (QS.get('to') || '').trim().slice(0, 80);
   const maxGuests = Math.min(12, Math.max(1, parseInt(QS.get('n'), 10) || 8));
+  const still = QS.has('still'); // preview helper: everything shown at once, no motion (for screenshots)
 
   /* ---------- Dates (event times are India time) ---------- */
   const when = (date, time = '00:00') => new Date(`${date}T${time}:00+05:30`);
-  const dateParts = (date) => {
-    const d = when(date, '12:00');
-    return {
-      wd: new Intl.DateTimeFormat('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(d),
-      rest: new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(d)
-    };
-  };
+  const fmt = (date, o) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...o }).format(when(date, '12:00'));
+  const dateParts = (date) => ({ wd: fmt(date, { weekday: 'long' }), rest: fmt(date, { day: 'numeric', month: 'long', year: 'numeric' }), dm: fmt(date, { day: 'numeric', month: 'long' }) });
   const fmtTime = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
   const utcStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const timeText = (e) => e.start && e.end ? `${fmtTime(e.start)} to ${fmtTime(e.end)}` : e.start ? `${fmtTime(e.start)} onwards` : (e.timeText || 'To be announced');
-  const showTime = (e) => !(e.muhurtham && e.start === e.muhurtham && !e.end); // the muhurtham line already says it
   const evStart = (e) => when(e.date, e.start || '06:00');
   const evEnd = (e) => e.end ? when(e.date, e.end) : new Date(evStart(e).getTime() + 3 * 3600e3);
   const dayStamp = (date, plus = 0) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + plus); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
@@ -44,213 +38,177 @@
   const pick = (src) => src ? (src[landscapeMQ.matches ? 'landscape' : 'portrait'] || src.landscape || src.portrait) : '';
 
   /* ---------- The strip behind the Dynamic Island and Safari's toolbar ----------
-     Until the seal opens it takes the sky's colours; then the cloth's. */
-  const EDGES = { landingSky: { landscape: ['#b782b7', '#ac758e'], portrait: ['#ac87a9', '#c7847a'] } };
-  const CLOTH = '#F3E5C8';
+     The seal's sky, then the landing's blue sky, then the paper once the landing has scrolled away. */
+  const GATE = { landscape: '#b782b7', portrait: '#ac87a9' };
+  const SKY = '#6497CF', PAPER = '#F8F3E9';
   const themeMeta = $('meta[name="theme-color"]');
-  const RUNWAY = touch ? 72 : 0; // phones: the seal sits slightly scrolled, so Safari shows it behind its bars
+  const RUNWAY = touch ? 72 : 0; // phones: the page sits slightly scrolled, so Safari shows it behind its bars
   if (touch) document.body.classList.add('runway');
+  let edge = '';
   function setEdges(key) {
-    if (key === 'cloth') { themeMeta.content = CLOTH; document.documentElement.style.backgroundColor = ''; document.body.style.backgroundColor = ''; return; }
-    const [top] = EDGES.landingSky[landscapeMQ.matches ? 'landscape' : 'portrait'];
-    themeMeta.content = top;
-    document.documentElement.style.backgroundColor = top;
-    document.body.style.backgroundColor = top;
+    if (key === edge) return; edge = key;
+    if (key === 'gate') {
+      const c = GATE[landscapeMQ.matches ? 'landscape' : 'portrait'];
+      themeMeta.content = c; document.documentElement.style.backgroundColor = c; document.body.style.backgroundColor = c; return;
+    }
+    themeMeta.content = key === 'sky' ? SKY : PAPER;
+    document.documentElement.style.backgroundColor = ''; document.body.style.backgroundColor = '';
   }
-  setEdges('landingSky');
+  setEdges('gate');
 
-  /* ---------- Words and letters ---------- */
-  // Wraps each word (or each letter, kept inside its word so lines never break mid-word) in a span
-  function split(el) {
-    if (el.dataset.done) return; el.dataset.done = '1';
-    const mode = el.dataset.split, text = el.textContent.replace(/\s+/g, ' ').trim();
-    if (!el.getAttribute('aria-hidden')) el.setAttribute('aria-label', text);
-    el.textContent = '';
-    let i = 0;
-    text.split(' ').forEach((w, k) => {
-      if (k) el.appendChild(document.createTextNode(' '));
-      if (mode === 'chars') {
-        const word = document.createElement('span'); word.className = 'sp'; word.setAttribute('aria-hidden', 'true'); word.style.whiteSpace = 'nowrap';
-        [...w].forEach((ch) => { const c = document.createElement('span'); c.className = 'u'; c.textContent = ch; c.style.setProperty('--i', i++); word.appendChild(c); });
-        el.appendChild(word);
-      } else {
-        const u = document.createElement('span'); u.className = 'u'; u.setAttribute('aria-hidden', 'true'); u.textContent = w; u.style.setProperty('--i', i++); el.appendChild(u);
-      }
-    });
-  }
+  /* ---------- Render the invitation from content.js ---------- */
+  const events = C.events.slice().sort(byTime);
+  const byId = (id) => C.events.find((e) => e.id === id);
+  const wedding = byId('wedding') || events[0];
+  const calBtn = (e) => `<button class="btn" type="button" data-cal="${esc(e.id)}">Add to calendar</button>`;
+  const dirBtn = (e, fill) => `<a class="btn${fill ? ' fill' : ''}" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>`;
 
-  /* ---------- Drawings: each outline draws in turn, then its colour soaks in ---------- */
-  // a painting, revealed with a painted-on wipe as it scrolls into view
-  const IMG = (src, cls = '', alt = '', eager = false) => src ? `<img class="paint ${cls}" src="${esc(src)}" alt="${esc(alt)}"${eager ? '' : ' loading="lazy"'} decoding="async">` : '';
-  function mount(el, html) {
-    if (!el) return;
-    el.innerHTML = html;
-    $$('svg.art', el).forEach(prep);
-  }
-  function prep(svg) {
-    const parts = $$('.s', svg), n = parts.length;
-    const total = Math.min(2.2, 0.8 + n * 0.008);
-    parts.forEach((p, i) => p.style.setProperty('--d', (i / Math.max(1, n) * total).toFixed(3) + 's'));
-    svg.style.setProperty('--dd', (total + 0.9).toFixed(2) + 's');
-  }
-
-  /* ---------- Render the invitation ---------- */
   function fill() {
-    const map = {
-      groom: C.couple.groom, bride: C.couple.bride, story: C.couple.story,
-      invocation: C.families.invocation, blessing: C.families.blessing, groomParents: C.families.groomParents,
-      brideParents: C.families.brideParents, invite: C.families.invite, signoff: C.families.signoff
-    };
+    const map = { groom: C.couple.groom, bride: C.couple.bride, blessing: C.families.blessing, groomParents: C.families.groomParents,
+      brideParents: C.families.brideParents, invite: C.families.invite, signoff: C.families.signoff };
     $$('[data-f]').forEach((el) => { const v = map[el.dataset.f]; if (v != null) el.textContent = v; });
+    // the parents' names break after the mother's name, as on a printed card
+    $$('.par').forEach((el) => { el.innerHTML = esc(el.textContent).replace(/ &amp; /, '<br>&amp; '); });
     document.title = `${C.couple.groom} & ${C.couple.bride} · Wedding Invitation`;
     $('#gateSky').style.backgroundImage = `url("${pick(M.landingSky)}")`;
     if (C.greeting) $('#tDear').textContent = C.greeting;
     if (C.invite) $('#homeInvite').textContent = C.invite;
     if (invitee) { $('#tDear').textContent = `Dear ${invitee},`; $('#rName').value = invitee; }
 
-    // The gateway
-    const R = M.art || {};
-    $('#heroToranam').innerHTML = `<img src="${esc(R.toranam)}" alt="" decoding="async">`;
-    $('#heroSun').innerHTML = `<img src="${esc(R.sun)}" alt="" decoding="async">`;
-    $('#heroGopuram').innerHTML = `<img class="closed" src="${esc(R.gopuram)}" alt="" decoding="async" fetchpriority="high"><img class="open" src="${esc(R.gopuramOpen)}" alt="" decoding="async">`;
-    ['#heroLampL', '#heroLampR'].forEach((sel) => { $(sel).innerHTML = `<img src="${esc(R.lamp)}" alt="" decoding="async"><i class="glow"></i>`; });
-    const wedding = C.events.find((e) => e.id === 'wedding') || C.events[0];
-    if (wedding) { const p = dateParts(wedding.date); $('#heroDate').textContent = `${p.rest} · ${wedding.city || C.city}`; }
+    if (wedding) {
+      const [y, mo, d] = wedding.date.split('-');
+      $('#heroDate').textContent = `${d} · ${mo} · ${y} · ${wedding.city || C.city}`;
+      $('#countWhen').textContent = `${fmt(wedding.date, { weekday: 'long' })}, ${dateParts(wedding.date).dm}${wedding.muhurtham ? ` · Muhurtham ${fmtTime(wedding.muhurtham)}` : ''}`;
+    }
 
-    // The borders between the panels
-    const band = A.band(360);
-    $$('.band-top').forEach((b) => { b.innerHTML = band; });
+    // The two families, each in a painted frame
+    $('#famList').innerHTML = (C.couple.families || []).map((fm) => `<figure class="framed rise">
+        <div class="mat">${fm.photo ? `<img src="${esc(fm.photo)}" alt="${esc(fm.alt || fm.name)}" loading="lazy" decoding="async">` : `<div class="soon">Photo coming soon</div>`}</div>
+        <figcaption>${esc(fm.name)}</figcaption></figure>`).join('');
 
-    $('#blessingArt').innerHTML = IMG(R.emblem);
+    // The celebrations: the dates in order
+    if (events.length) {
+      const first = events[0].date, last = events[events.length - 1].date;
+      const sameMonth = first.slice(0, 7) === last.slice(0, 7);
+      $('#celRange').textContent = first === last ? dateParts(first).dm
+        : sameMonth ? `${fmt(first, { day: 'numeric' })} – ${dateParts(last).dm}` : `${dateParts(first).dm} – ${dateParts(last).dm}`;
+    }
+    $('#sched').innerHTML = events.map((e) => `<li><b>${esc(fmt(e.date, { weekday: 'short' }))} ${esc(fmt(e.date, { day: 'numeric' }))}</b><span>${esc(e.name)}</span><i>${esc(e.city)}</i></li>`).join('');
 
-    // The two families, in temple niches
-    $('#niches').innerHTML = (C.couple.families || []).map((fm) => `<figure class="niche-card">
-        <div class="niche paint">
-          ${fm.photo ? `<img class="niche-photo" src="${esc(fm.photo)}" alt="${esc(fm.alt || fm.name)}" loading="lazy" decoding="async">` : `<div class="niche-photo empty">${A.lotus(40).replace('class="art', 'class="art on')}</div>`}
-          <img class="niche-frame" src="${esc(R.nicheFrame)}" alt="" loading="lazy" decoding="async">
-        </div>
-        <figcaption class="reveal">${esc(fm.name)}</figcaption></figure>`).join('');
-
-    // The sacred moments
-    $('#rites').innerHTML = (C.rituals || []).map((r) => `<div class="rite">
-        <div class="rite-art">${IMG(r.image, '', r.name)}</div>
-        <div class="rite-text reveal"><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p></div>
-      </div>`).join('');
-
-    $('#countArt').innerHTML = IMG(R.kalasam);
-
-    // The celebrations, in date order, each with its own painting
-    const ART_FOR = { wedding: 'mandapam', reception_kadapa: 'elephants', vratham: 'vratham', reception_vizag: 'seaLamps' };
-    $('#events').innerHTML = C.events.slice().sort(byTime).map((e) => {
-      const p = dateParts(e.date), art = e.image ? () => IMG(e.image, '', `${e.name}, ${e.city}`) : (A[ART_FOR[e.id]] || A.kalasam);
-      return `<article class="event" id="ev-${esc(e.id)}">
-        <div class="event-art">${art()}</div>
-        <p class="ev-name reveal">${esc(e.name)} · ${esc(cityShort(e.city))}</p>
-        ${e.subtitle ? `<p class="ev-sub reveal">${esc(e.subtitle)}</p>` : ''}
-        <h3 class="ev-date reveal">${esc(p.wd)},<br>${esc(p.rest)}</h3>
-        ${e.muhurtham ? `<div class="muhurtham reveal"><span>Muhurtham</span><strong>${fmtTime(e.muhurtham)}</strong></div>` : ''}
-        ${showTime(e) ? `<p class="ev-time reveal">${esc(timeText(e))}</p>` : ''}
-        <p class="ev-venue reveal">${esc(e.venue)}<small>${esc(e.address)}</small></p>
-        <div class="actions reveal">
-          <a class="btn red" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>
-          <button class="btn ghost" type="button" data-details="${esc(e.id)}">Details</button>
-        </div>
-      </article>`;
-    }).join('');
-    $$('#events svg.art').forEach(prep);
-    $$('.event').forEach((card) => $$('.reveal', card).forEach((r, i) => r.style.setProperty('--base', `${500 + i * 110}ms`)));
-
-    $('#rsvpArt').innerHTML = IMG(R.stambham);
-    mount($('#thanksArt'), A.lotus(40));
-    $('#finaleArt').innerHTML = `<div class="finale-row paint"><img class="lamp" src="${esc(R.lamp)}" alt="" loading="lazy"><img class="temple" src="${esc(R.gopuram)}" alt="" loading="lazy"><img class="lamp r" src="${esc(R.lamp)}" alt="" loading="lazy"></div>`;
+    // The wedding, the vratham and the receptions, each over its painting
+    const head = (e) => `<p class="kick">${esc(fmt(e.date, { weekday: 'long' }))} · ${esc(dateParts(e.date).dm)}</p><p class="t">${esc(e.name)}</p>`;
+    if (wedding) $('#evWedding').innerHTML = head(wedding)
+      + (wedding.muhurtham ? `<p class="when">Muhurtham · ${fmtTime(wedding.muhurtham)}</p>` : `<p class="when">${esc(timeText(wedding))}</p>`)
+      + `<p class="where">${esc(wedding.venue)}, ${esc(wedding.city)}</p><div class="btns">${dirBtn(wedding, true)}${calBtn(wedding)}</div>`;
+    const vr = byId('vratham');
+    if (vr) $('#evVratham').innerHTML = head(vr) + `<p class="when">${esc(timeText(vr))}</p>`
+      + `<p class="where">${esc(vr.venue)},<br>${esc(vr.address.split(',')[0])}</p><div class="btns">${dirBtn(vr)}${calBtn(vr)}</div>`;
+    $('#evReceptions').innerHTML = events.filter((e) => e.name === 'Reception').map((e) => `<div class="rec">
+        <p class="kick">${esc(fmt(e.date, { weekday: 'long' }))} · ${esc(dateParts(e.date).dm)}</p>
+        <p class="where">${esc(e.venue)}, ${esc(e.city)}</p>
+        <p class="when">${esc(timeText(e))}</p>
+        <div class="btns sm">${dirBtn(e)}${calBtn(e)}</div></div>`).join('');
+    $('.sparks').innerHTML = [[12, 9, .3], [31, 4, 1.6], [47, 13, 2.2], [66, 6, .9], [84, 11, 2.7], [22, 19, 1.2], [58, 22, .1], [78, 26, 1.9], [40, 30, 2.5], [90, 34, .6]]
+      .map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:-${d}s"></i>`).join('');
 
     // RSVP: one option per celebration, in date order
     $('#rChecks').insertAdjacentHTML('afterbegin', '<label class="all"><input type="checkbox" id="rAll" checked><span>All celebrations</span></label>'
-      + C.events.slice().sort(byTime).map((e) => {
-        const d = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(when(e.date, '12:00'));
-        return `<label><input type="checkbox" name="events" value="${esc(evLabel(e))}" data-ev="${esc(e.id)}" checked><span>${esc(evLabel(e))} · ${esc(d)}</span></label>`;
-      }).join(''));
+      + events.map((e) => `<label><input type="checkbox" name="events" value="${esc(evLabel(e))}" data-ev="${esc(e.id)}" checked><span>${esc(evLabel(e))} · ${esc(fmt(e.date, { day: 'numeric', month: 'short' }))}</span></label>`).join(''));
     $('#rGuests').innerHTML = Array.from({ length: maxGuests }, (_, i) => `<option${i + 1 === Math.min(2, maxGuests) ? ' selected' : ''}>${i + 1}</option>`).join('');
-    if (C.rsvp && C.rsvp.deadline) { const p = dateParts(C.rsvp.deadline); $('#rsvpLead').textContent = `Light a lamp for us: let us know you're coming by ${p.wd}, ${p.rest}.`; }
+    $('#rsvpLead').textContent = C.rsvp && C.rsvp.deadline ? `Kindly reply by ${dateParts(C.rsvp.deadline).dm}` : 'Kindly let us know if you can come';
     if (C.rsvp && !C.rsvp.enabled) { $('#openRsvp').hidden = true; $('.bar-rsvp').hidden = true; }
 
-    // Things to know
-    $('#infoGrid').innerHTML = (C.info || []).map((it) => `<div class="info-item reveal">${A.icon(it.icon)}<h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></div>`).join('')
-      + (C.rsvp && C.rsvp.phones && C.rsvp.phones.length ? `<div class="info-item wide reveal">${A.icon('phone')}<h3>Contact</h3><p class="phone">${C.rsvp.phones.map((p) => `<a href="tel:${esc(p.replace(/[^+\d]/g, ''))}">${esc(p)}</a>`).join(' &nbsp;·&nbsp; ')}</p></div>` : '');
-    $$('#infoGrid svg.art').forEach(prep);
-    $$('#infoGrid .reveal').forEach((r, i) => r.style.setProperty('--base', `${(i % 2) * 120 + Math.floor(i / 2) * 80}ms`));
-
+    // Things to know, and who to call
+    $('#infoGrid').innerHTML = (C.info || []).map((it) => `<div class="tile"><b>${esc(it.title)}</b><p>${esc(it.text)}</p></div>`).join('');
+    const phones = (C.rsvp && C.rsvp.phones) || [];
+    $('#callUs').innerHTML = phones.length ? `<p class="kick">Need a hand? Call us</p><div class="btns">${phones.map((p) => `<a class="btn" href="tel:${esc(p.replace(/[^+\d]/g, ''))}">${esc(p.replace(/^\+91\s*/, ''))}</a>`).join('')}</div>` : '';
     const tag = (C.info || []).find((i) => i.icon === 'tag');
     $('#finaleTag').textContent = tag ? tag.text : '';
     if (M.music) { $('#bgm').src = M.music; $('#music').hidden = false; }
+  }
 
-    $$('[data-split]').forEach(split);
+  /* ---------- The doorway grows (more pillar panels) until the blessing fits inside it ---------- */
+  const ARCH = { 0: 985, 1: 1133, 2: 1281, 3: 1429, 4: 1577, 5: 1725 }, ARCH_TOP = 352, PANEL = 148;
+  function fitArch() {
+    const frame = $('#door'), ins = $('#archInside');
+    const s = frame.clientWidth / 735;
+    ins.style.top = (ARCH_TOP * s) + 'px'; ins.style.bottom = 'auto'; ins.style.justifyContent = 'flex-start'; ins.style.gap = '10px';
+    const need = ins.scrollHeight / s + 40;
+    let n = 0; while (n < 5 && (886 + PANEL * n - ARCH_TOP) < need) n++;
+    const H = ARCH[n], img = $('#archImg');
+    if (!img.src.endsWith(`arch-${n}.webp`)) { img.src = `assets/paint/arch-${n}.webp`; $('#archLines').src = `assets/paint/arch-${n}-lines.webp`; }
+    frame.style.aspectRatio = `735 / ${H}`;
+    ins.style.top = (ARCH_TOP / H * 100) + '%'; ins.style.bottom = ((H - 886 - PANEL * n) / H * 100) + '%';
+    ins.style.justifyContent = ''; ins.style.gap = '';
+  }
+
+  /* ---------- The landing: a full-width temple, from just under the words to past the foot of the screen ---------- */
+  const hero = $('#home'), wordsBox = $('.hero-words'), skyWrap = $('.sky-wrap'), templeWrap = $('.temple-wrap');
+  let VH = Math.max(innerHeight, document.documentElement.clientHeight), TT = 0, TH = 0, lastW = 0;
+  function fitHero(force) {
+    if (!force && innerWidth === lastW) return; // Safari's toolbars change the height while scrolling: ignore that
+    lastW = innerWidth; VH = Math.max(innerHeight, document.documentElement.clientHeight);
+    TH = hero.clientWidth * 1172 / 720;
+    const wb = wordsBox.offsetTop + wordsBox.offsetHeight;
+    TT = Math.max(wb + 12, VH - TH);
+    templeWrap.style.top = TT + 'px';
+    hero.style.height = Math.max(VH, TT + TH - 2) + 'px';
   }
 
   /* ---------- Bring things in as they come into view ---------- */
-  let io = null;
   function watch() {
-    const items = $$('#walk svg.art, #walk [data-split], #walk .reveal, #walk .band-top, #walk .paint').filter((el) => !el.closest('.hero'));
-    if (reduce || !('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('on', 'in', 'live', 'done')); return; }
-    io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      const el = en.target;
-      if (el.matches('svg.art')) {
-        if (en.isIntersecting) el.classList.add('on', 'live'); else el.classList.remove('live');
-      } else if (en.isIntersecting) {
-        el.classList.add('in'); io.unobserve(el);
-        if (el.classList.contains('paint')) setTimeout(() => el.classList.add('done'), 2300); // drop the mask once painted
-      }
-    }), { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-    items.forEach((el) => io.observe(el));
+    const sections = $$('#walk > section:not(.hero)');
+    // a drifting band of mist across the seam at the top of every section after the landing
+    sections.forEach((s) => { const m = document.createElement('div'); m.className = 'mist'; m.setAttribute('aria-hidden', 'true'); s.prepend(m); });
+    const inner = $$('.doorframe .rise, .fam .rise, .info .rise, .chapter .rise');
+    if (still) $$('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
+    if (still || reduce || !('IntersectionObserver' in window)) {
+      sections.concat(inner).forEach((el) => el.classList.add('go')); $$('.mist').forEach((m) => m.classList.add('live')); return;
+    }
+    // a section's painting is revealed only once it has loaded (or after 4 s, whichever comes first)
+    const ready = (el) => Promise.race([new Promise((r) => setTimeout(r, 4000)),
+      Promise.all($$('img', el).filter((i) => !i.complete).map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })))]);
+    const once = (els, opts) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); ready(e.target).then(() => e.target.classList.add('go')); } }), opts); els.forEach((el) => io.observe(el)); };
+    once(sections, { threshold: 0.22 });
+    once(inner, { threshold: 0.3 });
+    // the mist, the stars and the sun glow only move while on screen
+    const live = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '60px 0px' });
+    $$('.mist, .scene').forEach((el) => live.observe(el));
+    new IntersectionObserver((es) => hero.classList.toggle('away', !es[0].isIntersecting)).observe(hero);
     // the countdown rolls up the first time it is seen
     const cd = new IntersectionObserver((en) => { if (en[0].isIntersecting) { countUp(); cd.disconnect(); } }, { threshold: 0.4 });
     cd.observe($('#countRow'));
-    // the hero's flames and flag only move while it is on screen
-    const hv = new IntersectionObserver((en) => $$('.hero svg.art').forEach((s) => s.classList.toggle('live', en[0].isIntersecting)));
-    hv.observe($('#home'));
   }
 
-  /* ---------- The gateway's entrance, once the seal opens ---------- */
+  /* ---------- The landing's entrance, once the seal opens ---------- */
   function heroIntro() {
-    const at = (ms, fn) => (reduce ? fn() : setTimeout(fn, ms));
-    const words = ['.sri', '.dear', '.kicker', '.names', '.invite', '.hero .date'].map((q) => $(q)).filter(Boolean);
-    words.forEach((el) => el.classList.add('float'));
-    // 1. The temple fades in, with its garland, the sun behind it, and the lamps lit
-    at(0, () => { $('#heroToranam').classList.add('in'); $('.hero-art').classList.add('in'); });
-    at(700, () => $('#heroSun').classList.add('on'));
-    at(1300, () => $$('.hero-lamp').forEach((l) => l.classList.add('lit')));
-    // 2. Then the words float up from behind the temple and settle at the top: each one starts at the
-    //    heart of the tower, the highest line first, so they rise one after another without crossing
-    at(1500, () => {
-      // positions from the layout itself (offsets ignore the words' current transforms)
-      const top = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
-      const g = $('#heroGopuram'), from = top(g) + g.offsetHeight * 0.42;
-      words.forEach((el) => el.style.setProperty('--fy', `${Math.round(from - (top(el) + el.offsetHeight / 2))}px`));
-      words.forEach((el, i) => at(60 + i * 320, () => {
-        el.classList.add('up');
-        $$('[data-split]', el).concat(el.matches('[data-split]') ? [el] : []).forEach((sp) => sp.classList.add('in'));
-        if (el.classList.contains('names')) {
-          const [gr, br] = $$('.name', el);
-          gr.style.setProperty('--base', '250ms'); br.style.setProperty('--base', '700ms');
-          $('.amp', el).style.setProperty('--base', '520ms');
-          el.classList.add('in');
-        }
-        if (el.classList.contains('reveal')) el.classList.add('in');
-      }));
-    });
-    at(2600, () => petals.on());
+    const words = $$('.hero .fl');
+    requestAnimationFrame(() => hero.classList.add('on'));
+    if (reduce || still) { words.forEach((w) => { w.style.transition = 'none'; w.classList.add('up'); }); if (!still) petals.on(); return; }
+    // each line starts behind the body of the temple and floats up to its place, the highest line first
+    setTimeout(() => {
+      const from = TT + TH * 0.3;
+      words.forEach((w) => { let y = 0; for (let el = w; el && el !== hero; el = el.offsetParent) y += el.offsetTop; w.style.setProperty('--fy', `${Math.max(120, from - y)}px`); });
+      words.forEach((w, i) => setTimeout(() => w.classList.add('up'), 1500 + i * 260));
+    }, 30);
+    setTimeout(() => petals.on(), 2900);
   }
 
-  /* ---------- Scrolling: the temple doors open as the gateway scrolls away ---------- */
+  /* ---------- Scrolling: the sky and the words drift up slower than the page, so the temple rises over them ---------- */
   function onScroll() {
-    const hero = $('#home'), bar = $('#bar');
-    let ticking = false, lastP = -1;
+    const bar = $('#bar');
+    let ticking = false;
     const update = () => {
       ticking = false;
-      const y = window.scrollY - RUNWAY, h = hero.offsetHeight;
-      const p = Math.max(0, Math.min(1, y / (h * 0.7)));
-      if (Math.abs(p - lastP) > 0.002) { hero.style.setProperty('--p', p.toFixed(3)); lastP = p; }
+      const y = Math.max(0, window.scrollY - RUNWAY), h = hero.offsetHeight;
+      if (!reduce && y <= h) {
+        skyWrap.style.transform = `translate3d(0,${(y * 0.3).toFixed(1)}px,0)`;
+        wordsBox.style.transform = `translate3d(0,${(y * 0.6).toFixed(1)}px,0)`;
+        wordsBox.style.opacity = Math.max(0, 1 - y / (VH * 0.5)).toFixed(3);
+        templeWrap.style.transform = `scale(${(1 + Math.min(y / VH, 1) * 0.07).toFixed(4)})`;
+      }
       bar.classList.toggle('show', revealed && y > h * 0.6);
+      if (revealed) setEdges(y > h * 0.55 ? 'paper' : 'sky');
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
@@ -258,7 +216,7 @@
 
   /* ---------- Calendar ---------- */
   const evTitle = (e) => `${C.couple.groom} & ${C.couple.bride}: ${evLabel(e)}`;
-  const evDetails = (e) => [e.muhurtham ? `Muhurtham ${fmtTime(e.muhurtham)}` : '', e.dress ? `Dress: ${e.dress}` : '', location.href.split('#')[0]].filter(Boolean).join('\n');
+  const evDetails = (e) => [e.muhurtham ? `Muhurtham ${fmtTime(e.muhurtham)}` : '', location.href.split(/[?#]/)[0]].filter(Boolean).join('\n');
   function gcalUrl(e) {
     const dates = e.start ? `${utcStamp(evStart(e))}/${utcStamp(evEnd(e))}` : `${dayStamp(e.date)}/${dayStamp(e.date, 1)}`;
     const q = new URLSearchParams({ action: 'TEMPLATE', text: evTitle(e), dates, location: `${e.venue}, ${e.address}`, details: evDetails(e) });
@@ -273,25 +231,14 @@
     const a = document.createElement('a'); a.href = url; a.download = `${e.id}.ics`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-  function detailsHTML(e) {
-    const p = dateParts(e.date);
-    const chips = (e.highlights || []).map((h) => `<span>${esc(h)}</span>`).join('');
-    return `<p class="eyebrow">${esc(e.name)} · ${esc(cityShort(e.city))}</p>
-      <h2 class="title">${esc(p.wd)}, ${esc(p.rest)}</h2>
-      <dl class="details">
-        ${e.muhurtham ? `<dt>Muhurtham</dt><dd>${fmtTime(e.muhurtham)}</dd>` : ''}
-        ${showTime(e) ? `<dt>Time</dt><dd>${esc(timeText(e))}</dd>` : ''}
-        <dt>Venue</dt><dd>${esc(e.venue)}<small>${esc(e.address)}</small></dd>
-        ${e.dress ? `<dt>Dress</dt><dd>${esc(e.dress)}</dd>` : ''}
-        ${e.food ? `<dt>Food</dt><dd>${esc(e.food.meal)}${e.food.time ? ' at ' + fmtTime(e.food.time) : ''}<small>${[e.food.type, e.food.cuisine].filter(Boolean).map(esc).join(' · ')}</small></dd>` : ''}
-        ${chips ? `<dt>Moments</dt><dd><div class="chips">${chips}</div></dd>` : ''}
-      </dl>
-      <div class="actions">
-        <a class="btn red" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>
-        <a class="btn ghost" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener">Google Calendar</a>
-        <button class="btn ghost" type="button" data-ics="${esc(e.id)}">Apple / Outlook</button>
+  const calHTML = (e) => `<p class="eyebrow">${esc(e.name)} · ${esc(cityShort(e.city))}</p>
+      <h2 class="title">${esc(fmt(e.date, { weekday: 'long' }))}, ${esc(dateParts(e.date).rest)}</h2>
+      <p class="prose">${e.muhurtham ? `Muhurtham ${fmtTime(e.muhurtham)}` : esc(timeText(e))} · ${esc(e.venue)}, ${esc(e.city)}</p>
+      <div class="cal-actions">
+        <a class="btn fill" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener">Google Calendar</a>
+        <button class="btn ghost" type="button" data-ics="${esc(e.id)}">Apple / Outlook calendar</button>
+        <a class="btn ghost" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>
       </div>`;
-  }
 
   /* ---------- Bottom sheet ---------- */
   const sheet = $('#sheet');
@@ -324,10 +271,10 @@
     } else done();
   }
   document.addEventListener('click', (ev) => {
-    const d = ev.target.closest('[data-details]');
-    if (d) { const e = C.events.find((x) => x.id === d.dataset.details); if (e) openSheet('details', detailsHTML(e)); return; }
+    const c = ev.target.closest('[data-cal]');
+    if (c) { const e = byId(c.dataset.cal); if (e) openSheet('details', calHTML(e)); return; }
     const ics = ev.target.closest('[data-ics]');
-    if (ics) { ev.preventDefault(); const e = C.events.find((x) => x.id === ics.dataset.ics); if (e) downloadIcs(e); return; }
+    if (ics) { ev.preventDefault(); const e = byId(ics.dataset.ics); if (e) downloadIcs(e); return; }
     if (ev.target.closest('[data-close]')) closeSheet();
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !sheet.hidden) closeSheet(); });
@@ -341,7 +288,6 @@
     const now = new Date();
     const next = C.events.filter((e) => !C.countdownTo || e.id === C.countdownTo || !C.events.some((x) => x.id === C.countdownTo)).map((e) => ({ e, t: when(e.date, e.muhurtham || e.start || '06:00') })).sort((a, b) => a.t - b.t).find((x) => x.t > now);
     if (!next) { $('#countLabel').textContent = 'Thank you for celebrating with us'; $('#countRow').hidden = true; return; }
-    $('#countLabel').textContent = next.e.muhurtham ? 'Counting down to the muhurtham' : `Counting down to the ${next.e.name.toLowerCase()}`;
     let s = Math.floor((next.t - now) / 1000);
     const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
     const row = $('#countRow').getBoundingClientRect(), live = G && !reduce && row.bottom > 0 && row.top < innerHeight;
@@ -366,7 +312,7 @@
     const cv = $('#petals'); const ctx = cv.getContext('2d');
     const sheetImg = new Image(); let ready = false; sheetImg.onload = () => { ready = true; }; if (M.petals) sheetImg.src = M.petals;
     let W = 0, H = 0, items = [], active = false, raf = 0;
-    const BASE = touch ? 14 : 34;
+    const BASE = touch ? 14 : 30;
     const size = () => { const dpr = Math.min(touch ? 1.5 : 2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     const make = (y) => ({ x: Math.random() * W, y: y ?? -30 - Math.random() * H * 0.6, r: (W < 720 ? 9 : 12) + Math.random() * 10, vy: 0.5 + Math.random() * 0.8, vx: -0.3 + Math.random() * 0.6,
       rot: Math.random() * 6.28, vr: -0.02 + Math.random() * 0.04, sw: Math.random() * 6.28, cell: Math.floor(Math.random() * 6) });
@@ -411,7 +357,7 @@
 
   /* ---------- The seal ----------
      Tap: the seal gives a little under the thumb, warms into a soft glow, and dissolves into light;
-     then a circle of light opens from where it was and the temple appears through it. */
+     then a circle of light opens from where it was and the landing appears through it. */
   let opened = false, revealed = false;
   function openInvite() {
     if (opened) return; opened = true;
@@ -440,12 +386,13 @@
   function reveal() {
     if (revealed) return; revealed = true;
     document.body.classList.remove('locked');
-    setEdges('cloth');
+    setEdges('sky');
     window.scrollTo(0, RUNWAY);
+    fitHero(true);
     heroIntro();
   }
 
-  if (document.fonts && document.fonts.load) ['500 40px Cinzel', '500 20px "Cormorant Garamond"', 'italic 500 20px "Cormorant Garamond"', '400 20px "Pinyon Script"', '400 15px "Tiro Telugu"']
+  if (document.fonts && document.fonts.load) ['500 13px Cinzel', '500 50px "Cormorant Garamond"', 'italic 400 20px "Cormorant Garamond"', '300 14px Jost', '400 15px "Tiro Telugu"']
     .forEach((f) => document.fonts.load(f).catch(() => {}));
 
   /* ---------- A small celebration over the thank-you card ---------- */
@@ -457,7 +404,7 @@
     cv.width = W * D; cv.height = H * D;
     const ctx = cv.getContext('2d'); ctx.scale(D, D);
     const r = target.getBoundingClientRect();
-    const COLS = ['#D69A2D', '#A8322A', '#F0C75E', '#26416B', '#E07A3A', '#5F7340'];
+    const COLS = ['#D69A2D', '#B8862F', '#F0C75E', '#6497CF', '#E07A3A', '#C2566B'];
     const spots = [[r.left + r.width * 0.5, Math.max(40, r.top - 10), 0], [r.left + r.width * 0.12, r.top + r.height * 0.16, 260], [r.right - r.width * 0.12, r.top + r.height * 0.22, 480], [r.left + r.width * 0.5, r.top + r.height * 0.42, 760]];
     const per = touch ? 46 : 70, P = [];
     const t0 = performance.now();
@@ -528,7 +475,6 @@
         form.hidden = true; $('#rsvpStatus').textContent = '';
         $('#sheetRsvp').classList.add('done'); $('#rsvpThanks').hidden = false;
         $('#rsvpDone').hidden = false; $('#openRsvp').textContent = 'View your RSVP';
-        const art = $('#thanksArt svg'); if (art) { art.classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => art.classList.add('on', 'live'))); }
         if (G && !reduce) G.fromTo($$('#rsvpThanks > *'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' });
         petals.burst();
         fireworks($('.sheet-panel'));
@@ -555,7 +501,11 @@
   }
 
   /* ---------- Boot ---------- */
+  if (still) document.documentElement.classList.add('still');
   fill();
+  fitArch(); addEventListener('resize', () => { fitArch(); fitHero(); });
+  fitHero(true);
+  if (document.fonts) document.fonts.ready.then(() => { fitArch(); fitHero(true); });
   watch();
   onScroll();
   setupRsvp();
@@ -565,7 +515,7 @@
     toRunway(); requestAnimationFrame(toRunway);
     addEventListener('load', toRunway); addEventListener('pageshow', toRunway);
     document.addEventListener('touchmove', (e) => { if (document.body.classList.contains('locked')) e.preventDefault(); }, { passive: false });
-    // pulled down past the top of the gateway: glide back so it sits flush under the island
+    // pulled down past the top of the landing: glide back so it sits flush under the island
     let touching = false, settle = 0;
     const arm = () => { clearTimeout(settle); settle = setTimeout(() => {
       if (revealed && !touching && sheet.hidden && window.scrollY < RUNWAY - 2) window.scrollTo({ top: RUNWAY, behavior: 'smooth' });
@@ -575,5 +525,5 @@
     addEventListener('scroll', arm, { passive: true });
   }
   // Preview helper: add ?open to the address to skip the seal while editing
-  if (/[?&]open\b/.test(location.search)) { $('#gate').remove(); reveal(); }
+  if (/[?&]open\b/.test(location.search) || still) { $('#gate').remove(); reveal(); }
 })();

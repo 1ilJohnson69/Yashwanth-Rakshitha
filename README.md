@@ -1,38 +1,35 @@
 # Yaswanth & Rakshitha · Wedding invitation
 
-A temple-inspired invitation in the style of **Kalamkari**, Andhra's temple-cloth art: hand-painted scenes in madder red, indigo, mustard and leaf green on cream cotton.
+A minimal, modern invitation with a traditional touch, made for phones (most guests open it from WhatsApp). The whole page is one long sheet of watercolour paper, with each painting laid onto it.
 
-The guest taps the wax seal (the same opening as before), and the temple appears through a circle of light. The page then reads like one long painted cloth, from the gateway inwards:
+The guest taps the wax seal (the same opening as before), and the landing appears through a circle of light:
 
-1. **The gateway:** first the gopuram fades in, with a turning sun behind it, lit temple lamps and a mango-leaf toranam. Then *Srirasthu · Subhamasthu · Avighnamasthu*, the greeting, the names and the date float up from behind the tower and settle at the top of the screen. As the page scrolls, the temple doors open.
-2. **The blessing:** the conch, namam and discus of Sri Venkateswara, with both sets of parents.
-3. **Two families:** the family photographs in arched temple niches. A painted lotus fills a niche until its photo arrives.
-4. **The sacred moments:** Jeelakarra Bellam, Mangalya Dharana, Talambralu, Saptapadi and Arundhati Nakshatram, each with its own drawing.
-5. **The countdown** to the muhurtham.
-6. **The celebrations**, in date order, each with its own painting: Reception in Kadapa (elephants with a welcome garland), Wedding (the mandapam and sacred fire), Vratham (kalasam between banana plants at sunrise) and Reception in Vizag (lamps floating on the sea).
-7. **RSVP** under the deepa stambham, the temple's pillar of lamps.
-8. **Things to know**, and a **farewell**.
+1. **Landing:** a cloudy watercolour sky. A full-width gopuram rises from the foot of the screen and paints itself in from its base. Then *Srirasthu · Subhamasthu · Avighnamasthu*, the greeting, the names, the invitation and the date float up from behind it and settle above it. On scroll, the sky and the words drift up more slowly than the page, so they slip behind the temple as it grows slightly.
+2. **Blessing:** a painted doorway with Sri Ganesha in its arch, then the blessing, both sets of parents and the invitation. The doorway draws itself as a pencil sketch, then its colour washes in. It grows taller (more pillar panels) until the text fits inside.
+3. **Families:** each family photo in a painted frame cut from the doorway's own border. The photo develops from sepia to colour.
+4. **Countdown** to the muhurtham, on a frosted plaque inside a sunlit temple courtyard.
+5. **Celebrations:** the four dates in order, over a sketched gopuram.
+6. **Wedding**, 7. **Vratham**, 8. **Receptions** (Kadapa and Vizag together), each over its painting, with Directions and Add to calendar.
+9. **RSVP** over a white temple at sunrise, 10. **Things to know** and who to call, 11. **Farewell** over a golden lake palace.
 
-The falling petals run throughout. The paintings are in `assets/art/`, generated from the prompts in `IMAGE-BRIEF.md` and prepared with `tools/prepare-art.py`, which removes the magenta background and the generator's sparkle mark. Each painting appears with a painted-on wipe as it scrolls into view. The border strips, side borders and small icons are drawn in code (`art.js`).
+A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seams between two paper sections. Each painting arrives once, as it scrolls into view: a wet brush stroke for the full-width paintings, a watercolour bloom for the small ones, and pencil-then-colour for the doorway and the sketched gopuram. The falling petals run throughout.
 
 It's a static site with no build step. Every push to `main` on GitHub deploys to Vercel.
 
 ## Files
 | File | What it is |
 |---|---|
-| `content.js` | **All content**: names, parents, events, rituals, family photos, RSVP settings, things to know |
-| `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, drawings, countdown, RSVP) |
-| `assets/art/` | The Kalamkari paintings (see `IMAGE-BRIEF.md`), prepared with `tools/prepare-art.py` |
-| `art.js` | Small drawings in code: border strips, the lotus, the "Things to know" icons |
-| `assets/` | The seal and its sky, petals, the cloth texture, family photos, and `og-image.jpg` (the WhatsApp link preview) |
+| `content.js` | **All content**: names, parents, events, family photos, RSVP settings, things to know |
+| `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, the landing, reveals, countdown, calendar, RSVP) |
+| `assets/paint/` | The paintings, prepared for phones: soft painted edges, light backgrounds made white so they melt into the paper, pencil-line layers for the sketch reveal |
+| `assets/` | The seal and its sky, petals, family photos, and `og-image.jpg` (the WhatsApp link preview) |
+| `tools/` | The scripts that made `assets/paint/` from the original images (sky painting, edges, masks, the taller doorways, the photo frame, the mist) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 
 ## Adding the bride's family photo
-Fit it to the arched frame (this keeps the whole photo and fills the top of the arch with its own softened background):
-`python3 tools/fit-niche-photo.py photo.jpg assets/photos/bride-family-niche.jpg`
-Then set it in `content.js`:
-`{ name: "The Munaga family", photo: "assets/photos/bride-family-niche.jpg", alt: "Rakshitha with her parents" }`.
+Save it as `assets/photos/bride-family.jpg` (any landscape photo; it is shown at 3:2, so keep people away from the very edges), then set it in `content.js`:
+`{ name: "The Munaga family", photo: "assets/photos/bride-family.jpg", alt: "Rakshitha with her parents" }`.
 
 ## RSVPs
 Replies go to the Google Sheet through the Apps Script web app in `content.js → rsvp.sheetUrl`. Each reply is one row: name, phone, response, number of attendees, the celebrations chosen, a headcount for each celebration, food preferences and the note. A Summary tab totals them.
@@ -40,4 +37,4 @@ Replies go to the Google Sheet through the Apps Script web app in `content.js �
 ## Personal links
 Add `?to=Ramesh%20Uncle%20%26%20Family` to greet a guest by name and pre-fill the RSVP name, and `&n=3` to cap the number of guests they can pick.
 
-Preview shortcut: add `?open` to the address to skip the seal.
+Preview shortcuts: add `?open` to skip the seal, or `?still` to show every section at once with no motion (for screenshots).

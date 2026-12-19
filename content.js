@@ -19,9 +19,10 @@ window.INVITE = {
     monogram: ["Y", "R"],
     tagline: "are getting married",
     story: "Two families, one beautiful beginning. What started with a promise at our engagement now becomes a lifetime together, and we would love for you to be there as we take our vows.", // PLACEHOLDER
-    // The two families, each in a temple niche. Leave "photo" empty (null) to show a painted lotus until the photo arrives.
+    // The two families, each photo in a painted frame (any landscape photo; it is shown at 3:2).
+    // Leave "photo" empty (null) to show "Photo coming soon" until the photo arrives.
     families: [
-      { name: "The Sanagapalli family", photo: "assets/photos/groom-family-niche.jpg", alt: "Yaswanth with his parents" },
+      { name: "The Sanagapalli family", photo: "assets/photos/groom-family.jpg", alt: "Yaswanth with his parents" },
       { name: "The Munaga family",      photo: null, alt: "Rakshitha with her parents" } // PLACEHOLDER: the bride's family photo
     ]
   },
@@ -31,7 +32,7 @@ window.INVITE = {
     blessing: "With the blessings of our elders",                    // PLACEHOLDER
     groomParents: "Mrs. Sanagapalli Girija & Mr. Srinivas",
     brideParents: "Mrs. Munaga Madhulatha & Mr. Satish Kumar",
-    invite: "request the pleasure of your company at the wedding of their son", // PLACEHOLDER wording
+    invite: "request the pleasure of your company at the wedding of their children", // PLACEHOLDER wording
     signoff: "With love, the Sanagapalli & Munaga families"          // PLACEHOLDER
   },
 
@@ -39,7 +40,7 @@ window.INVITE = {
      Times left out (null) are shown as "onwards" or by "timeText"; calendar entries then default sensibly. */
   events: [
     {
-      id: "wedding", page: "wedding", image: "assets/art/E2-wedding.webp",
+      id: "wedding", page: "wedding",
       name: "Wedding", city: "Kadapa",
       subtitle: "Vivaham",
       date: "2027-02-21",
@@ -53,7 +54,7 @@ window.INVITE = {
       highlights: ["Jeelakarra Bellam", "Mangalya Dharana", "Talambralu"], // PLACEHOLDER
     },
     {
-      id: "reception_kadapa", page: "reception", image: "assets/art/E1-reception-kadapa.webp",
+      id: "reception_kadapa", page: "reception",
       name: "Reception", city: "Kadapa",
       subtitle: "An evening of celebration",
       date: "2027-02-20",
@@ -66,7 +67,7 @@ window.INVITE = {
       highlights: ["Couple's grand entry", "Cake cutting", "Music & dance"], // PLACEHOLDER
     },
     {
-      id: "vratham", page: "vratham", image: "assets/art/E3-vratham.webp",
+      id: "vratham", page: "vratham",
       name: "Vratham", city: "Visakhapatnam",
       subtitle: "A morning of prayer",
       date: "2027-02-24",
@@ -76,7 +77,7 @@ window.INVITE = {
       mapUrl: "https://www.google.com/maps/search/?api=1&query=Varsha+Marina,+Sagar+Nagar,+Visakhapatnam,+Andhra+Pradesh"
     },
     {
-      id: "reception_vizag", page: "reception", image: "assets/art/E4-reception-vizag.webp",
+      id: "reception_vizag", page: "reception",
       name: "Reception", city: "Visakhapatnam",
       subtitle: "By the sea",
       date: "2027-02-24",
@@ -85,15 +86,6 @@ window.INVITE = {
       address: "Visakhapatnam",
       mapUrl: "https://www.google.com/maps/search/?api=1&query=Radisson+Blu+Resort+Visakhapatnam,+Rushikonda,+Visakhapatnam"
     }
-  ],
-
-  // The sacred moments of a Telugu wedding
-  rituals: [
-    { image: "assets/art/R1-jeelakarra-bellam.webp",  name: "Jeelakarra Bellam",    text: "At the muhurtham, the bride and groom place a paste of cumin and jaggery on each other's heads: a promise to stay together through the bitter and the sweet." },
-    { image: "assets/art/R2-mangalya-dharana.webp", name: "Mangalya Dharana",     text: "The groom ties the mangalsutra, a turmeric thread with two gold discs, one from each family, in three knots." },
-    { image: "assets/art/R3-talambralu.webp",  name: "Talambralu",           text: "The couple shower each other with turmeric rice, a joyful wish for plenty, and a playful contest the families love to cheer." },
-    { image: "assets/art/R4-saptapadi.webp",   name: "Saptapadi",            text: "Seven steps together around the sacred fire, and with each step, a vow." },
-    { image: "assets/art/R5-arundhati.webp",   name: "Arundhati Nakshatram", text: "At night the couple are shown the star Arundhati, who never leaves Vasishta's side: a picture of a faithful marriage." }
   ],
 
   rsvp: {
@@ -119,19 +111,6 @@ window.INVITE = {
     landingSky: { landscape: "assets/landing-sky-landscape.jpg", portrait: "assets/landing-sky-portrait.jpg" }, // behind the seal
     waxSeal:  "assets/wax-seal.webp",
     monogram: "assets/monogram.svg",
-    petals:   "assets/petals-sheet.webp", // 3 x 2 grid of petals
-
-    // The Kalamkari artwork (prepared with tools/prepare-art.py)
-    art: {
-      gopuram:     "assets/art/L1-gopuram.webp",
-      gopuramOpen: "assets/art/L1b-gopuram-open.webp",
-      sun:         "assets/art/L2-sun.webp",
-      lamp:        "assets/art/L3-lamp.webp",
-      toranam:     "assets/art/L4-toranam.webp",
-      emblem:      "assets/art/B1-emblem.webp",
-      nicheFrame:  "assets/art/F1-niche-frame.webp",
-      kalasam:     "assets/art/C1-kalasam.webp",
-      stambham:    "assets/art/S1-deepa-stambham.webp"
-    }
+    petals:   "assets/petals-sheet.webp"  // 3 x 2 grid of petals
   }
 };
