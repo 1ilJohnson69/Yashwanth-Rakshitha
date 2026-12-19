@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="assets/wax-seal.webp">
 <link rel="preload" as="image" href="assets/gate-vizag-portrait.jpg" media="(max-aspect-ratio: 1/1)">
 <link rel="preload" as="image" href="assets/gate-vizag-landscape.jpg" media="(min-aspect-ratio: 1/1)">
-<link rel="preload" as="image" href="assets/paint/sky.webp">
-<link rel="preload" as="image" href="assets/paint/temple.webp">
+<link rel="preload" as="image" href="assets/paint/landing-bg.webp">
+<link rel="preload" as="image" href="assets/paint/landing-fg.webp">
 <link rel="preload" as="image" href="assets/monogram.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,7 @@
   <!-- 1. A cloudy sky; the temple rises, and the words float up from behind it -->
   <section class="hero" id="home" aria-label="Welcome">
     <div class="sky-wrap" aria-hidden="true"><div class="sky"></div></div>
+    <div class="scene-bg" aria-hidden="true"><img class="bgimg" src="assets/paint/landing-bg.webp" width="720" height="1280" alt="" fetchpriority="high" decoding="async"><i class="hmist"></i></div>
     <div class="hero-words">
       <div class="mono-wrap fl" aria-hidden="true"><div class="mono"></div></div>
       <p class="orn fl" aria-hidden="true"><i></i><b></b><i></i></p>
@@ -61,7 +62,7 @@
       <p class="inv fl" id="homeInvite">invite you to celebrate their wedding</p>
       <p class="date fl" id="heroDate"></p>
     </div>
-    <div class="temple-wrap" aria-hidden="true"><img class="temple" src="assets/paint/temple.webp" width="720" height="1172" alt="" fetchpriority="high" decoding="async"></div>
+    <div class="temple-wrap" aria-hidden="true"><img class="temple" src="assets/paint/landing-fg.webp" width="720" height="1280" alt="" fetchpriority="high" decoding="async"><i class="dlamp" style="left:39.7%"></i><i class="dlamp" style="left:50.3%;top:60.9%"></i><i class="dlamp" style="left:60.6%"></i></div>
   </section>
 
   <!-- 2. The blessing, inside a painted doorway, with Sri Ganesha in its arch -->

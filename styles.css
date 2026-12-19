@@ -78,31 +78,44 @@ p{margin:0}
 .btns.sm .btn{padding:10px 14px;font-size:10px}
 
 /* 1. Landing: the sky, a full-width temple, and the words floating up from behind it */
-.hero{min-height:100svh;color:#fff;text-align:center;overflow:hidden}
+.hero{min-height:100svh;color:var(--ink);text-align:center;overflow:hidden}
 .hero .sky-wrap{position:absolute;inset:0;will-change:transform}
-.hero .sky{position:absolute;inset:-2% -6%;background:url("assets/paint/sky.webp") center top/cover;opacity:0;transition:opacity 1.2s ease;animation:drift 70s ease-in-out infinite alternate}
+/* a soft morning haze above the photograph, meeting its misty sky */
+.hero .sky{position:absolute;inset:-2% -6%;background:radial-gradient(70% 45% at 50% 8%,rgba(255,236,214,.7),rgba(255,236,214,0) 70%),linear-gradient(180deg,#E6DCD2 0%,#ECE5DE 45%,#F0ECE9 100%);
+  opacity:0;transition:opacity 1.2s ease}
+.hero .sky::after{content:"";position:absolute;left:0;right:0;top:12%;height:34%;background:url("assets/paint/mist.webp") 0 50%/50% 100% repeat-x;width:200%;opacity:.55;animation:mist1 90s linear infinite}
+.hero .scene-bg{position:absolute;left:0;right:0;top:300px;transform-origin:50% 100%;will-change:transform}
+.hero .bgimg,.hero .temple{display:block;width:100%;height:auto;opacity:0;will-change:transform,opacity}
+/* mist drifting across the hills, behind the tower */
+.hmist{position:absolute;left:0;top:20%;height:24%;width:200%;background:url("assets/paint/mist.webp") 0 50%/50% 100% repeat-x;opacity:.5;animation:mist2 60s linear infinite;pointer-events:none}
+/* the lamps at the temple door, flickering */
+.dlamp{position:absolute;top:61.7%;width:7%;aspect-ratio:1;margin:-3.5% 0 0 -3.5%;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,214,130,.85),rgba(255,180,80,.25) 55%,rgba(255,170,70,0))}
+.hero.lit .dlamp{animation:fireFlick 1.8s ease-in-out infinite alternate}
+.dlamp:nth-of-type(2){animation-delay:-.6s!important}.dlamp:nth-of-type(3){animation-delay:-1.1s!important}
+.hero.away .sky::after,.hero.away .hmist,.hero.away .dlamp{animation-play-state:paused}
 @keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-.hero-words{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:1;text-shadow:0 2px 16px rgba(18,44,92,.42);will-change:transform,opacity}
+.hero-words{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:1;text-shadow:0 1px 14px rgba(255,250,242,.85);will-change:transform,opacity}
 /* the couple's monogram, in burnished gold with a slow shine passing over it */
-.mono-wrap{width:72px;margin:0 auto;filter:drop-shadow(0 3px 10px rgba(18,44,92,.35))}
-.mono{width:72px;aspect-ratio:1270/1210;background:linear-gradient(115deg,#A8752A 0%,#E2B860 30%,#FFF3CF 46%,#F1CF7E 54%,#B8862F 72%,#8C5E1F 100%);background-size:260% 100%;background-position:100% 0;
+.mono-wrap{width:72px;margin:0 auto;filter:drop-shadow(0 2px 6px rgba(120,80,20,.3))}
+.mono{width:72px;aspect-ratio:1270/1210;background:linear-gradient(115deg,#8C5E1F 0%,#C9973F 30%,#FBE6A8 46%,#D9AE58 54%,#A8752A 72%,#7A4F18 100%);background-size:260% 100%;background-position:100% 0;
   -webkit-mask:url("assets/monogram.svg") center/contain no-repeat;mask:url("assets/monogram.svg") center/contain no-repeat}
 .hero .orn.fl{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px}
-.orn i{display:block;width:54px;height:1px;background:linear-gradient(90deg,rgba(255,231,173,0),#FFE7AD);transform-origin:100% 50%}
-.orn i:last-child{background:linear-gradient(270deg,rgba(255,231,173,0),#FFE7AD);transform-origin:0 50%}
-.orn b{display:block;width:6px;height:6px;background:#FFE7AD;transform:rotate(45deg);box-shadow:0 0 10px rgba(255,224,150,.8)}
-.hero .dear{font:italic 400 19px/1 var(--f-serif);margin-top:14px;color:#FFFDF7}
-.names{margin:12px 0 0;font:500 50px/.98 var(--f-serif);letter-spacing:.01em;color:#FFEAC0}
-.names .amp{font:italic 400 30px/1.2 var(--f-serif);color:#FFC98A}
+.orn i{display:block;width:54px;height:1px;background:linear-gradient(90deg,rgba(184,134,47,0),#B8862F);transform-origin:100% 50%}
+.orn i:last-child{background:linear-gradient(270deg,rgba(184,134,47,0),#B8862F);transform-origin:0 50%}
+.orn b{display:block;width:6px;height:6px;background:#B8862F;transform:rotate(45deg)}
+.hero .dear{font:italic 400 19px/1 var(--f-serif);margin-top:14px;color:#5A4636}
+.names{margin:12px 0 0;font:500 50px/.98 var(--f-serif);letter-spacing:.01em;color:#6E1F2E}
+.names .amp{font:italic 400 30px/1.2 var(--f-serif);color:#B8862F}
 .names .ch{display:inline-block}
-.hero .inv{font:300 14px/1.5 var(--f-sans);letter-spacing:.04em;margin-top:14px;color:#FFFDF7}
-.hero .date{display:inline-block!important;font:500 11px/1 var(--f-sans);letter-spacing:.36em;text-transform:uppercase;margin-top:14px;color:#FFE3A3;padding:8px 6px 8px 14px;border-top:1px solid rgba(255,227,163,.45);border-bottom:1px solid rgba(255,227,163,.45)}
+.hero .inv{font:400 14px/1.5 var(--f-sans);letter-spacing:.04em;margin-top:14px;color:#4A3B30}
+.hero .date{display:inline-block!important;font:500 11px/1 var(--f-sans);letter-spacing:.36em;text-transform:uppercase;margin-top:14px;color:#8C5E1F;padding:8px 6px 8px 14px;border-top:1px solid rgba(184,134,47,.5);border-bottom:1px solid rgba(184,134,47,.5)}
 .hero .temple-wrap{position:absolute;left:0;right:0;top:380px;z-index:2;transform-origin:50% 100%;will-change:transform}
 .hero .temple{display:block;width:100%;height:auto;opacity:0;will-change:transform,opacity}
 .hero.on .sky{opacity:1}
 .hero .fl{display:block;opacity:0;will-change:transform,opacity}
 /* without GSAP (or with reduced motion) everything simply appears */
-.hero.shown .temple,.hero.shown .fl{opacity:1}
+.hero.shown .temple,.hero.shown .bgimg,.hero.shown .fl{opacity:1}
 /* the foot of the landing melts into the paper of the next section */
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;z-index:1;background:linear-gradient(rgba(248,243,233,0),#F8F3E9 80%);pointer-events:none}
 
@@ -322,7 +335,7 @@ html:not(.gs) .things .flame{opacity:.85}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .rise,.hero .fl,.hero .temple,.hero .sky,.sketch .colour,[data-stagger] > *,[data-whole]{opacity:1!important;transform:none!important}
+  .rise,.hero .fl,.hero .temple,.hero .bgimg,.hero .sky,.sketch .colour,[data-stagger] > *,[data-whole]{opacity:1!important;transform:none!important}
   .cover,.cover-x,.cloud,.layer.dim,.layer.dark,.layer.dawn{display:none!important}
   .drawing .colour{opacity:1!important}.drawing .svg-host{display:none!important}
   .sketch .lines{opacity:.28!important}
@@ -333,11 +346,11 @@ html:not(.gs) .things .flame{opacity:.85}
 @supports (animation-timeline: scroll()) {
   .sdt .hero .sky-wrap{animation:pSky linear both;animation-timeline:scroll(root);animation-range:var(--r0,0px) var(--r1,100vh)}
   .sdt .hero-words{animation:pWords linear both;animation-timeline:scroll(root);animation-range:var(--r0,0px) var(--r1,100vh)}
-  .sdt .hero .temple-wrap{animation:pTemple linear both;animation-timeline:scroll(root);animation-range:var(--r0,0px) var(--r1,100vh)}
+  .sdt .hero .temple-wrap,.sdt .hero .scene-bg{animation:pTemple linear both;animation-timeline:scroll(root);animation-range:var(--r0,0px) var(--r1,100vh)}
 }
 @keyframes pSky{to{transform:translate3d(0,var(--sky,250px),0)}}
 @keyframes pWords{55%{opacity:0}to{transform:translate3d(0,var(--wy,500px),0);opacity:0}}
-@keyframes pTemple{to{transform:scale(1.07)}}
+@keyframes pTemple{to{transform:scale(1.06)}}
 /* ---------- Each painting's own entrance (all of it moves or fades layers only) ---------- */
 .stage{position:relative}
 .stage > .art{transform-origin:50% 50%}

@@ -40,7 +40,7 @@
   /* ---------- The strip behind the Dynamic Island and Safari's toolbar ----------
      The seal's sky, then the landing's blue sky, then the paper once the landing has scrolled away. */
   const GATE = { landscape: '#4f6789', portrait: '#9ca5b4' };
-  const SKY = '#6497CF', PAPER = '#F8F3E9';
+  const SKY = '#E6DCD2', PAPER = '#F8F3E9';
   const themeMeta = $('meta[name="theme-color"]');
   const RUNWAY = touch ? 72 : 0; // phones: the page sits slightly scrolled, so Safari shows it behind its bars
   if (touch) document.body.classList.add('runway');
@@ -158,16 +158,18 @@
   }
 
   /* ---------- The landing: a full-width temple, from just under the words to past the foot of the screen ---------- */
-  const hero = $('#home'), wordsBox = $('.hero-words'), skyWrap = $('.sky-wrap'), templeWrap = $('.temple-wrap');
+  const hero = $('#home'), wordsBox = $('.hero-words'), skyWrap = $('.sky-wrap'), templeWrap = $('.temple-wrap'), sceneBg = $('.scene-bg');
   let VH = Math.max(innerHeight, document.documentElement.clientHeight), TT = 0, TH = 0, lastW = 0;
   function fitHero(force) {
     if (!force && innerWidth === lastW) return; // Safari's toolbars change the height while scrolling: ignore that
     lastW = innerWidth; VH = Math.max(innerHeight, document.documentElement.clientHeight);
-    TH = hero.clientWidth * 1172 / 720;
+    // the photograph is full width; its tower's top (9.4% down the photo) sits just under the words
+    const PH = hero.clientWidth * 1280 / 720;
     const wb = wordsBox.offsetTop + wordsBox.offsetHeight;
-    TT = Math.max(wb + 12, VH - TH);
-    templeWrap.style.top = TT + 'px';
-    hero.style.height = Math.max(VH, TT + TH - 2) + 'px';
+    const pt = Math.round(Math.max(wb + 14 - PH * 0.094, VH - PH));
+    TT = pt + PH * 0.094; TH = PH * 0.6;                            // the tower: its top, and its height to the cornice
+    templeWrap.style.top = sceneBg.style.top = pt + 'px';
+    hero.style.height = Math.max(VH, pt + PH - 2) + 'px';
   }
 
   /* ---------- Bring things in as they come into view ---------- */
@@ -268,15 +270,16 @@
      The sky fades in and the temple rises; then each line floats up from behind the temple and settles,
      the monogram first; the names arrive letter by letter; a gold shine passes over the monogram. */
   function heroIntro() {
-    const words = $$('.hero .fl'), temple = $('.hero .temple');
+    const words = $$('.hero .fl'), photo = $$('.hero .bgimg, .hero .temple');
     requestAnimationFrame(() => hero.classList.add('on'));
-    if (!G || reduce || still) { hero.classList.add('shown'); if (!still) petals.on(); return; }
-    const from = TT + TH * 0.3, top = (el) => { let y = 0; for (let n = el; n && n !== hero; n = n.offsetParent) y += n.offsetTop; return y; };
+    if (!G || reduce || still) { hero.classList.add('shown', 'lit'); if (!still) petals.on(); return; }
+    const from = TT + TH * 0.45, top = (el) => { let y = 0; for (let n = el; n && n !== hero; n = n.offsetParent) y += n.offsetTop; return y; };
     G.set(words, { y: (i, el) => Math.max(120, from - top(el)), opacity: 0 });
     G.set('.names .ch', { opacity: 0, yPercent: 35 });
     G.set('.orn i', { scaleX: 0 });
     G.timeline({ defaults: { overwrite: 'auto' } })
-      .fromTo(temple, { yPercent: 22, opacity: 0, scale: 0.97 }, { yPercent: 0, opacity: 1, scale: 1, duration: 2.2, ease: 'power3.out', transformOrigin: '50% 100%', clearProps: 'transform' }, 0.25)
+      .fromTo(photo, { opacity: 0, scale: 1.08, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 2.6, ease: 'power3.out', transformOrigin: '50% 70%', clearProps: 'transform' }, 0.15)
+      .add(() => hero.classList.add('lit'), 1.6)
       .to(words, { y: 0, duration: 2.4, ease: 'power3.out', stagger: 0.17 }, 1.25)
       .to(words, { opacity: 1, duration: 1, ease: 'sine.out', stagger: 0.17 }, 1.45)
       .to('.names .ch', { opacity: 1, yPercent: 0, duration: 0.9, ease: 'power2.out', stagger: 0.035 }, 1.9)
