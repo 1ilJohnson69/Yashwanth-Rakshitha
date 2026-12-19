@@ -175,7 +175,17 @@ p{margin:0}
 .sched i{font:italic 400 15px/1 var(--f-serif);color:var(--soft)}
 .chapter .sketch{margin-top:4px}
 
-/* 6. Wedding, 7. Vratham, 8. Receptions */
+/* 8. Receptions, on paper over a drawing of the resort */
+.recs{padding-bottom:28px}
+.recs .city{margin-bottom:2px}
+.recs .rec{width:min(330px,86%);margin:0 auto;padding:16px 0 18px}
+.recs .rec + .rec{border-top:1px solid rgba(120,90,50,.18)}
+.recs .rec .kick{color:var(--gold);font-size:10.5px}
+.recs .rec .where{font:italic 400 19px/1.3 var(--f-serif);margin-top:8px;color:var(--ink)}
+.recs .rec .when{font:400 14px/1.5 var(--f-sans);color:var(--soft);margin-top:2px}
+.recs .drawing{margin-top:6px}
+.draw-cap{margin-top:6px;font:500 9.5px/1 var(--f-sans);letter-spacing:.26em;text-transform:uppercase;color:var(--soft)}
+/* 6. Wedding, 7. Vratham */
 .wed{color:var(--ink)}
 .wed .over{top:7%;color:var(--ink)}
 .wed .t{color:var(--ink)}
@@ -190,33 +200,10 @@ p{margin:0}
 .vr .over{top:8%;text-align:left;right:16%}
 .vr .kick{letter-spacing:.24em}
 .vr .btns{justify-content:flex-start}
-.rv .over{top:9%}
-.rv .t{margin-bottom:4px}
-.rv .rec{padding:16px 0 4px}
-.rv .rec + .rec{border-top:1px solid rgba(242,217,166,.25);margin-top:12px}
-.rv .rec .where{margin-top:6px}
-/* the venue's photos: a sideways gallery in thin gold frames, the next photo peeking in */
-.venue{margin:16px -34px 0}
-.venue-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 34px 2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.venue-track::-webkit-scrollbar{display:none}
-.venue figure{flex:0 0 86%;margin:0;scroll-snap-align:center}
-.venue img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;
-  box-shadow:0 0 0 1px rgba(242,217,166,.55),0 0 0 5px rgba(13,22,44,.6),0 0 0 6px rgba(242,217,166,.3),0 18px 30px -14px rgba(0,0,0,.6)}
-.venue figcaption{margin-top:10px;font:500 9.5px/1 var(--f-sans);letter-spacing:.26em;text-transform:uppercase;color:#E8CD95}
-.venue-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
-.venue-dots button{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:rgba(242,217,166,.35);transition:background .3s,transform .3s;cursor:pointer}
-.venue-dots button.on{background:#F2D9A6;transform:scale(1.3)}
-.venue figure:only-child{margin:0 auto}
-@media (max-width:380px){
-  .scene .over{padding:0 22px}
-  .venue{margin-left:-22px;margin-right:-22px}
-  .venue-track{padding-left:22px;padding-right:22px}
-  .btns.sm .btn{padding:9px 11px;letter-spacing:.13em}
-  .scene .t{font-size:40px}
-}
+
 
 /* 9. RSVP */
-.rs .over{top:7%;color:var(--ink)}
+.rs .over{top:8%;color:var(--ink)}
 .rs .h{font:400 38px/1.05 var(--f-serif);margin:8px 0}
 .rs .note{font:300 13px/1.5 var(--f-sans);color:var(--soft)}
 .rs .btn{margin-top:16px;padding:14px 26px}
@@ -357,7 +344,7 @@ html:not(.gs) .things .flame{opacity:.85}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rise,.hero .fl,.hero .temple,.hero .bgimg,.hero .sky,.sketch .colour,[data-stagger] > *,[data-whole]{opacity:1!important;transform:none!important}
-  .cover,.cover-x,.cloud,.layer.dim,.layer.dark,.layer.dawn{display:none!important}
+  .cover,.cover-x,.cloud,.layer.dim,.layer.dark,.layer.dawn,.layer.dusk{display:none!important}
   .drawing .colour{opacity:1!important}.drawing .svg-host{display:none!important}
   .sketch .lines{opacity:.28!important}
   .framed .mat img{filter:none!important}
@@ -376,7 +363,7 @@ html:not(.gs) .things .flame{opacity:.85}
 .stage{position:relative}
 .stage > .art{transform-origin:50% 50%}
 .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-html:not(.gs) .layer.dim,html:not(.gs) .layer.dark,html:not(.gs) .layer.dawn{display:none}
+html:not(.gs) .layer.dim,html:not(.gs) .layer.dark,html:not(.gs) .layer.dawn,html:not(.gs) .layer.dusk{display:none}
 /* countdown and farewell: banks of cloud part to either side */
 .cloud{position:absolute;top:-6%;height:112%;width:78%;pointer-events:none;will-change:transform,opacity}
 .cloud.l{left:-8%}
@@ -408,7 +395,13 @@ html:not(.gs) .cloud{display:none}
 .spot{position:absolute;left:50%;top:0;width:90%;height:70%;margin-left:-45%;pointer-events:none;opacity:0;transform-origin:50% 0;
   background:radial-gradient(60% 100% at 50% 0,rgba(255,240,205,.5),rgba(255,236,190,.16) 45%,rgba(255,236,190,0) 75%)}
 /* RSVP: dawn over the white temple; three birds cross the sky */
-.rs .sunglow{opacity:0;animation:none}
+.rs .sunglow{left:13.5%;top:67.5%;width:60%;margin:-30% 0 0 -30%;opacity:0;animation:none}
+.layer.dusk{z-index:0}
+.lamp{position:absolute;width:var(--s,8%);aspect-ratio:1;margin:calc(var(--s,8%) / -2) 0 0 calc(var(--s,8%) / -2);border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,206,120,.8),rgba(255,170,70,.22) 55%,rgba(255,160,60,0))}
+.rs.go .lamp{animation:ignite .9s ease-out var(--d) forwards,fireFlick 2s ease-in-out calc(var(--d) + .9s) infinite alternate}
+.scene:not(.live) .lamp{animation-play-state:paused}
+html:not(.gs) .lamp{opacity:.85}
 .rs.go .sunglow{animation:glow2 6s ease-in-out 3.4s infinite alternate}
 @keyframes glow2{from{opacity:1;transform:none}to{opacity:.72;transform:scale(1.06)}}
 html:not(.gs) .rs .sunglow{opacity:.9}

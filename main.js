@@ -63,29 +63,6 @@
   const calBtn = (e) => `<button class="btn" type="button" data-cal="${esc(e.id)}">Add to calendar</button>`;
   const dirBtn = (e, fill) => `<a class="btn${fill ? ' fill' : ''}" href="${esc(dirUrl(e))}" target="_blank" rel="noopener">Directions</a>`;
 
-  // a few photos of a venue, swiped sideways, with dots below
-  const galleryHTML = (e) => (e.gallery && e.gallery.length) ? `<div class="venue" aria-label="Photos of ${esc(e.venue)}">
-      <div class="venue-track">${e.gallery.map((g) => `<figure><img src="${esc(g.src)}" width="${g.width || 960}" height="${g.height || 600}" alt="${esc(g.caption ? `${e.venue}: ${g.caption}` : e.venue)}" loading="lazy" decoding="async">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`).join('')}</div>
-      ${e.gallery.length > 1 ? `<div class="venue-dots">${e.gallery.map((_, k) => `<button type="button" aria-label="Photo ${k + 1}"${k ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}
-    </div>` : '';
-  function setupGalleries() {
-    $$('.venue').forEach((v) => {
-      const track = $('.venue-track', v), dots = $$('.venue-dots button', v), figs = [...track.children], n = figs.length;
-      if (n < 2) return;
-      let cur = 0, timer = 0, touched = false;
-      const show = (k) => { cur = (k + n) % n; const f = figs[cur]; track.scrollTo({ left: f.offsetLeft - (track.clientWidth - f.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
-      track.addEventListener('scroll', () => {
-        const mid = track.scrollLeft + track.clientWidth / 2;
-        let best = 0; figs.forEach((f, k) => { if (Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid) < Math.abs(figs[best].offsetLeft + figs[best].offsetWidth / 2 - mid)) best = k; });
-        cur = best; dots.forEach((d, k) => d.classList.toggle('on', k === best));
-      }, { passive: true });
-      dots.forEach((d, k) => d.addEventListener('click', () => { touched = true; show(k); }));
-      ['touchstart', 'pointerdown', 'wheel'].forEach((t) => track.addEventListener(t, () => { touched = true; }, { passive: true }));
-      // the photos turn by themselves while the gallery is on screen, until the guest swipes
-      new IntersectionObserver((es) => { clearInterval(timer); if (es[0].isIntersecting && !reduce && !still) timer = setInterval(() => { if (!touched) show(cur + 1); }, 4200); }, { threshold: 0.6 }).observe(v);
-    });
-  }
-
   function fill() {
     const map = { groom: C.couple.groom, bride: C.couple.bride, blessing: C.families.blessing, groomParents: C.families.groomParents,
       brideParents: C.families.brideParents, invite: C.families.invite, signoff: C.families.signoff };
@@ -131,9 +108,7 @@
         <p class="kick">${esc(fmt(e.date, { weekday: 'long' }))} · ${esc(dateParts(e.date).dm)}</p>
         <p class="where">${esc(e.venue)}, ${esc(e.city)}</p>
         <p class="when">${esc(timeText(e))}</p>
-        <div class="btns sm">${dirBtn(e)}${calBtn(e)}</div>${galleryHTML(e)}</div>`).join('');
-    $('.sparks').innerHTML = [[12, 9, .3], [31, 4, 1.6], [47, 13, 2.2], [66, 6, .9], [84, 11, 2.7], [22, 19, 1.2], [58, 22, .1], [78, 26, 1.9], [40, 30, 2.5], [90, 34, .6]]
-      .map(([x, y, d]) => `<i class="spark" style="left:${x}%;top:${y}%;animation-delay:-${d}s"></i>`).join('');
+        <div class="btns sm">${dirBtn(e, true)}${calBtn(e)}</div></div>`).join('');
 
     // RSVP: one option per celebration, in date order
     $('#rChecks').insertAdjacentHTML('afterbegin', '<label class="all"><input type="checkbox" id="rAll" checked><span>All celebrations</span></label>'
@@ -178,16 +153,6 @@
     img.style.aspectRatio = `780 / ${THINGS[n]}`;
     ins.style.top = `${(T_TOP * s).toFixed(1)}px`;
     const f = $('#info .flame'); f.style.left = FLAME[0] + '%'; f.style.top = ((FLAME[1] + T_BAND * n) / THINGS[n] * 100).toFixed(2) + '%';
-  }
-
-  /* ---------- Receptions: the venue photos shrink a little on small phones, so they never cover the dancing couple ---------- */
-  function fitReceptions() {
-    const sec = $('#receptions'), over = $('#receptions .over'), figs = $$('#receptions .venue figure');
-    if (!figs.length) return;
-    const limit = sec.offsetHeight * 0.735;                          // where the couple begins
-    let basis = 86;
-    figs.forEach((f) => { f.style.flexBasis = basis + '%'; });
-    while (over.offsetTop + over.offsetHeight > limit && basis > 56) { basis -= 4; figs.forEach((f) => { f.style.flexBasis = basis + '%'; }); }
   }
 
   /* ---------- The landing: a full-width temple, from just under the words to past the foot of the screen ---------- */
@@ -251,20 +216,11 @@
           .to(dim, { opacity: 0, duration: 2.6, ease: 'power2.inOut', onComplete: () => dim.remove() }, 0.5)
           .to(rays, { opacity: 0.3, duration: 1.8, ease: 'sine.inOut' }, 1.9);
       },
-      lights(st) {   // the receptions: a spotlight, then the room's lights come up
-        const dark = $('.dark', st), spot = $('.spot', st);
+      dusk(st) {     // RSVP: the ghats come out of the dusk as the sun glows; the lamps on the water light one by one (CSS)
+        const dusk = $('.dusk', st), sun = $('.sunglow', st);
         G.timeline()
-          .fromTo(spot, { opacity: 0, scaleY: 0.55 }, { opacity: 1, scaleY: 1, duration: 1.1, ease: 'power2.out' }, 0.1)
-          .to(dark, { opacity: 0, duration: 1.9, ease: 'power2.inOut', onComplete: () => dark.remove() }, 0.9)
-          .to(spot, { opacity: 0.4, duration: 1.6, ease: 'sine.inOut' }, 2.2);
-      },
-      sunrise(st) {  // RSVP: dawn breaks, the sun rises and warms the white temple, three birds cross the sky
-        const dawn = $('.dawn', st), sun = $('.sunglow', st), birds = $('.birds', st);
-        G.timeline()
-          .fromTo(sun, { opacity: 0, yPercent: 35 }, { opacity: 1, yPercent: 0, duration: 3, ease: 'power2.out' }, 0.1)
-          .to(dawn, { opacity: 0, duration: 2.8, ease: 'power1.inOut', onComplete: () => dawn.remove() }, 0.4)
-          .fromTo(birds, { opacity: 0, x: -30, y: 24 }, { opacity: 0.8, x: () => st.clientWidth * 0.75, y: -40, duration: 12, ease: 'none' }, 1.4)
-          .to(birds, { opacity: 0, duration: 1.4 }, 11.8);
+          .fromTo(sun, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 2.4, ease: 'power2.out' }, 0.1)
+          .to(dusk, { opacity: 0, duration: 2.6, ease: 'power1.inOut', onComplete: () => dusk.remove() }, 0.3);
       }
     };
     // the celebrations' line drawing is fetched once and laid over its painting
@@ -663,13 +619,12 @@
   /* ---------- Boot ---------- */
   if (still) document.documentElement.classList.add('still');
   fill();
-  const fitAll = (force) => { fitArch(); fitThings(); fitReceptions(); fitHero(force); setScrollVars(); };
+  const fitAll = (force) => { fitArch(); fitThings(); fitHero(force); setScrollVars(); };
   fitAll(true); addEventListener('resize', () => fitAll(false));
   if (document.fonts) document.fonts.ready.then(() => fitAll(true));
   watch();
   onScroll();
   setupRsvp();
-  setupGalleries();
   tick(); setInterval(tick, 1000);
   if (touch) {
     const toRunway = () => { if (!revealed) window.scrollTo(0, RUNWAY); };
