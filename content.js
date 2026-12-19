@@ -39,7 +39,7 @@ window.INVITE = {
      Times left out (null) are shown as "onwards" or by "timeText"; calendar entries then default sensibly. */
   events: [
     {
-      id: "wedding", page: "wedding",
+      id: "wedding", page: "wedding", image: "assets/art/E2-wedding.webp",
       name: "Wedding", city: "Kadapa",
       subtitle: "Vivaham",
       date: "2027-02-21",
@@ -53,7 +53,7 @@ window.INVITE = {
       highlights: ["Jeelakarra Bellam", "Mangalya Dharana", "Talambralu"], // PLACEHOLDER
     },
     {
-      id: "reception_kadapa", page: "reception",
+      id: "reception_kadapa", page: "reception", image: "assets/art/E1-reception-kadapa.webp",
       name: "Reception", city: "Kadapa",
       subtitle: "An evening of celebration",
       date: "2027-02-20",
@@ -66,7 +66,7 @@ window.INVITE = {
       highlights: ["Couple's grand entry", "Cake cutting", "Music & dance"], // PLACEHOLDER
     },
     {
-      id: "vratham", page: "vratham",
+      id: "vratham", page: "vratham", image: "assets/art/E3-vratham.webp",
       name: "Vratham", city: "Visakhapatnam",
       subtitle: "A morning of prayer",
       date: "2027-02-24",
@@ -76,7 +76,7 @@ window.INVITE = {
       mapUrl: "https://www.google.com/maps/search/?api=1&query=Varsha+Marina,+Sagar+Nagar,+Visakhapatnam,+Andhra+Pradesh"
     },
     {
-      id: "reception_vizag", page: "reception",
+      id: "reception_vizag", page: "reception", image: "assets/art/E4-reception-vizag.webp",
       name: "Reception", city: "Visakhapatnam",
       subtitle: "By the sea",
       date: "2027-02-24",
@@ -87,13 +87,13 @@ window.INVITE = {
     }
   ],
 
-  // The sacred moments of a Telugu wedding (the "art" names a drawing in art.js)
+  // The sacred moments of a Telugu wedding
   rituals: [
-    { art: "jeelakarra",  name: "Jeelakarra Bellam",    text: "At the muhurtham, the bride and groom place a paste of cumin and jaggery on each other's heads: a promise to stay together through the bitter and the sweet." },
-    { art: "mangalsutra", name: "Mangalya Dharana",     text: "The groom ties the mangalsutra, a turmeric thread with two gold discs, one from each family, in three knots." },
-    { art: "talambralu",  name: "Talambralu",           text: "The couple shower each other with turmeric rice, a joyful wish for plenty, and a playful contest the families love to cheer." },
-    { art: "saptapadi",   name: "Saptapadi",            text: "Seven steps together around the sacred fire, and with each step, a vow." },
-    { art: "arundhati",   name: "Arundhati Nakshatram", text: "At night the couple are shown the star Arundhati, who never leaves Vasishta's side: a picture of a faithful marriage." }
+    { image: "assets/art/R1-jeelakarra-bellam.webp",  name: "Jeelakarra Bellam",    text: "At the muhurtham, the bride and groom place a paste of cumin and jaggery on each other's heads: a promise to stay together through the bitter and the sweet." },
+    { image: "assets/art/R2-mangalya-dharana.webp", name: "Mangalya Dharana",     text: "The groom ties the mangalsutra, a turmeric thread with two gold discs, one from each family, in three knots." },
+    { image: "assets/art/R3-talambralu.webp",  name: "Talambralu",           text: "The couple shower each other with turmeric rice, a joyful wish for plenty, and a playful contest the families love to cheer." },
+    { image: "assets/art/R4-saptapadi.webp",   name: "Saptapadi",            text: "Seven steps together around the sacred fire, and with each step, a vow." },
+    { image: "assets/art/R5-arundhati.webp",   name: "Arundhati Nakshatram", text: "At night the couple are shown the star Arundhati, who never leaves Vasishta's side: a picture of a faithful marriage." }
   ],
 
   rsvp: {
@@ -119,6 +119,19 @@ window.INVITE = {
     landingSky: { landscape: "assets/landing-sky-landscape.jpg", portrait: "assets/landing-sky-portrait.jpg" }, // behind the seal
     waxSeal:  "assets/wax-seal.webp",
     monogram: "assets/monogram.svg",
-    petals:   "assets/petals-sheet.webp" // 3 x 2 grid of petals
+    petals:   "assets/petals-sheet.webp", // 3 x 2 grid of petals
+
+    // The Kalamkari artwork (prepared with tools/prepare-art.py)
+    art: {
+      gopuram:     "assets/art/L1-gopuram.webp",
+      gopuramOpen: "assets/art/L1b-gopuram-open.webp",
+      sun:         "assets/art/L2-sun.webp",
+      lamp:        "assets/art/L3-lamp.webp",
+      toranam:     "assets/art/L4-toranam.webp",
+      emblem:      "assets/art/B1-emblem.webp",
+      nicheFrame:  "assets/art/F1-niche-frame.webp",
+      kalasam:     "assets/art/C1-kalasam.webp",
+      stambham:    "assets/art/S1-deepa-stambham.webp"
+    }
   }
 };

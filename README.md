@@ -1,10 +1,10 @@
 # Yaswanth & Rakshitha · Wedding invitation
 
-A temple-inspired invitation, painted in the style of **Kalamkari**, Andhra's temple-cloth art: ink outlines, then madder red, indigo, mustard and leaf-green dyes on cream cotton. As guests scroll, each drawing inks itself in line by line and then its colours soak in, the way a Kalamkari artist works.
+A temple-inspired invitation in the style of **Kalamkari**, Andhra's temple-cloth art: hand-painted scenes in madder red, indigo, mustard and leaf green on cream cotton.
 
 The guest taps the wax seal (the same opening as before), and the temple appears through a circle of light. The page then reads like one long painted cloth, from the gateway inwards:
 
-1. **The gateway:** a gopuram with a turning sun behind it, temple lamps, a mango-leaf toranam, *Srirasthu · Subhamasthu · Avighnamasthu*, and the names written in letter by letter. As the page scrolls, the temple doors open.
+1. **The gateway:** first the gopuram fades in, with a turning sun behind it, lit temple lamps and a mango-leaf toranam. Then *Srirasthu · Subhamasthu · Avighnamasthu*, the greeting, the names and the date float up from behind the tower and settle at the top of the screen. As the page scrolls, the temple doors open.
 2. **The blessing:** the conch, namam and discus of Sri Venkateswara, with both sets of parents.
 3. **Two families:** the family photographs in arched temple niches. A painted lotus fills a niche until its photo arrives.
 4. **The sacred moments:** Jeelakarra Bellam, Mangalya Dharana, Talambralu, Saptapadi and Arundhati Nakshatram, each with its own drawing.
@@ -13,7 +13,7 @@ The guest taps the wax seal (the same opening as before), and the temple appears
 7. **RSVP** under the deepa stambham, the temple's pillar of lamps.
 8. **Things to know**, and a **farewell**.
 
-The falling petals run throughout. All the art is original and drawn in code (`art.js`), so it is sharp on every screen and adds almost nothing to the download.
+The falling petals run throughout. The paintings are in `assets/art/`, generated from the prompts in `IMAGE-BRIEF.md` and prepared with `tools/prepare-art.py`, which removes the magenta background and the generator's sparkle mark. Each painting appears with a painted-on wipe as it scrolls into view. The border strips, side borders and small icons are drawn in code (`art.js`).
 
 It's a static site with no build step. Every push to `main` on GitHub deploys to Vercel.
 
@@ -22,13 +22,16 @@ It's a static site with no build step. Every push to `main` on GitHub deploys to
 |---|---|
 | `content.js` | **All content**: names, parents, events, rituals, family photos, RSVP settings, things to know |
 | `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, drawings, countdown, RSVP) |
-| `art.js` | The Kalamkari drawings (gopuram, lamps, kalasam, rituals, event paintings, niches, icons) |
+| `assets/art/` | The Kalamkari paintings (see `IMAGE-BRIEF.md`), prepared with `tools/prepare-art.py` |
+| `art.js` | Small drawings in code: border strips, the lotus, the "Things to know" icons |
 | `assets/` | The seal and its sky, petals, the cloth texture, family photos, and `og-image.jpg` (the WhatsApp link preview) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 
 ## Adding the bride's family photo
-Save it as `assets/photos/bride-family-niche.jpg`, roughly square (the niche crops the edges), with the faces near the middle. Then set it in `content.js`:
+Fit it to the arched frame (this keeps the whole photo and fills the top of the arch with its own softened background):
+`python3 tools/fit-niche-photo.py photo.jpg assets/photos/bride-family-niche.jpg`
+Then set it in `content.js`:
 `{ name: "The Munaga family", photo: "assets/photos/bride-family-niche.jpg", alt: "Rakshitha with her parents" }`.
 
 ## RSVPs

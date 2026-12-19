@@ -128,29 +128,52 @@ button{font:inherit;color:inherit}
 @keyframes twinkle{from{opacity:.55;transform:scale(.86)}to{opacity:1;transform:scale(1.06)}}
 .art .step .s{transition-duration:.5s}
 
+/* ---------- Paintings: they appear as if painted on, top to bottom ---------- */
+.paint{display:block;opacity:0;transform:translateY(16px) scale(.985);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 40%,transparent 60%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 40%,transparent 60%,transparent 100%);
+  -webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 100%;mask-position:0 100%;
+  transition:opacity .9s var(--ease),transform 1.5s var(--rise),-webkit-mask-position 1.9s cubic-bezier(.45,.05,.3,1),mask-position 1.9s cubic-bezier(.45,.05,.3,1)}
+.paint.in{opacity:1;transform:none;-webkit-mask-position:0 0;mask-position:0 0}
+.paint.done{-webkit-mask-image:none;mask-image:none}
+img.paint{width:100%;height:auto}
+
 /* ---------- The gateway ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;
-  padding:calc(env(safe-area-inset-top,0px) + 58px) 0 0}
-.hero-top{position:absolute;top:env(safe-area-inset-top,0px);left:14px;right:14px;height:46px}
-.hero-top .art{height:46px}
+  padding:calc(env(safe-area-inset-top,0px) + min(17.5vw, 96px) + 8px) 0 0}
+.hero-top{position:absolute;top:env(safe-area-inset-top,0px);left:12px;right:12px;opacity:0;translate:0 -24px;transition:opacity 1s var(--ease),translate 1.4s var(--rise)}
+.hero-top.in{opacity:1;translate:0 0}
+.hero-top img{width:100%;height:auto;transform-origin:50% 0;animation:garland 5s ease-in-out infinite alternate}
+@keyframes garland{from{transform:skewX(-.8deg) translateY(-1px)}to{transform:skewX(.8deg) translateY(1px)}}
 .sri{margin:0 0 14px;font-family:var(--f-te);font-size:15px;color:var(--madder);letter-spacing:.02em;--step:180ms}
-.hero-art{position:relative;height:clamp(230px,45svh,480px);aspect-ratio:1.18;margin:auto auto 0;padding-top:18px;box-sizing:content-box;
+.hero-art{position:relative;z-index:2;width:100%;max-width:560px;height:clamp(270px,calc(100svh - 360px),640px);margin:auto auto 0;padding-top:12px;box-sizing:content-box;
   transform:translateY(calc(var(--p,0) * -14px)) scale(calc(1 + var(--p,0) * .08));transform-origin:50% 70%}
-.hero-gopuram{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:320/440;transform:translateX(-50%)}
-.hero-gopuram .art{height:100%;width:auto}
-.hero-sun{position:absolute;left:50%;top:10%;width:66%;aspect-ratio:1;margin-left:-33%;opacity:0;transform:scale(.6) rotate(-30deg);
+.hero-gopuram{position:absolute;left:0;right:0;bottom:0;margin:0 auto;height:100%;max-width:100%;aspect-ratio:875/1500}
+.hero-gopuram img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(43,26,18,.18))}
+/* the doors open as the gateway scrolls away: the open painting fades in over the closed one */
+.hero-gopuram img.open{opacity:clamp(0, calc(var(--p,0) * 2.4 - .15), 1)}
+.hero-sun{position:absolute;left:0;right:0;top:-3%;margin:0 auto;height:52%;max-width:100%;aspect-ratio:1;opacity:0;transform:scale(.6) rotate(-30deg);
   transition:opacity 1.6s var(--ease),transform 2.4s var(--rise)}
 .hero-sun.on{opacity:1;transform:none}
-.hero-sun .art{animation:spin 90s linear infinite}
+.hero-sun img{width:100%;height:100%;animation:spin 120s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.hero-lamp{position:absolute;bottom:0;height:42%;aspect-ratio:60/202}
-.hero-lamp.l{left:2%}.hero-lamp.r{right:2%}
-.hero-lamp .art{height:100%;width:auto}
-.hero .door{transform:scaleX(max(0, calc(1 - var(--p,0) * 1.7)))}
-.hero-words{position:relative;z-index:2;display:grid;justify-items:center}
-.hero-gopuram,.hero-lamp{opacity:0;translate:0 26px;transition:opacity 1.2s var(--ease),translate 1.6s var(--rise)}
-.hero-art.in .hero-gopuram,.hero-art.in .hero-lamp{opacity:1;translate:0 0}
-.hero-art.in .hero-lamp{transition-delay:.5s}
+.hero-lamp{position:absolute;z-index:1;bottom:0;height:40%;aspect-ratio:284/900}
+.hero-lamp.l{left:0}.hero-lamp.r{right:0}
+.hero-lamp img{width:100%;height:100%}
+.hero-lamp.r img{transform:scaleX(-1)}
+/* the lamps are lit: a warm glow over the flames, gently flickering */
+.hero-lamp .glow{position:absolute;left:-60%;right:-60%;top:14%;height:22%;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,214,120,.62),rgba(255,186,80,.22) 55%,rgba(255,186,80,0));transition:opacity 1.4s var(--ease)}
+.hero-lamp.lit .glow{opacity:1;animation:glow 1.9s ease-in-out infinite alternate}
+@keyframes glow{0%{transform:scale(1);opacity:.85}40%{transform:scale(1.06,1.1);opacity:1}100%{transform:scale(.95,.98);opacity:.75}}
+.hero-words{position:relative;z-index:1;display:grid;justify-items:center}
+/* the words float up from behind the temple and settle at the top of the screen */
+.hero .float{opacity:0;transform:translateY(var(--fy,60vh)) scale(.5);transform-origin:50% 50%;will-change:transform,opacity;
+  transition:transform 2.8s cubic-bezier(.37,0,.18,1),opacity .7s ease .2s}
+.hero .float.up{opacity:1;transform:none}
+/* first, the temple fades in */
+.hero-gopuram,.hero-lamp{opacity:0;scale:.96;transition:opacity 1.8s var(--ease),scale 2.4s var(--rise)}
+.hero-art.in .hero-gopuram,.hero-art.in .hero-lamp{opacity:1;scale:1}
+.hero-art.in .hero-lamp{transition-delay:.45s}
 .dear{margin:4px 0 0;font-style:italic;font-size:19px;color:var(--ink-2);--step:70ms}
 .kicker{margin:2px 0 0;font-family:var(--f-display);font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-3);--step:60ms}
 .names{margin:8px 0 0;display:grid;justify-items:center;line-height:1.12;font-weight:500}
@@ -166,7 +189,7 @@ button{font:inherit;color:inherit}
 .enter i{width:1.5px;height:28px;background:linear-gradient(var(--ink),transparent);animation:drip 2.2s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(.2);transform-origin:bottom}}
 @media (max-width:380px){.kicker{font-size:10.5px;letter-spacing:.2em}}
-@media (max-height:700px){.hero-art{height:clamp(190px,33svh,300px)}.names .name{font-size:clamp(44px,12.5vw,60px)}}
+@media (max-height:700px){.hero-art{height:clamp(240px,calc(100svh - 330px),420px)}.names .name{font-size:clamp(44px,12.5vw,60px)}}
 
 /* ---------- Panels ---------- */
 .panel{position:relative;padding:72px 0 58px;text-align:center}
@@ -177,7 +200,7 @@ button{font:inherit;color:inherit}
 .band-top .art .dots{opacity:1}
 
 /* Blessing */
-.blessing-art{width:min(70%,260px);margin:0 auto 14px}
+.blessing-art{width:min(88%,380px);margin:0 auto 18px}
 .invocation{margin:0 0 6px;font-family:var(--f-display);font-size:15px;letter-spacing:.14em;color:var(--madder-2);--step:90ms}
 .parents{margin:0;font-size:22px;font-weight:500;color:var(--ink);--step:70ms}
 #blessing .prose{margin:8px auto 12px;font-style:italic;--step:40ms}
@@ -188,29 +211,28 @@ button{font:inherit;color:inherit}
 /* Families */
 .niches{display:grid;gap:30px;margin:26px auto 30px;max-width:420px}
 .niche-card{margin:0}
-.niche-card .art{width:100%}
+.niche{position:relative;aspect-ratio:1033/1200}
+/* the photo sits in the arch's opening, behind the carved frame */
+.niche-photo{position:absolute;left:18%;top:22.5%;width:64%;height:63.7%;object-fit:cover;object-position:50% 100%;
+  border-radius:50% 50% 0 0 / 34% 34% 0 0;background:var(--cloth-2)}
+.niche-photo.empty{display:grid;place-items:center;background:#EBD9B4}
+.niche-photo.empty .art{width:46%}
+.niche-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .niche-card figcaption{margin-top:8px;font-family:var(--f-display);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2)}
 @media (min-width:700px){.niches{grid-template-columns:1fr 1fr;max-width:none;gap:22px}}
 .story{font-style:italic;--step:30ms}
 
 /* Rituals */
-.rites{display:grid;gap:34px;margin-top:30px;text-align:left}
-.rite{display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center}
-.rite:nth-child(2n){grid-template-columns:1fr 104px}
-.rite:nth-child(2n) .rite-art{order:2}
-.rite:nth-child(2n) .rite-text{text-align:right}
-.rite-art{position:relative}
+.rites{display:grid;gap:40px;margin-top:30px}
+.rite{display:grid;justify-items:center;gap:14px;text-align:center}
+.rite-art{position:relative;width:min(84%,340px)}
+.rite-text{max-width:26em}
 .rite h3{margin:0 0 4px;font-family:var(--f-serif);font-weight:600;font-size:23px;line-height:1.1;color:var(--madder)}
 .rite p{margin:0;font-size:17px;line-height:1.45;color:var(--ink-2)}
-@media (min-width:700px){.rite{grid-template-columns:130px 1fr}.rite:nth-child(2n){grid-template-columns:1fr 130px}}
-/* talambralu: a few grains of turmeric rice, thrown up and falling */
-.rice-rain{position:absolute;left:20%;right:20%;top:-6%;height:70%;pointer-events:none}
-.rice-rain i{position:absolute;left:var(--x);top:0;width:5px;height:2.5px;border-radius:50%;background:var(--mustard);box-shadow:0 0 0 .8px var(--ink);opacity:0}
-.art.live + .rice-rain i{animation:rice 2.6s ease-in infinite;animation-delay:var(--dl)}
-@keyframes rice{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translateY(60px) rotate(260deg)}}
+@media (min-width:700px){.rites{grid-template-columns:1fr 1fr;gap:40px 26px}.rite:last-child{grid-column:1/-1}.rite-art{width:100%}.rite:last-child .rite-art{width:50%}}
 
 /* Countdown */
-.count-art{width:min(46%,170px);margin:0 auto 6px}
+.count-art{width:min(46%,190px);margin:0 auto 10px}
 .count-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;margin:14px auto 0}
 .count-row div{position:relative;padding:14px 0 10px;background:var(--cloth-3);border:1.5px solid var(--ink);box-shadow:inset 0 0 0 4px var(--cloth-3),inset 0 0 0 5.5px var(--madder)}
 .count-row b{display:block;font-family:var(--f-serif);font-weight:600;font-size:clamp(30px,8.6vw,42px);line-height:1;color:var(--madder);font-variant-numeric:lining-nums tabular-nums}
@@ -222,7 +244,7 @@ button{font:inherit;color:inherit}
   box-shadow:inset 0 0 0 5px rgba(251,244,228,.9),inset 0 0 0 6.5px var(--madder)}
 .event::before,.event::after{content:"";position:absolute;top:-7px;width:13px;height:13px;transform:rotate(45deg);background:var(--mustard);border:1.5px solid var(--ink)}
 .event::before{left:-7px}.event::after{right:-7px}
-.event-art{width:88%;margin:0 auto 12px}
+.event-art{width:100%;margin:0 auto 14px}
 .event-art.narrow{width:62%}
 .ev-name{margin:0;font-family:var(--f-display);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--madder)}
 .ev-sub{margin:2px 0 0;font-style:italic;font-size:17px;color:var(--ink-3)}
@@ -247,7 +269,7 @@ button{font:inherit;color:inherit}
 .small-note{margin:14px 0 0;font-style:italic;color:var(--ink-3)}
 
 /* RSVP */
-.rsvp-art{width:min(30%,120px);margin:0 auto 8px}
+.rsvp-art{width:min(32%,130px);margin:0 auto 12px}
 
 /* Things to know */
 .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;margin-top:26px;text-align:center}
@@ -261,8 +283,8 @@ button{font:inherit;color:inherit}
 .finale{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 .finale-art{width:min(86%,340px);margin:0 auto 18px}
 .finale-row{display:flex;align-items:flex-end;justify-content:center;gap:4%}
-.finale-row .art{width:auto}
-.finale-row .gopuram{height:190px}.finale-row .samai{height:96px}
+.finale-row img{width:auto;display:block}
+.finale-row .temple{height:230px}.finale-row .lamp{height:110px}.finale-row .lamp.r{transform:scaleX(-1)}
 .finale-line{margin:0 auto;max-width:12em;font-family:var(--f-serif);font-style:italic;font-weight:500;font-size:clamp(32px,8.6vw,42px);line-height:1.1;color:var(--madder);--step:80ms}
 .signoff{margin:14px 0 0;font-size:19px;color:var(--ink-2)}
 .hashtag{margin:12px 0 0;font-family:var(--f-display);font-size:12px;letter-spacing:.2em;color:var(--ink-3)}
@@ -314,7 +336,9 @@ button{font:inherit;color:inherit}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  [data-split] .u,.reveal,.names .amp,.hero-sun,.hero-gopuram,.hero-lamp{opacity:1!important;transform:none!important;translate:none!important}
+  [data-split] .u,.reveal,.names .amp,.hero-sun,.hero-gopuram,.hero-lamp,.hero-top,.paint,.hero .float{opacity:1!important;transform:none!important;translate:none!important;scale:none!important}
+  .paint{-webkit-mask-image:none!important;mask-image:none!important}
+  .hero-lamp .glow{opacity:.8!important}
   .art .s{stroke-dashoffset:0!important;fill-opacity:1!important}
   .art .dots,.art .tube,.art image{opacity:1!important}
   .band-top .art{transform:none!important}

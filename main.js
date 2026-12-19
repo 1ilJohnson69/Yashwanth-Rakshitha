@@ -80,6 +80,8 @@
   }
 
   /* ---------- Drawings: each outline draws in turn, then its colour soaks in ---------- */
+  // a painting, revealed with a painted-on wipe as it scrolls into view
+  const IMG = (src, cls = '', alt = '', eager = false) => src ? `<img class="paint ${cls}" src="${esc(src)}" alt="${esc(alt)}"${eager ? '' : ' loading="lazy"'} decoding="async">` : '';
   function mount(el, html) {
     if (!el) return;
     el.innerHTML = html;
@@ -107,11 +109,11 @@
     if (invitee) { $('#tDear').textContent = `Dear ${invitee},`; $('#rName').value = invitee; }
 
     // The gateway
-    mount($('#heroToranam'), A.toranam(400));
-    mount($('#heroSun'), A.sun());
-    mount($('#heroGopuram'), A.gopuram());
-    mount($('#heroLampL'), A.samai());
-    mount($('#heroLampR'), A.samai());
+    const R = M.art || {};
+    $('#heroToranam').innerHTML = `<img src="${esc(R.toranam)}" alt="" decoding="async">`;
+    $('#heroSun').innerHTML = `<img src="${esc(R.sun)}" alt="" decoding="async">`;
+    $('#heroGopuram').innerHTML = `<img class="closed" src="${esc(R.gopuram)}" alt="" decoding="async" fetchpriority="high"><img class="open" src="${esc(R.gopuramOpen)}" alt="" decoding="async">`;
+    ['#heroLampL', '#heroLampR'].forEach((sel) => { $(sel).innerHTML = `<img src="${esc(R.lamp)}" alt="" decoding="async"><i class="glow"></i>`; });
     const wedding = C.events.find((e) => e.id === 'wedding') || C.events[0];
     if (wedding) { const p = dateParts(wedding.date); $('#heroDate').textContent = `${p.rest} · ${wedding.city || C.city}`; }
 
@@ -119,25 +121,28 @@
     const band = A.band(360);
     $$('.band-top').forEach((b) => { b.innerHTML = band; });
 
-    mount($('#blessingArt'), A.emblem());
+    $('#blessingArt').innerHTML = IMG(R.emblem);
 
     // The two families, in temple niches
-    $('#niches').innerHTML = (C.couple.families || []).map((fm, i) => `<figure class="niche-card">${A.niche('nicheClip' + i, fm.photo, fm.alt)}<figcaption class="reveal">${esc(fm.name)}</figcaption></figure>`).join('');
-    $$('#niches svg.art').forEach(prep);
+    $('#niches').innerHTML = (C.couple.families || []).map((fm) => `<figure class="niche-card">
+        <div class="niche paint">
+          ${fm.photo ? `<img class="niche-photo" src="${esc(fm.photo)}" alt="${esc(fm.alt || fm.name)}" loading="lazy" decoding="async">` : `<div class="niche-photo empty">${A.lotus(40).replace('class="art', 'class="art on')}</div>`}
+          <img class="niche-frame" src="${esc(R.nicheFrame)}" alt="" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="reveal">${esc(fm.name)}</figcaption></figure>`).join('');
 
     // The sacred moments
     $('#rites').innerHTML = (C.rituals || []).map((r) => `<div class="rite">
-        <div class="rite-art">${A[r.art] ? A[r.art]() : ''}</div>
+        <div class="rite-art">${IMG(r.image, '', r.name)}</div>
         <div class="rite-text reveal"><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p></div>
       </div>`).join('');
-    $$('#rites svg.art').forEach(prep);
 
-    mount($('#countArt'), A.kalasam());
+    $('#countArt').innerHTML = IMG(R.kalasam);
 
     // The celebrations, in date order, each with its own painting
     const ART_FOR = { wedding: 'mandapam', reception_kadapa: 'elephants', vratham: 'vratham', reception_vizag: 'seaLamps' };
     $('#events').innerHTML = C.events.slice().sort(byTime).map((e) => {
-      const p = dateParts(e.date), art = A[e.art || ART_FOR[e.id]] || A.kalasam;
+      const p = dateParts(e.date), art = e.image ? () => IMG(e.image, '', `${e.name}, ${e.city}`) : (A[ART_FOR[e.id]] || A.kalasam);
       return `<article class="event" id="ev-${esc(e.id)}">
         <div class="event-art">${art()}</div>
         <p class="ev-name reveal">${esc(e.name)} · ${esc(cityShort(e.city))}</p>
@@ -155,9 +160,9 @@
     $$('#events svg.art').forEach(prep);
     $$('.event').forEach((card) => $$('.reveal', card).forEach((r, i) => r.style.setProperty('--base', `${500 + i * 110}ms`)));
 
-    mount($('#rsvpArt'), A.stambham());
+    $('#rsvpArt').innerHTML = IMG(R.stambham);
     mount($('#thanksArt'), A.lotus(40));
-    mount($('#finaleArt'), `<div class="finale-row">${A.samai()}${A.gopuram()}${A.samai()}</div>`);
+    $('#finaleArt').innerHTML = `<div class="finale-row paint"><img class="lamp" src="${esc(R.lamp)}" alt="" loading="lazy"><img class="temple" src="${esc(R.gopuram)}" alt="" loading="lazy"><img class="lamp r" src="${esc(R.lamp)}" alt="" loading="lazy"></div>`;
 
     // RSVP: one option per celebration, in date order
     $('#rChecks').insertAdjacentHTML('afterbegin', '<label class="all"><input type="checkbox" id="rAll" checked><span>All celebrations</span></label>'
@@ -185,13 +190,16 @@
   /* ---------- Bring things in as they come into view ---------- */
   let io = null;
   function watch() {
-    const items = $$('#walk svg.art, #walk [data-split], #walk .reveal, #walk .band-top').filter((el) => !el.closest('.hero'));
-    if (reduce || !('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('on', 'in', 'live')); return; }
+    const items = $$('#walk svg.art, #walk [data-split], #walk .reveal, #walk .band-top, #walk .paint').filter((el) => !el.closest('.hero'));
+    if (reduce || !('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('on', 'in', 'live', 'done')); return; }
     io = new IntersectionObserver((entries) => entries.forEach((en) => {
       const el = en.target;
       if (el.matches('svg.art')) {
         if (en.isIntersecting) el.classList.add('on', 'live'); else el.classList.remove('live');
-      } else if (en.isIntersecting) { el.classList.add('in'); io.unobserve(el); }
+      } else if (en.isIntersecting) {
+        el.classList.add('in'); io.unobserve(el);
+        if (el.classList.contains('paint')) setTimeout(() => el.classList.add('done'), 2300); // drop the mask once painted
+      }
     }), { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
     items.forEach((el) => io.observe(el));
     // the countdown rolls up the first time it is seen
@@ -205,26 +213,32 @@
   /* ---------- The gateway's entrance, once the seal opens ---------- */
   function heroIntro() {
     const at = (ms, fn) => (reduce ? fn() : setTimeout(fn, ms));
-    const on = (sel) => $$(sel).forEach((el) => el.classList.add('on', 'live'));
-    const inn = (sel, base) => $$(sel).forEach((el) => { el.style.setProperty('--base', '0ms'); if (base) el.style.setProperty('--base', base + 'ms'); el.classList.add('in'); });
-    // first the words, from the top: the blessing, the greeting, the names, the date
-    at(300, () => on('#heroToranam svg'));
-    at(250, () => inn('.sri'));
-    at(900, () => inn('.dear'));
-    at(1200, () => inn('.kicker'));
-    at(1450, () => {
-      const names = $('.names'), [g, b] = $$('.names .name');
-      $('.names .amp').style.setProperty('--base', '520ms');
-      b.style.setProperty('--base', '680ms');
-      names.classList.add('in'); g.classList.add('in'); b.classList.add('in');
+    const words = ['.sri', '.dear', '.kicker', '.names', '.invite', '.hero .date'].map((q) => $(q)).filter(Boolean);
+    words.forEach((el) => el.classList.add('float'));
+    // 1. The temple fades in, with its garland, the sun behind it, and the lamps lit
+    at(0, () => { $('#heroToranam').classList.add('in'); $('.hero-art').classList.add('in'); });
+    at(700, () => $('#heroSun').classList.add('on'));
+    at(1300, () => $$('.hero-lamp').forEach((l) => l.classList.add('lit')));
+    // 2. Then the words float up from behind the temple and settle at the top: each one starts at the
+    //    heart of the tower, the highest line first, so they rise one after another without crossing
+    at(1500, () => {
+      // positions from the layout itself (offsets ignore the words' current transforms)
+      const top = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+      const g = $('#heroGopuram'), from = top(g) + g.offsetHeight * 0.42;
+      words.forEach((el) => el.style.setProperty('--fy', `${Math.round(from - (top(el) + el.offsetHeight / 2))}px`));
+      words.forEach((el, i) => at(60 + i * 320, () => {
+        el.classList.add('up');
+        $$('[data-split]', el).concat(el.matches('[data-split]') ? [el] : []).forEach((sp) => sp.classList.add('in'));
+        if (el.classList.contains('names')) {
+          const [gr, br] = $$('.name', el);
+          gr.style.setProperty('--base', '250ms'); br.style.setProperty('--base', '700ms');
+          $('.amp', el).style.setProperty('--base', '520ms');
+          el.classList.add('in');
+        }
+        if (el.classList.contains('reveal')) el.classList.add('in');
+      }));
     });
-    at(2600, () => inn('.invite'));
-    at(2950, () => { const d = $('.hero .date'); d.style.setProperty('--base', '0ms'); d.classList.add('in'); });
-    // then the temple rises at the foot of the screen, the sun behind it, and the lamps are lit
-    at(2700, () => { $('.hero-art').classList.add('in'); on('#heroGopuram svg'); });
-    at(3300, () => { $('#heroSun').classList.add('on'); on('#heroSun svg'); });
-    at(3900, () => on('.hero-lamp svg'));
-    at(1200, () => petals.on());
+    at(2600, () => petals.on());
   }
 
   /* ---------- Scrolling: the temple doors open as the gateway scrolls away ---------- */
