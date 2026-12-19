@@ -24,7 +24,7 @@ def save(arr, path, q=78, aq=60):
 
 # 1. RSVP: the nadaswaram and thavil (mangala vaadyam), its edges dissolving into the paper on every side,
 #    and a sepia print of it for the reveal (it develops into colour). The photo is passed as a second argument.
-mu = cv2.cvtColor(cv2.imread(sys.argv[2]), cv2.COLOR_BGR2RGB)[:, 268:1248]     # the players, the drum and the pipe; the microphone left out
+mu = cv2.cvtColor(cv2.imread(sys.argv[2]), cv2.COLOR_BGR2RGB)[:, 300:1100]     # a taller crop: the drum, the hands and the pipe (the microphone left out)
 mu = cv2.resize(mu, (780, round(mu.shape[0] * 780 / mu.shape[1])), interpolation=cv2.INTER_AREA).astype(np.float32)
 bl = cv2.GaussianBlur(mu, (0, 0), 1.1); mu = np.clip(mu * 1.3 - bl * 0.3, 0, 255)  # a little crisper
 mh, mw = mu.shape[:2]
