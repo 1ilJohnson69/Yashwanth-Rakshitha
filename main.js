@@ -130,7 +130,7 @@
     $('#callUs').innerHTML = phones.length ? `<p class="kick">Need a hand? Call us</p><div class="btns">${phones.map((p) => `<a class="btn" href="tel:${esc(p.replace(/[^+\d]/g, ''))}">${esc(p.replace(/^\+91\s*/, ''))}</a>`).join('')}</div>` : '';
     const tag = (C.info || []).find((i) => i.icon === 'tag');
     $('#finaleTag').textContent = tag ? tag.text : '';
-    if (M.music) { $('#bgm').src = M.music; $('#music').hidden = false; }
+    if (M.music) { const a = $('#bgm'); a.preload = 'auto'; a.src = M.music; $('#music').hidden = false; }
   }
 
   /* ---------- The doorway grows (more pillar panels) until the blessing fits inside it ---------- */
@@ -454,11 +454,24 @@
 
   /* ---------- Music ---------- */
   const bgm = $('#bgm');
+  // The song is cut so the voice enters 1.25 s in: as the landing opens after the seal is tapped. If the phone
+  // takes a moment to start it, it skips ahead by that moment, so the voice still arrives with the landing.
+  let musicStarted = false;
   function setMusic(on) {
     if (!M.music) return;
     const btn = $('#music');
-    if (on) { bgm.volume = 0; bgm.play().then(() => { if (G) G.to(bgm, { volume: 0.7, duration: 2.5 }); else bgm.volume = 0.7; }).catch(() => {}); }
-    else bgm.pause();
+    if (on) {
+      if (!musicStarted) {
+        musicStarted = true;
+        const tapped = performance.now();
+        bgm.addEventListener('playing', () => {
+          const lag = (performance.now() - tapped) / 1000;
+          if (lag > 0.12) { try { bgm.currentTime = Math.min(lag, 1.2); } catch (e) {} }
+        }, { once: true });
+      }
+      bgm.volume = 0;
+      bgm.play().then(() => { if (G) G.to(bgm, { volume: 0.75, duration: 0.5 }); else bgm.volume = 0.75; }).catch(() => {});
+    } else bgm.pause();
     btn.setAttribute('aria-pressed', String(on)); btn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
   }
   $('#music').addEventListener('click', () => setMusic(bgm.paused));
