@@ -47,7 +47,7 @@ Save it as `assets/photos/bride-family.jpg` (any landscape photo; it is shown at
 `{ name: "The Munaga family", photo: "assets/photos/bride-family.jpg", alt: "Rakshitha with her parents" }`.
 
 ## RSVPs
-The form opens with the couple's portrait in an arch-topped gold frame.
+The form opens with the couple's watercolour portrait in a soft, rounded gold-lined mat.
 
 Replies go to the Google Sheet through the Apps Script web app in `content.js → rsvp.sheetUrl`. Each reply is one row: name, phone, response, number of attendees, the celebrations chosen, a headcount for each celebration, food preferences and the note. A Summary tab totals them.
 
