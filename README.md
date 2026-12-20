@@ -10,7 +10,7 @@ The guest taps the maroon wax seal (recoloured by `tools/recolour_seal.py`), whi
 4. **Countdown** to the muhurtham, on a frosted plaque inside a watercolour temple courtyard under its bell.
 5. **Celebrations:** the four dates in order, over a sketched gopuram.
 6. **Wedding** (the Sita-Rama kalyanam, with the details in its open sky), 7. **Satya Narayana Swamy Vratham** (on paper, over a drawing of the pooja), 8. **Receptions** (Kadapa and Vizag together, on paper over an ink-and-watercolour drawing of the Radisson Blu Resort), each over its painting, with Directions and Add to calendar. Every date is set large, the weekday small above it.
-9. **RSVP** with a watercolour of the nadaswaram and mridangam below it, its edges dissolving into the paper, 10. **Things to know** and who to call, on paper above a watercolour of a lit brass peacock deepam before a carved door, 11. **Farewell:** the closing words in the open sky of a watercolour of lake palaces.
+9. **RSVP** with a watercolour of the nadaswaram and mridangam below it, its edges dissolving into the paper, 10. **Things to know** and who to call, on paper above a watercolour of a lit brass peacock deepam before a carved door, 11. **Farewell:** the closing words on the paper, above a watercolour of the family's home in Visakhapatnam.
 
 A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seam above the families. Each painting has its own entrance, played once as it scrolls into view:
 - the doorway shows its pencil lines first, then its colour; the family photos develop from sepia;
@@ -21,7 +21,7 @@ A band of slowly drifting mist runs across every seam between sections, and a sm
 - the receptions' Radisson Blu Resort is drawn stroke by stroke, then coloured, like the gopuram;
 - the RSVP photo of the musicians develops from a sepia print into colour;
 - Things to know is washed in and the deepam's flame lights;
-- the farewell's mist lifts off the lake and the wax seal with the couple's monogram is pressed on the letter.
+- the farewell's wax seal with the couple's monogram is pressed on the letter; then paint runs down the page in drips over the painting, a pale wash first and the full colour close behind (two sheets of the page's paper with dripping edges, `drip-1.webp` and `drip-2.webp`, slide down off it).
 
 Text arrives line by line (GSAP). The falling petals run throughout. Every painting reserves its space before it loads, so the page never jumps as you scroll.
 

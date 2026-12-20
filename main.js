@@ -197,11 +197,18 @@
         G.to(l, { xPercent: -88, opacity: 0, duration: 3.1, ease: 'power2.inOut' });
         G.to(r, { xPercent: 88, opacity: 0, duration: 3.1, ease: 'power2.inOut', delay: 0.12, onComplete: () => { l.remove(); r.remove(); } });
       },
-      mist(st, sec) { // the farewell: mist lifts off the lake, then the wax seal is pressed onto the letter
-        const [l, r] = $$('.cloud', st);
-        G.to(l, { xPercent: -80, opacity: 0, duration: 3.6, ease: 'sine.inOut' });
-        G.to(r, { xPercent: 80, opacity: 0, duration: 3.6, ease: 'sine.inOut', onComplete: () => { l.remove(); r.remove(); } });
-        G.fromTo($('.end-seal', sec), { opacity: 0, scale: 1.8, rotate: -16, y: -10 }, { opacity: 1, scale: 1, rotate: 0, y: 0, duration: 0.85, ease: 'back.out(1.5)', delay: 1.2 });
+      drip(st, sec) { // the farewell: the wax seal is pressed onto the letter; then, once the painting is in view,
+                      // paint runs down the page in drips: a pale wash first, the full colour close behind it
+        G.fromTo($('.end-seal', sec), { opacity: 0, scale: 1.8, rotate: -16, y: -10 }, { opacity: 1, scale: 1, rotate: 0, y: 0, duration: 0.85, ease: 'back.out(1.5)', delay: 0.3 });
+        const [d1, d2] = $$('.drip', st), art = $('.art', st);
+        const run = () => {
+          const h = st.offsetHeight, edge = $('.edge', d2).offsetHeight;
+          G.fromTo(art, { scale: 1.035 }, { scale: 1, duration: 4.2, ease: 'power2.out', clearProps: 'transform' });
+          G.fromTo(d2, { y: edge * 0.3 }, { y: h + edge, duration: 3.2, ease: 'sine.in', onComplete: () => d2.remove() });
+          G.fromTo(d1, { y: edge * 0.3 }, { y: h + edge, duration: 3.0, ease: 'sine.in', delay: 0.6, onComplete: () => d1.remove() });
+        };
+        const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: 0.3 });
+        io.observe(st);
       },
       light(st) {    // the wedding: light shafts flood the dim mandapam, then settle into a slow glow
         const dim = $('.dim', st), rays = $('.rays', st);
