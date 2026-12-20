@@ -201,45 +201,17 @@ if os.path.exists(f'{SRC}/coast.png'):
     Image.fromarray(np.clip(on, 0, 255).astype(np.uint8)).save('assets/gate-vizag.webp', quality=72, method=6)
     print('gate', on.shape[1::-1])
 
-# 8. The paint running down over the farewell: two edges of paper (the page's own texture) with drips cut out of
-#    them. Each slides down off the painting: the first leaves a pale wash, the second the full colour.
-def drip_edge(seed, n_drips, path):
-    W, EH = 780, 420
-    rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:EH, 0:W].astype(np.float32)
-    front = 70 + 22 * (noise1d(W, 90, seed) - 0.5) + 8 * (noise1d(W, 25, seed + 1) - 0.5)
-    clear = (yy < front[None, :]).astype(np.float32)                    # above the front: the paint has run past
-    xs = np.sort(rng.uniform(18, W - 18, n_drips))
-    for x in xs:
-        w = rng.uniform(7, 22); L = rng.uniform(50, 310) if rng.random() < 0.7 else rng.uniform(20, 60)
-        x0 = int(x); y0 = front[min(W - 1, max(0, x0))] - 4
-        sway = rng.uniform(-6, 6)
-        t = np.clip((yy - y0) / L, 0, 1)
-        cx = x + sway * t * t
-        half = w / 2 * (1 - 0.35 * t)                                    # the drip thins as it runs...
-        body = ((yy >= y0) & (yy <= y0 + L) & (np.abs(xx - cx) <= half)).astype(np.float32)
-        r = w * 0.62                                                      # ...and gathers into a bead at its end
-        bead = (((xx - (x + sway)) ** 2 + (yy - (y0 + L)) ** 2) <= r * r).astype(np.float32)
-        neck = ((yy >= y0 - 10) & (yy <= y0 + 14) & (np.abs(xx - x) <= w * (0.5 + 0.6 * np.clip((y0 + 14 - yy) / 24, 0, 1)))).astype(np.float32)
-        clear = np.maximum.reduce([clear, body, bead, neck])
-    clear = cv2.GaussianBlur(cv2.morphologyEx(clear, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)), (0, 0), 1.1)
-    cover = 1 - np.clip(clear, 0, 1)
-    tile = np.asarray(Image.open('assets/paint/paper.jpg').convert('RGB')).astype(np.float32)
-    tile = cv2.resize(tile, (512, 512), interpolation=cv2.INTER_LINEAR)  # shown at half size, like the page's paper
-    tex = np.tile(tile, (EH // 512 + 1, W // 512 + 2, 1))[:EH, :W]
-    # a wet tide line: the paper darkens a little right at the paint's edge
-    d = cv2.distanceTransform((cover > 0.5).astype(np.uint8), cv2.DIST_L2, 3)
-    tide = np.clip(1 - d / 7, 0, 1) * (cover > 0.02)
-    col = tex * (1 - 0.075 * tide[..., None]) + np.array([-3, -1, 4], np.float32) * tide[..., None]
-    Image.fromarray(np.dstack([np.clip(col, 0, 255), cover * 255]).astype(np.uint8), 'RGBA').save(path, quality=84, alpha_quality=90, method=6)
-    return path
-
-if os.path.exists(f'{SRC}/tower.png'):
-    print(drip_edge(5, 17, f'{P}/drip-1.webp'), drip_edge(9, 13, f'{P}/drip-2.webp'))
-
-# 9. The couple's watercolour portrait, for the RSVP form
-if os.path.exists(f'{SRC}/couple-watercolour.png'):
-    cp = Image.open(f'{SRC}/couple-watercolour.png').convert('RGB')
-    cp = cp.resize((760, round(cp.size[1] * 760 / cp.size[0])), Image.LANCZOS)
-    cp.save('assets/photos/couple-portrait.jpg', quality=86, optimize=True, progressive=True)
-    print('portrait', cp.size)
+# 9. The couple's watercolour portrait for the RSVP form: cut out of its white ground, so they stand on the form's paper
+if os.path.exists(f'{SRC}/couple-cutout.jpg'):
+    im = load('couple-cutout.jpg'); h, w = im.shape[:2]
+    rgb, al = lay_on_paper(im, np.array([255, 255, 255], np.float32))
+    # everything not joined to the white margin is the couple: keep it solid (only the edges fade into the paper)
+    white = ((im.min(2) > 238) & (im.max(2) - im.min(2) < 14)).astype(np.uint8)
+    n, lab = cv2.connectedComponents(white)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    ground = np.isin(lab, list(border)).astype(np.uint8)
+    solid = cv2.erode(1 - ground, np.ones((5, 5), np.uint8))
+    al = np.maximum(al, cv2.GaussianBlur(solid.astype(np.float32), (0, 0), 1.5))
+    rgb = np.where(solid[..., None] > 0, im, rgb)
+    al = al * ragged_edges(h, w, {'b': 90}, 51)                         # the clothes melt into the paper at the foot
+    print('portrait', save(rgb, al, 'assets/photos/couple-portrait.webp', 760, 84, 90))

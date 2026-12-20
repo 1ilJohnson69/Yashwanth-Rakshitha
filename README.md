@@ -21,7 +21,7 @@ A band of slowly drifting mist runs across every seam between sections, and a sm
 - the receptions' Radisson Blu Resort is drawn stroke by stroke, then coloured, like the gopuram;
 - the RSVP photo of the musicians develops from a sepia print into colour;
 - Things to know is washed in and the deepam's flame lights;
-- the farewell's wax seal with the couple's monogram is pressed on the letter; then paint runs down the page in drips over the painting, a pale wash first and the full colour close behind (two sheets of the page's paper with dripping edges, `drip-1.webp` and `drip-2.webp`, slide down off it).
+- the farewell's wax seal with the couple's monogram is pressed on the letter; then water runs down the page and washes the painting in: broad runs race ahead and a wet, blooming front follows (a canvas of the page's own paper, lined up with it, washed away with watercolour blots from `blots.webp`, made by `tools/make_blots.py`).
 
 Text arrives line by line (GSAP). The falling petals run throughout. Every painting reserves its space before it loads, so the page never jumps as you scroll.
 
@@ -47,7 +47,7 @@ Save it as `assets/photos/bride-family.jpg` (any landscape photo; it is shown at
 `{ name: "The Munaga family", photo: "assets/photos/bride-family.jpg", alt: "Rakshitha with her parents" }`.
 
 ## RSVPs
-The form opens with the couple's watercolour portrait in a soft, rounded gold-lined mat.
+The form opens with the couple's watercolour portrait, cut out so they stand on the form's paper.
 
 Replies go to the Google Sheet through the Apps Script web app in `content.js → rsvp.sheetUrl`. Each reply is one row: name, phone, response, number of attendees, the celebrations chosen, a headcount for each celebration, food preferences and the note. A Summary tab totals them.
 

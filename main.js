@@ -198,17 +198,9 @@
         G.to(r, { xPercent: 88, opacity: 0, duration: 3.1, ease: 'power2.inOut', delay: 0.12, onComplete: () => { l.remove(); r.remove(); } });
       },
       drip(st, sec) { // the farewell: the wax seal is pressed onto the letter; then, once the painting is in view,
-                      // paint runs down the page in drips: a pale wash first, the full colour close behind it
+                      // water runs down the page and washes the painting in (washIn, below)
         G.fromTo($('.end-seal', sec), { opacity: 0, scale: 1.8, rotate: -16, y: -10 }, { opacity: 1, scale: 1, rotate: 0, y: 0, duration: 0.85, ease: 'back.out(1.5)', delay: 0.3 });
-        const [d1, d2] = $$('.drip', st), art = $('.art', st);
-        const run = () => {
-          const h = st.offsetHeight, edge = $('.edge', d2).offsetHeight;
-          G.fromTo(art, { scale: 1.035 }, { scale: 1, duration: 4.2, ease: 'power2.out', clearProps: 'transform' });
-          G.fromTo(d2, { y: edge * 0.3 }, { y: h + edge, duration: 3.2, ease: 'sine.in', onComplete: () => d2.remove() });
-          G.fromTo(d1, { y: edge * 0.3 }, { y: h + edge, duration: 3.0, ease: 'sine.in', delay: 0.6, onComplete: () => d1.remove() });
-        };
-        const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: 0.3 });
-        io.observe(st);
+        washIn(st);
       },
       light(st) {    // the wedding: light shafts flood the dim mandapam, then settle into a slow glow
         const dim = $('.dim', st), rays = $('.rays', st);
@@ -223,6 +215,67 @@
         G.to(sep, { opacity: 0, duration: 2.2, ease: 'power1.inOut', delay: 0.5, onComplete: () => sep.remove() });
       }
     };
+    // The farewell's painting is hidden under a canvas of the page's own paper (lined up with it, so it can't be
+    // told apart). When the painting comes into view, water runs down it: broad runs of different widths race
+    // ahead, and a wet front follows with blooming, irregular edges, each washing the paper away to the paint.
+    function washIn(st) {
+      const cv = $('.wash-flow', st), art = $('.art', st), page = $('#walk');
+      if (!cv) return;
+      const r = st.getBoundingClientRect(), m = page.getBoundingClientRect();
+      const k = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(r.width * k), H = Math.round(r.height * k), U = W / 780;
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const paper = new Image();
+      const lay = () => {
+        ctx.fillStyle = '#F8F3E9'; ctx.fillRect(0, 0, W, H);
+        if (paper.naturalWidth) {
+          const pat = ctx.createPattern(paper, 'repeat');
+          if (pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix([k, 0, 0, k, (m.left - r.left) * k, (m.top - r.top) * k]));
+          ctx.fillStyle = pat; ctx.fillRect(0, 0, W, H);
+        }
+        st.classList.add('armed');
+      };
+      paper.onload = lay; paper.onerror = lay; paper.src = 'assets/paint/paper.jpg';
+      if (paper.complete) lay();
+      // watercolour blots (assets/paint/blots.webp: four 256 px blots, grainy, cauliflower-edged) wash the paper away
+      const blots = new Image(); blots.src = 'assets/paint/blots.webp';
+      const stamp = (x, y, size, rot, sy) => {
+        const c = Math.cos(rot) * size / 256, n = Math.sin(rot) * size / 256;
+        ctx.setTransform(c, n, -n * sy, c * sy, x, y);
+        if (blots.naturalWidth) ctx.drawImage(blots, ((Math.random() * 4) | 0) * 256, 0, 256, 256, -128, -128, 256, 256);
+        else { ctx.beginPath(); ctx.arc(0, 0, 80, 0, 6.2832); ctx.fill(); }
+      };
+      const run = () => {
+        G.fromTo(art, { scale: 1.035 }, { scale: 1, duration: 4.4, ease: 'power2.out', clearProps: 'transform' });
+        // a few runs of water race down ahead, each a broad, wobbling tongue that gathers speed as it falls...
+        const N = 7, streams = Array.from({ length: N }, (_, i) => ({
+          x: (i + 0.5 + (Math.random() - 0.5) * 0.7) * W / N, d: Math.random() * 0.6, D: 1.4 + Math.random() * 0.9,
+          w: (60 + Math.random() * 50) * U, ph: Math.random() * 6.28, py: null }));
+        const T = 3.4, t0 = performance.now();
+        ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+        const frame = (now) => {
+          const t = (now - t0) / 1000;
+          for (const s of streams) {
+            const u = Math.min(1, (t - s.d) / s.D);
+            if (u <= 0 || s.py > H + s.w) continue;
+            const y = -30 * U + (H + 120 * U) * u * u, x = s.x + Math.sin(t * 1.9 + s.ph) * 10 * U;
+            const w = s.w * (0.75 + 0.4 * Math.sin(t * 2.6 + s.ph));
+            for (let yy = s.py == null ? y : s.py; yy <= y; yy += w * 0.22) stamp(x + (Math.random() - 0.5) * 8 * U, yy, w, (Math.random() - 0.5) * 0.5, 1.5);
+            s.py = y;
+          }
+          // ...and the wet front follows them down, blooming as it goes
+          const f = Math.min(1, t / T), e = 0.5 - 0.5 * Math.cos(Math.PI * f);
+          const fy = -140 * U + (H + 300 * U) * e;
+          for (let i = 0; i < 12; i++) stamp(Math.random() * W, fy - 70 * U + Math.random() * 100 * U, (110 + Math.random() * 130) * U, Math.random() * 6.28, 1);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          if (fy > 130 * U) ctx.fillRect(0, 0, W, fy - 130 * U);
+          if (f < 1) requestAnimationFrame(frame); else cv.remove();
+        };
+        requestAnimationFrame(frame);
+      };
+      const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: 0.28 });
+      io.observe(st);
+    }
     // the celebrations' line drawing is fetched once and laid over its painting
     const svgReady = Promise.all($$('.svg-host[data-svg]').map((h) => fetch(h.dataset.svg).then((r) => r.text()).then((t) => { h.innerHTML = t; }).catch(() => {})));
     // a drifting band of mist across the seam at the top of every section after the landing

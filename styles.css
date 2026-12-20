@@ -273,13 +273,11 @@ html:not(.gs) .things .flame{opacity:.85}
 .fin .fin-words{padding:0 22px;color:var(--ink)}
 .fin .h{font:400 min(36px,9.3vw)/1.1 var(--f-serif)}
 .fin .stage{margin-top:10px}
-/* the paint running down over the farewell: two sheets of paper with dripping edges slide down off the painting */
+/* the farewell's painting is washed in by water running down the page (a canvas of the page's paper, washed away) */
 .drip-stage{overflow:hidden}
-.drip{position:absolute;inset:0;display:none;background:var(--paper) url("assets/paint/paper.jpg");pointer-events:none;will-change:transform}
-.drip .edge{position:absolute;left:0;right:0;bottom:calc(100% - 1px);aspect-ratio:780/420}
-.drip.d1{opacity:.62}.drip.d1 .edge{background:url("assets/paint/drip-1.webp") center bottom/100% 100% no-repeat}
-.drip.d2 .edge{background:url("assets/paint/drip-2.webp") center bottom/100% 100% no-repeat}
-.gs .drip{display:block}
+.wash-flow{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+.gs .wash-flow{display:block}
+.gs .drip-stage:not(.armed) .art{visibility:hidden}
 .fin .sig{font:italic 400 19px/1.4 var(--f-serif);color:var(--soft);margin-top:14px;padding:0 12px}
 .fin .tag{font:500 min(11px,2.85vw)/1 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:18px}
 
@@ -331,9 +329,8 @@ html:not(.gs) .things .flame{opacity:.85}
 .prose{margin:10px 0 0;font:400 18px/1.5 var(--f-serif);color:var(--soft)}
 .cal-actions{display:grid;gap:10px;margin-top:22px}
 .rsvp-form{display:grid;gap:14px;margin-top:16px;text-align:left}
-.rsvp-portrait{width:min(88%,340px);margin:2px auto 16px;padding:6px;border-radius:18px;background:#FFFCF5;
-  box-shadow:inset 0 0 0 1px rgba(184,134,47,.55),0 16px 30px -18px rgba(70,45,20,.55)}
-.rsvp-portrait img{display:block;width:100%;height:auto;border-radius:13px;outline:1px solid rgba(184,134,47,.45);outline-offset:-5px}
+.rsvp-portrait{width:min(92%,350px);margin:0 auto 10px;padding:0;background:radial-gradient(48% 46% at 50% 52%,rgba(184,134,47,.13),rgba(120,150,190,.07) 62%,rgba(248,243,233,0) 100%)}
+.rsvp-portrait img{display:block;width:100%;height:auto}
 .fld{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}
 .fld > span,.fld legend{font:500 10.5px/1.3 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--soft);padding:0}
 .fld input,.fld select,.fld textarea{width:100%;font:400 17px/1.3 var(--f-serif);padding:12px 13px;border:1px solid rgba(42,36,32,.28);border-radius:12px;background:#FFFDF8;color:var(--ink)}
@@ -381,7 +378,7 @@ html:not(.gs) .things .flame{opacity:.85}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rise,.hero .fl,.hero .temple,.hero .bgimg,.hero .sky,.sketch .colour,[data-stagger] > *,[data-whole]{opacity:1!important;transform:none!important}
-  .cover,.cover-x,.cloud,.drip,.layer.dim,.layer.dark,.layer.dawn,.layer.dusk,.layer.sepia{display:none!important}
+  .cover,.cover-x,.cloud,.wash-flow,.layer.dim,.layer.dark,.layer.dawn,.layer.dusk,.layer.sepia{display:none!important}
   .drawing .colour{opacity:1!important}.drawing .svg-host{display:none!important}
   .sketch .lines{opacity:.28!important}
   .framed .mat img{filter:none!important}
