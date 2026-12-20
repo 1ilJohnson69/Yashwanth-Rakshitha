@@ -22,6 +22,7 @@
   const fmtTime = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
   const utcStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const timeText = (e) => e.start && e.end ? `${fmtTime(e.start)} to ${fmtTime(e.end)}` : e.start ? `${fmtTime(e.start)} onwards` : (e.timeText || 'To be announced');
+  const bigDate = (date, extra = '') => `<p class="dt"><span>${esc(fmt(date, { weekday: 'long' }))}</span><b>${esc(dateParts(date).dm)}${extra}</b></p>`;
   const evStart = (e) => when(e.date, e.start || '06:00');
   const evEnd = (e) => e.end ? when(e.date, e.end) : new Date(evStart(e).getTime() + 3 * 3600e3);
   const dayStamp = (date, plus = 0) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + plus); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
@@ -79,7 +80,7 @@
     if (wedding) {
       const [y, mo, d] = wedding.date.split('-');
       $('#heroDate').textContent = `${d} · ${mo} · ${y} · ${wedding.city || C.city}`;
-      $('#countWhen').textContent = `${fmt(wedding.date, { weekday: 'long' })}, ${dateParts(wedding.date).dm}${wedding.muhurtham ? ` · Muhurtham ${fmtTime(wedding.muhurtham)}` : ''}`;
+      $('#countWhen').innerHTML = `<b>${esc(fmt(wedding.date, { weekday: 'long' }))}, ${esc(dateParts(wedding.date).dm)}</b>${wedding.muhurtham ? `<span>Muhurtham · ${esc(fmtTime(wedding.muhurtham))}</span>` : ''}`;
     }
 
     // The two families, each in a painted frame
@@ -94,17 +95,17 @@
       $('#celRange').textContent = first === last ? dateParts(first).dm
         : sameMonth ? `${fmt(first, { day: 'numeric' })} – ${dateParts(last).dm}` : `${dateParts(first).dm} – ${dateParts(last).dm}`;
     }
-    $('#sched').innerHTML = events.map((e) => `<li><b>${esc(fmt(e.date, { weekday: 'short' }))} ${esc(fmt(e.date, { day: 'numeric' }))}</b><span>${esc(e.name)}</span><i>${esc(e.city)}</i></li>`).join('');
+    $('#sched').innerHTML = events.map((e) => `<li><b><small>${esc(fmt(e.date, { weekday: 'short' }))}</small>${esc(fmt(e.date, { day: 'numeric' }))}</b><span>${esc(e.name)}</span><i>${esc(e.city)}</i></li>`).join('');
 
     // The wedding, the vratham and the receptions, each over its painting
-    const head = (e) => `<p class="kick">${esc(fmt(e.date, { weekday: 'long' }))} · ${esc(dateParts(e.date).dm)}</p><p class="t">${esc(e.name)}</p>`;
+    const head = (e) => `${bigDate(e.date)}<p class="t">${esc(e.name)}</p>`;
     if (wedding) $('#evWedding').innerHTML = head(wedding)
       + (wedding.muhurtham ? `<p class="when">Muhurtham · ${fmtTime(wedding.muhurtham)}</p>` : `<p class="when">${esc(timeText(wedding))}</p>`)
       + `<p class="where">${esc(wedding.venue)}, ${esc(wedding.city)}</p><div class="btns">${dirBtn(wedding, true)}${calBtn(wedding)}</div>`;
     const vr = byId('vratham');
     if (vr) {
       const words = (vr.title || vr.name).split(' ');
-      $('#evVratham').innerHTML = `<p class="kick">${esc(fmt(vr.date, { weekday: 'long' }))} · ${esc(dateParts(vr.date).dm)}</p>`
+      $('#evVratham').innerHTML = bigDate(vr.date)
         + `<p class="t">${words.length > 1 ? `<span class="pre">${esc(words.slice(0, -1).join(' '))}</span>` : ''}${esc(words[words.length - 1])}</p>`
         + `<p class="when">${esc(timeText(vr))}</p>`
         + (vr.venueNote ? `<p class="where">At the family residence<br>in ${esc(vr.city)}</p><p class="vnote">The address will be shared with you closer to the day.</p>`
@@ -112,7 +113,7 @@
         + `<div class="btns">${vr.mapUrl ? dirBtn(vr) : ''}${calBtn(vr)}</div>`;
     }
     $('#evReceptions').innerHTML = events.filter((e) => e.name === 'Reception').map((e) => `<div class="rec">
-        <p class="kick">${esc(fmt(e.date, { weekday: 'long' }))} · ${esc(dateParts(e.date).dm)}</p>
+        ${bigDate(e.date)}
         <p class="where">${esc(e.venue)}, ${esc(e.city)}</p>
         <p class="when">${esc(timeText(e))}</p>
         <div class="btns sm">${dirBtn(e, true)}${calBtn(e)}</div></div>`).join('');
@@ -121,7 +122,7 @@
     $('#rChecks').insertAdjacentHTML('afterbegin', '<label class="all"><input type="checkbox" id="rAll" checked><span>All celebrations</span></label>'
       + events.map((e) => `<label><input type="checkbox" name="events" value="${esc(evLabel(e))}" data-ev="${esc(e.id)}" checked><span>${esc(evLabel(e))} · ${esc(fmt(e.date, { day: 'numeric', month: 'short' }))}</span></label>`).join(''));
     $('#rGuests').innerHTML = Array.from({ length: maxGuests }, (_, i) => `<option${i + 1 === Math.min(2, maxGuests) ? ' selected' : ''}>${i + 1}</option>`).join('');
-    $('#rsvpLead').textContent = C.rsvp && C.rsvp.deadline ? `Kindly reply by ${dateParts(C.rsvp.deadline).dm}` : 'Kindly let us know if you can come';
+    $('#rsvpLead').innerHTML = C.rsvp && C.rsvp.deadline ? `Kindly reply by <b>${esc(dateParts(C.rsvp.deadline).dm)}</b>` : 'Kindly let us know if you can come';
     if (C.rsvp && !C.rsvp.enabled) { $('#openRsvp').hidden = true; $('.bar-rsvp').hidden = true; }
 
     // Things to know, and who to call
@@ -148,31 +149,17 @@
     ins.style.justifyContent = ''; ins.style.gap = '';
   }
 
-  /* ---------- Things to know: the lamp frame grows until the notes fit between its borders ---------- */
-  // the deepam photo, extended upward into darkness by 520, 620, 720 or 820 px (at 780 wide), and below by 170
-  const THINGS = [1650, 1750, 1850, 1950], T_TOP = 96, T_ROOM = 650, T_BAND = 100, FLAME = [82.2, 923];
-  function fitThings() {
-    const sec = $('#info'), ins = $('#thingsInside'), w = sec.clientWidth, s = w / 780;
-    const need = (ins.offsetHeight + 28) / s;
-    let n = 0; while (n < 3 && T_ROOM + T_BAND * n - T_TOP < need) n++;
-    const img = $('#thingsImg');
-    if (!img.src.endsWith(`deepam-${n}.webp`)) img.src = `assets/paint/deepam-${n}.webp`;
-    img.style.aspectRatio = `780 / ${THINGS[n]}`;
-    ins.style.top = `${(T_TOP * s).toFixed(1)}px`;
-    const f = $('#info .flame'); f.style.left = FLAME[0] + '%'; f.style.top = ((FLAME[1] + T_BAND * n) / THINGS[n] * 100).toFixed(2) + '%';
-  }
-
   /* ---------- The landing: a full-width temple, from just under the words to past the foot of the screen ---------- */
   const hero = $('#home'), wordsBox = $('.hero-words'), skyWrap = $('.sky-wrap'), templeWrap = $('.temple-wrap'), sceneBg = $('.scene-bg');
   let VH = Math.max(innerHeight, document.documentElement.clientHeight), TT = 0, TH = 0, lastW = 0;
   function fitHero(force) {
     if (!force && innerWidth === lastW) return; // Safari's toolbars change the height while scrolling: ignore that
     lastW = innerWidth; VH = Math.max(innerHeight, document.documentElement.clientHeight);
-    // the photograph is full width; its tower's top (9.4% down the photo) sits just under the words
-    const PH = hero.clientWidth * 1280 / 720;
+    // the painting is full width; its tower's top (6% down the painting) sits just under the words
+    const PH = hero.clientWidth * 1044 / 720;
     const wb = wordsBox.offsetTop + wordsBox.offsetHeight;
-    const pt = Math.round(Math.max(wb + 14 - PH * 0.094, VH - PH));
-    TT = pt + PH * 0.094; TH = PH * 0.6;                            // the tower: its top, and its height to the cornice
+    const pt = Math.round(Math.max(wb + 14 - PH * 0.06, VH - PH));
+    TT = pt + PH * 0.06; TH = PH * 0.526;                           // the tower: its top, and its height to the cornice
     templeWrap.style.top = sceneBg.style.top = pt + 'px';
     hero.style.height = Math.max(VH, pt + PH - 2) + 'px';
   }
@@ -257,7 +244,7 @@
     once(inner, { threshold: 0.3 });
     // the mist, the stars and the sun glow only move while on screen
     const live = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '60px 0px' });
-    $$('.mist, .scene').forEach((el) => live.observe(el));
+    $$('.mist, .scene, .things').forEach((el) => live.observe(el));
     new IntersectionObserver((es) => hero.classList.toggle('away', !es[0].isIntersecting)).observe(hero);
     // the countdown rolls up the first time it is seen
     const cd = new IntersectionObserver((en) => { if (en[0].isIntersecting) { countUp(); cd.disconnect(); } }, { threshold: 0.4 });
@@ -641,7 +628,7 @@
   /* ---------- Boot ---------- */
   if (still) document.documentElement.classList.add('still');
   fill();
-  const fitAll = (force) => { fitArch(); fitThings(); fitHero(force); setScrollVars(); };
+  const fitAll = (force) => { fitArch(); fitHero(force); setScrollVars(); };
   fitAll(true); addEventListener('resize', () => fitAll(false));
   if (document.fonts) document.fonts.ready.then(() => fitAll(true));
   watch();

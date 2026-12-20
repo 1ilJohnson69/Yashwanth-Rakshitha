@@ -69,7 +69,7 @@ window.INVITE = {
     {
       id: "vratham", page: "vratham",
       name: "Vratham", city: "Visakhapatnam",
-      title: "Satyanarayana Vratham",                     // the full name, on its own painting and in the RSVP form
+      title: "Satya Narayana Swamy Vratham",                     // the full name, on its own painting and in the RSVP form
       subtitle: "A morning of prayer",
       date: "2027-02-24",
       start: null, end: null, timeText: "Morning",        // PLACEHOLDER: exact time to confirm

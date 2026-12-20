@@ -53,7 +53,7 @@
   <!-- 1. A cloudy sky; the temple rises, and the words float up from behind it -->
   <section class="hero" id="home" aria-label="Welcome">
     <div class="sky-wrap" aria-hidden="true"><div class="sky"></div></div>
-    <div class="scene-bg" aria-hidden="true"><img class="bgimg" src="assets/paint/landing-bg.webp" width="720" height="1280" alt="" fetchpriority="high" decoding="async"><i class="hmist"></i></div>
+    <div class="scene-bg" aria-hidden="true"><img class="bgimg" src="assets/paint/landing-bg.webp" width="720" height="1044" alt="" fetchpriority="high" decoding="async"><i class="hmist"></i></div>
     <div class="hero-words">
       <div class="mono-wrap fl" aria-hidden="true"><div class="mono"></div></div>
       <p class="orn fl" aria-hidden="true"><i></i><b></b><i></i></p>
@@ -62,7 +62,7 @@
       <p class="inv fl" id="homeInvite">invite you to celebrate their wedding</p>
       <p class="date fl" id="heroDate"></p>
     </div>
-    <div class="temple-wrap" aria-hidden="true"><img class="temple" src="assets/paint/landing-fg.webp" width="720" height="1280" alt="" fetchpriority="high" decoding="async"><i class="dlamp" style="left:39.7%"></i><i class="dlamp" style="left:50.3%;top:60.9%"></i><i class="dlamp" style="left:60.6%"></i></div>
+    <div class="temple-wrap" aria-hidden="true"><img class="temple" src="assets/paint/landing-fg.webp" width="720" height="1044" alt="" fetchpriority="high" decoding="async"><i class="dlamp" style="left:39.8%"></i><i class="dlamp" style="left:50.5%;top:69.8%"></i><i class="dlamp" style="left:61.3%"></i></div>
   </section>
 
   <!-- 2. The blessing, inside a painted doorway, with Sri Ganesha in its arch -->
@@ -92,7 +92,7 @@
   <!-- 4. The countdown, inside the temple courtyard -->
   <section class="scene count" id="countdown" aria-label="Countdown">
     <div class="stage" data-reveal="clouds">
-      <img class="art" src="assets/paint/countdown.webp" width="780" height="1387" alt="" loading="lazy" decoding="async">
+      <img class="art" src="assets/paint/countdown.webp" width="780" height="1386" alt="" loading="lazy" decoding="async">
       <img class="cloud l" src="assets/paint/cloud-l.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <img class="cloud r" src="assets/paint/cloud-r.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
     </div>
@@ -127,11 +127,10 @@
     <div class="over" id="evWedding" data-stagger="2"></div>
   </section>
 
-  <!-- 7. The vratham -->
-  <section class="scene vr" id="vratham" aria-label="The vratham">
-    <img class="art wash" src="assets/paint/vratham.webp" width="780" height="1386" alt="" loading="lazy" decoding="async">
-    <div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="over" id="evVratham" data-stagger="1.2"></div>
+  <!-- 7. The vratham: on paper, over a drawing of the Satyanarayana pooja -->
+  <section class="chapter vr" id="vratham" aria-label="The vratham">
+    <div id="evVratham" data-stagger=".12"></div>
+    <div class="drawing" data-reveal="draw" aria-hidden="true"><img class="art colour" src="assets/paint/vratham.webp" width="780" height="606" alt="" loading="lazy" decoding="async"><div class="svg-host" data-svg="assets/paint/vratham-sketch.svg"></div></div>
   </section>
 
   <!-- 8. Both receptions, on paper, over a drawing of the Radisson Blu Resort -->
@@ -143,7 +142,7 @@
     <p class="draw-cap">Radisson Blu Resort, Visakhapatnam</p>
   </section>
 
-  <!-- 9. RSVP: the invitation to reply, over the nadaswaram and thavil -->
+  <!-- 9. RSVP: the invitation to reply, over the nadaswaram and mridangam -->
   <section class="chapter rsvp-sec" id="rsvp" aria-label="RSVP">
     <div class="rsvp-text" data-stagger=".2">
       <p class="kick">RSVP</p>
@@ -153,21 +152,20 @@
       <p class="note done" id="rsvpDone" hidden>Thank you, your reply has reached us.</p>
     </div>
     <div class="stage musicians" data-reveal="develop">
-      <img class="art" src="assets/paint/rsvp.webp" width="780" height="702" alt="The nadaswaram and thavil playing" loading="lazy" decoding="async">
+      <img class="art" src="assets/paint/rsvp.webp" width="780" height="702" alt="The nadaswaram and mridangam playing" loading="lazy" decoding="async">
       <img class="layer sepia" src="assets/paint/rsvp-sepia.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
     </div>
   </section>
 
-  <!-- 10. Things to know, inside the painted frame with the three lamps -->
-  <section class="scene things" id="info" aria-label="Things to know">
-    <img class="art wash" id="thingsImg" src="assets/paint/deepam-1.webp" width="780" height="1750" alt="" loading="lazy" decoding="async">
-    <i class="flame" aria-hidden="true"></i>
-    <div class="over" id="thingsInside" data-stagger="1.5">
+  <!-- 10. Things to know, then the peacock deepam lit before the carved door -->
+  <section class="chapter things" id="info" aria-label="Things to know">
+    <div class="things-text" data-stagger=".15">
       <p class="kick">Good to know</p>
       <h2 class="h2">Things to know</h2>
       <div class="tiles" id="infoGrid"></div>
       <div class="call" id="callUs"></div>
     </div>
+    <div class="things-art"><img class="art wash" src="assets/paint/things.webp" width="780" height="1045" alt="" loading="lazy" decoding="async"><i class="flame" aria-hidden="true" style="left:69.8%;top:35%"></i></div>
   </section>
 
   <!-- 11. Farewell -->
