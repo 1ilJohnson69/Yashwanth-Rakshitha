@@ -111,7 +111,7 @@ window.INVITE = {
 
   media: {
     music: "assets/music/seetha-kalyana-vaibhogame.m4a", // Seetha Kalyana Vaibhogame, cut and levelled; starts when the guest taps the seal
-    landingSky: { landscape: "assets/gate-vizag-landscape.webp", portrait: "assets/gate-vizag-portrait.webp" }, // behind the seal: the Vizag coast
+    landingSky: { landscape: "assets/gate-vizag.webp", portrait: "assets/gate-vizag.webp" }, // behind the seal: a watercolour of the Vizag coast
     waxSeal:  "assets/wax-seal.webp",
     monogram: "assets/monogram.svg",
     petals:   "assets/petals-sheet.webp"  // 3 x 2 grid of petals

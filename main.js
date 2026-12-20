@@ -40,7 +40,7 @@
 
   /* ---------- The strip behind the Dynamic Island and Safari's toolbar ----------
      The seal's sky, then the landing's blue sky, then the paper once the landing has scrolled away. */
-  const GATE = { landscape: '#4f6789', portrait: '#9ca5b4' };
+  const GATE = { landscape: '#F8F3E9', portrait: '#F8F3E9' };   // the seal's screen is paper, like the painting's top edge
   const SKY = '#E6DCD2', PAPER = '#F8F3E9';
   const themeMeta = $('meta[name="theme-color"]');
   const RUNWAY = touch ? 72 : 0; // phones: the page sits slightly scrolled, so Safari shows it behind its bars

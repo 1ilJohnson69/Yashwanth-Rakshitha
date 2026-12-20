@@ -2,7 +2,7 @@
 
 A minimal, modern invitation with a traditional touch, made for phones (most guests open it from WhatsApp). The whole page is one long sheet of watercolour paper, with each painting laid onto it.
 
-The guest taps the maroon wax seal (recoloured by `tools/recolour_seal.py`), which sits high in the stormy sky of an aerial photo of the Vizag coast, and the landing appears through a circle of light:
+The guest taps the maroon wax seal (recoloured by `tools/recolour_seal.py`), which sits high in the clouds of a watercolour of the Vizag coast (the paper of the painting is the paper of the screen), and the landing appears through a circle of light:
 
 1. **Landing:** a watercolour of a gopuram by its temple tank in the misty hills, laid on the page's paper. The couple's gold monogram (with a slow shine passing over it), a small gold ornament, the greeting, the names in deep maroon (letter by letter), the invitation and the date float up from behind the tower and settle above it; mist drifts across the hills and the lamps at the temple door flicker. The tower is cut out of the painting (`tools/prep_illustrations.py`) and laid over the words, so they pass behind it. On scroll, the words drift up more slowly than the page and slip behind the tower as the scene grows slightly.
 2. **Blessing:** a painted doorway with a watercolour Sri Ganesha in its arch, then the blessing, both sets of parents and the invitation. The doorway draws itself as a pencil sketch, then its colour washes in. It grows taller (more pillar panels) until the text fits inside.
@@ -10,7 +10,7 @@ The guest taps the maroon wax seal (recoloured by `tools/recolour_seal.py`), whi
 4. **Countdown** to the muhurtham, on a frosted plaque inside a watercolour temple courtyard under its bell.
 5. **Celebrations:** the four dates in order, over a sketched gopuram.
 6. **Wedding** (the Sita-Rama kalyanam, with the details in its open sky), 7. **Satya Narayana Swamy Vratham** (on paper, over a drawing of the pooja), 8. **Receptions** (Kadapa and Vizag together, on paper over an ink-and-watercolour drawing of the Radisson Blu Resort), each over its painting, with Directions and Add to calendar. Every date is set large, the weekday small above it.
-9. **RSVP** with a watercolour of the nadaswaram and mridangam below it, its edges dissolving into the paper, 10. **Things to know** and who to call, on paper above a watercolour of a lit brass peacock deepam before a carved door, 11. **Farewell** over a golden lake palace.
+9. **RSVP** with a watercolour of the nadaswaram and mridangam below it, its edges dissolving into the paper, 10. **Things to know** and who to call, on paper above a watercolour of a lit brass peacock deepam before a carved door, 11. **Farewell:** the closing words in the open sky of a watercolour of lake palaces.
 
 A band of slowly drifting mist runs across every seam between sections, and a small watercolour lotus marks the seam above the families. Each painting has its own entrance, played once as it scrolls into view:
 - the doorway shows its pencil lines first, then its colour; the family photos develop from sepia;
@@ -38,7 +38,7 @@ It's a static site with no build step. Every push to `main` on GitHub deploys to
 | `index.html`, `styles.css`, `main.js` | The page, its styles, and its behaviour (the seal, the landing, reveals, countdown, calendar, RSVP) |
 | `assets/paint/` | The paintings, prepared for phones: soft painted edges, light backgrounds made white so they melt into the paper, pencil-line layers for the sketch reveal |
 | `assets/` | The seal and its sky, petals, family photos, and `og-image.jpg` (the WhatsApp link preview) |
-| `tools/` | The scripts that made `assets/paint/` from the original images (`prep_illustrations.py`: the client's watercolours for the landing, the countdown, the vratham, RSVP and Things to know, laid onto the paper; `prep_radisson.py`: the watercolour of the Radisson Blu Resort and its pen strokes; `prep_final.py`: the RSVP musicians and the toned-down vratham; sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, each section's reveal layers in `prep_reveals.py`, and `prep_round4.py`: the Vizag gate photo, the watercolour Ganesha, the kalyanam with its printed text painted out, the deepam and the couple's portrait) |
+| `tools/` | The scripts that made `assets/paint/` from the original images (`prep_illustrations.py`: the client's watercolours for the seal's screen, the landing, the countdown, the vratham, RSVP, Things to know and the farewell, laid onto the paper; `prep_radisson.py`: the watercolour of the Radisson Blu Resort and its pen strokes; `prep_final.py`: the RSVP musicians and the toned-down vratham; sky painting, edges, the taller doorways and lamp frames, transparency, the photo frame, the mist, each section's reveal layers in `prep_reveals.py`, and `prep_round4.py`: the Vizag gate photo, the watercolour Ganesha, the kalyanam with its printed text painted out, the deepam and the couple's portrait) |
 | `google-apps-script/Code.gs` | The RSVP → Google Sheets backend (already deployed) |
 | `js/vendor/gsap.min.js` | GSAP 3.12.5 (used for the seal and the RSVP sheet) |
 

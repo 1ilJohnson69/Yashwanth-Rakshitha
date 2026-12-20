@@ -175,3 +175,22 @@ print('rsvp', save(rgb, al, f'{P}/rsvp.webp', 780, 72, 90))
 g = rgb.mean(2, keepdims=True)
 sep = np.clip(g * np.array([1.07, 0.95, 0.78], np.float32) + np.array([14, 6, -6], np.float32), 0, 255)
 save(sep, al, f'{P}/rsvp-sepia.webp', 780, 62, 90)
+
+# 6. The farewell: the lake palaces, their wide sky left open for the closing words
+import os
+if os.path.exists(f'{SRC}/palace.png'):
+    F = load('palace.png')
+    paper = paper_of(F, [(0, 0, 60, 60), (881, 0, 941, 60), (300, 0, 640, 40), (0, 1611, 40, 1671)])
+    rgb, al = lay_on_paper(F, paper)
+    print('finale', save(smooth(rgb, 0.4), al, f'{P}/finale.webp', 780, 72, 60))
+
+# 7. Behind the seal: the Vizag coast (Kailasagiri, the shipwreck at Tenneti), its paper melting into the page
+if os.path.exists(f'{SRC}/coast.png'):
+    C = load('coast.png')
+    paper = paper_of(C, [(0, 0, 40, 40), (1082, 0, 1122, 40), (0, 470, 20, 520), (1102, 400, 1122, 460)])
+    rgb, al = lay_on_paper(C, paper)
+    # the seal's screen is plain paper (#F8F3E9), so the painting is laid onto it here and stored without
+    # transparency: it looks the same and is a third of the size, which matters for the first thing a guest sees
+    on = smooth(rgb, 0.4) * al[..., None] + np.array([248, 243, 233], np.float32) * (1 - al[..., None])
+    Image.fromarray(np.clip(on, 0, 255).astype(np.uint8)).save('assets/gate-vizag.webp', quality=72, method=6)
+    print('gate', on.shape[1::-1])
