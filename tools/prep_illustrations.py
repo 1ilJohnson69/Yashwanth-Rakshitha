@@ -177,9 +177,9 @@ sep = np.clip(g * np.array([1.07, 0.95, 0.78], np.float32) + np.array([14, 6, -6
 save(sep, al, f'{P}/rsvp-sepia.webp', 780, 62, 90)
 
 # 6. The farewell: the closing words on the paper, the painting below them, revealed by running paint
-#    (tower.png, the family's home in Visakhapatnam; palace.png, the lake palaces, was used before it)
+#    (palace.png, the lake palaces; tower.png, the family's home in Visakhapatnam, was tried in its place)
 import os
-if os.path.exists(f'{SRC}/tower.png'):
+if os.path.exists(f'{SRC}/tower.png') and not os.path.exists(f'{SRC}/palace.png'):
     F = load('tower.png')
     paper = paper_of(F, [(0, 0, 60, 60), (1026, 0, 1086, 60), (0, 1388, 60, 1448), (1026, 1388, 1086, 1448)])
     rgb, al = lay_on_paper(F, paper)

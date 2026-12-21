@@ -30,7 +30,7 @@ window.INVITE = {
 
   families: {
     invocation: "Sri Venkateswara Swamy Prasanna",                  // PLACEHOLDER: client to confirm deity and line
-    blessing: "With the blessings of our elders",                    // PLACEHOLDER
+    blessing: "With the blessings of their elders",
     groomParents: "Mrs. Sanagapalli Girija & Mr. Srinivas",
     brideParents: "Mrs. Munaga Madhulatha & Mr. Satish Kumar",
     invite: "request the pleasure of your company at the wedding of their children", // PLACEHOLDER wording
