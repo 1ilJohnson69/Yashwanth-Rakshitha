@@ -23,8 +23,8 @@ const SHEET_NAME = 'RSVPs';
 const SUMMARY_NAME = 'Summary';
 const EVENTS = [ // in date order, as on the invitation
   ['reception_kadapa', 'Reception · Kadapa', 'Sat 20 Feb · 7 PM · Meda Convention'],
-  ['wedding', 'Wedding · Kadapa', 'Sun 21 Feb · Muhurtham 10:50 AM · Madhavi Convention'],
-  ['vratham', 'Vratham · Vizag', 'Wed 24 Feb · Morning · Varsha Marina'],
+  ['wedding', 'Wedding · Kadapa', 'Sun 21 Feb · Muhurtham 10:15 – 11:15 AM · Madhavi Convention'],
+  ['vratham', 'Vratham · Vizag', 'Wed 24 Feb · 8:30 AM · At residence'],
   ['reception_vizag', 'Reception · Vizag', 'Wed 24 Feb · 7 PM · Radisson Blu Resort']
 ];
 const HEADERS = ['Submitted at', 'Name', 'Phone', 'Response', 'No. of attendees', 'Celebrations']

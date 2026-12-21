@@ -20,8 +20,10 @@
   const fmt = (date, o) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...o }).format(when(date, '12:00'));
   const dateParts = (date) => ({ wd: fmt(date, { weekday: 'long' }), rest: fmt(date, { day: 'numeric', month: 'long', year: 'numeric' }), dm: fmt(date, { day: 'numeric', month: 'long' }) });
   const fmtTime = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
+  const fmtRange = (a, b) => { const A = fmtTime(a), B = fmtTime(b); return A.slice(-2) === B.slice(-2) ? `${A.slice(0, -3)} – ${B}` : `${A} – ${B}`; };
+  const muhurthamText = (e) => e.muhurthamEnd ? fmtRange(e.muhurtham, e.muhurthamEnd) : fmtTime(e.muhurtham);
   const utcStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const timeText = (e) => e.start && e.end ? `${fmtTime(e.start)} to ${fmtTime(e.end)}` : e.start ? `${fmtTime(e.start)} onwards` : (e.timeText || 'To be announced');
+  const timeText = (e) => e.timeText || (e.start && e.end ? fmtRange(e.start, e.end) : e.start ? `${fmtTime(e.start)} onwards` : 'To be announced');
   const bigDate = (date, extra = '') => `<p class="dt"><span>${esc(fmt(date, { weekday: 'long' }))}</span><b>${esc(dateParts(date).dm)}${extra}</b></p>`;
   const evStart = (e) => when(e.date, e.start || '06:00');
   const evEnd = (e) => e.end ? when(e.date, e.end) : new Date(evStart(e).getTime() + 3 * 3600e3);
@@ -80,7 +82,7 @@
     if (wedding) {
       const [y, mo, d] = wedding.date.split('-');
       $('#heroDate').textContent = `${d} · ${mo} · ${y} · ${wedding.city || C.city}`;
-      $('#countWhen').innerHTML = `<b>${esc(fmt(wedding.date, { weekday: 'long' }))}, ${esc(dateParts(wedding.date).dm)}</b>${wedding.muhurtham ? `<span>Muhurtham · ${esc(fmtTime(wedding.muhurtham))}</span>` : ''}`;
+      $('#countWhen').innerHTML = `<b>${esc(fmt(wedding.date, { weekday: 'long' }))}, ${esc(dateParts(wedding.date).dm)}</b>${wedding.muhurtham ? `<span>Muhurtham · ${esc(muhurthamText(wedding))}</span>` : ''}`;
     }
 
     // The two families, each in a painted frame
@@ -100,7 +102,7 @@
     // The wedding, the vratham and the receptions, each over its painting
     const head = (e) => `${bigDate(e.date)}<p class="t">${esc(e.name)}</p>`;
     if (wedding) $('#evWedding').innerHTML = head(wedding)
-      + (wedding.muhurtham ? `<p class="when">Muhurtham · ${fmtTime(wedding.muhurtham)}</p>` : `<p class="when">${esc(timeText(wedding))}</p>`)
+      + (wedding.muhurtham ? `<p class="when">Muhurtham · ${esc(muhurthamText(wedding))}</p>` : `<p class="when">${esc(timeText(wedding))}</p>`)
       + `<p class="where">${esc(wedding.venue)}, ${esc(wedding.city)}</p><div class="btns">${dirBtn(wedding, true)}${calBtn(wedding)}</div>`;
     const vr = byId('vratham');
     if (vr) {
@@ -108,8 +110,7 @@
       $('#evVratham').innerHTML = bigDate(vr.date)
         + `<p class="t">${words.length > 1 ? `<span class="pre">${esc(words.slice(0, -1).join(' '))}</span>` : ''}${esc(words[words.length - 1])}</p>`
         + `<p class="when">${esc(timeText(vr))}</p>`
-        + (vr.venueNote ? `<p class="where">At the family residence<br>in ${esc(vr.city)}</p><p class="vnote">The address will be shared with you closer to the day.</p>`
-                        : `<p class="where">${esc(vr.venue)},<br>${esc(vr.address.split(',')[0])}</p>`)
+        + `<p class="where">${esc(vr.place || `${vr.venue}, ${vr.address.split(',')[0]}`)}</p>`
         + `<div class="btns">${vr.mapUrl ? dirBtn(vr) : ''}${calBtn(vr)}</div>`;
     }
     // each reception in its place in the order of events: Kadapa before the wedding, Vizag after the vratham
@@ -124,6 +125,11 @@
       + events.map((e) => `<label><input type="checkbox" name="events" value="${esc(evLabel(e))}" data-ev="${esc(e.id)}" checked><span>${esc(evLabel(e))} · ${esc(fmt(e.date, { day: 'numeric', month: 'short' }))}</span></label>`).join(''));
     $('#rGuests').innerHTML = Array.from({ length: maxGuests }, (_, i) => `<option${i + 1 === Math.min(2, maxGuests) ? ' selected' : ''}>${i + 1}</option>`).join('');
     $('#rsvpLead').innerHTML = C.rsvp && C.rsvp.deadline ? `Kindly reply by <b>${esc(dateParts(C.rsvp.deadline).dm)}</b>` : 'Kindly let us know if you can come';
+    if (C.rsvp && C.rsvp.deadline) $('#sheetRsvp .eyebrow').textContent = `Kindly respond by ${dateParts(C.rsvp.deadline).dm}`;
+    if (C.rsvp && C.rsvp.deadline && new Date() > when(C.rsvp.deadline, '23:59')) {   // replies have closed
+      C.rsvp.enabled = false;
+      $('#rsvpLead').innerHTML = `Replies closed on <b>${esc(dateParts(C.rsvp.deadline).dm)}</b>. To let us know, please call us.`;
+    }
     if (C.rsvp && !C.rsvp.enabled) { $('#openRsvp').hidden = true; $('.bar-rsvp').hidden = true; }
 
     // Things to know, and who to call
@@ -375,7 +381,7 @@
 
   /* ---------- Calendar ---------- */
   const evTitle = (e) => `${C.couple.groom} & ${C.couple.bride}: ${evLabel(e)}`;
-  const evDetails = (e) => [e.muhurtham ? `Muhurtham ${fmtTime(e.muhurtham)}` : '', location.href.split(/[?#]/)[0]].filter(Boolean).join('\n');
+  const evDetails = (e) => [e.muhurtham ? `Muhurtham ${muhurthamText(e)}` : '', location.href.split(/[?#]/)[0]].filter(Boolean).join('\n');
   function gcalUrl(e) {
     const dates = e.start ? `${utcStamp(evStart(e))}/${utcStamp(evEnd(e))}` : `${dayStamp(e.date)}/${dayStamp(e.date, 1)}`;
     const q = new URLSearchParams({ action: 'TEMPLATE', text: evTitle(e), dates, location: `${e.venue}, ${e.address}`, details: evDetails(e) });
@@ -392,7 +398,7 @@
   }
   const calHTML = (e) => `<p class="eyebrow">${esc(e.title || e.name)} · ${esc(cityShort(e.city))}</p>
       <h2 class="title">${esc(fmt(e.date, { weekday: 'long' }))}, ${esc(dateParts(e.date).rest)}</h2>
-      <p class="prose">${e.muhurtham ? `Muhurtham ${fmtTime(e.muhurtham)}` : esc(timeText(e))} · ${esc(e.venue)}, ${esc(e.city)}</p>
+      <p class="prose">${e.muhurtham ? `Muhurtham ${esc(muhurthamText(e))}` : esc(timeText(e))} · ${e.place ? esc(e.place) : `${esc(e.venue)}, ${esc(e.city)}`}</p>
       <div class="cal-actions">
         <a class="btn fill" href="${esc(gcalUrl(e))}" target="_blank" rel="noopener">Google Calendar</a>
         <button class="btn ghost" type="button" data-ics="${esc(e.id)}">Apple / Outlook calendar</button>

@@ -12,7 +12,7 @@ window.INVITE = {
   // The landing page's words, the same for every guest (the link is shared in WhatsApp groups):
   // the groom's parents invite you to the wedding of their son
   greeting: "Mrs. Sanagapalli Girija & Mr. Srinivas",
-  invite: "invite you to the wedding of their son",
+  invite: "invite you to the wedding of our son",
 
   couple: {
     groom: "Yaswanth",            // confirm spelling (form says "Yeshwanth")
@@ -45,8 +45,8 @@ window.INVITE = {
       name: "Wedding", city: "Kadapa",
       subtitle: "Vivaham",
       date: "2027-02-21",
-      start: "10:50", end: null,
-      muhurtham: "10:50",
+      start: "10:15", end: "11:15",
+      muhurtham: "10:15", muhurthamEnd: "11:15",          // the muhurtham, 10:15 to 11:15 AM
       venue: "Madhavi Convention",
       address: "Kadapa, Andhra Pradesh",
       mapUrl: "https://www.google.com/maps/search/?api=1&query=Madhavi+Convention,+Kadapa,+Andhra+Pradesh",
@@ -73,11 +73,11 @@ window.INVITE = {
       title: "Satya Narayana Swamy Vratham",                     // the full name, on its own painting and in the RSVP form
       subtitle: "A morning of prayer",
       date: "2027-02-24",
-      start: null, end: null, timeText: "Morning",        // PLACEHOLDER: exact time to confirm
-      // The venue is a family residence that is not fixed yet: no Directions button until mapUrl is set
-      venue: "The family residence",
+      start: "08:30", end: null, timeText: "8:30 AM",
+      // At the family's residence: no Directions button (mapUrl is empty)
+      venue: "Residence",
       address: "Visakhapatnam",
-      venueNote: "Hosted at the family residence in Visakhapatnam. The address will be shared with you closer to the day.",
+      place: "At residence in Visakhapatnam",             // the caption shown for the place
       mapUrl: null
     },
     {
@@ -97,7 +97,7 @@ window.INVITE = {
     // Replies go to a Google Sheet through a Google Apps Script web app (see README.md).
     // Paste its URL (ending in /exec) here. Until then the form shows its thank-you screen but saves nothing.
     sheetUrl: "https://script.google.com/macros/s/AKfycbyrxut5HEXR1BMIW6fOXpnWVsqexX_7SqeA8MCk-LDworm9JGCZtYEv1K8hlDuag4o/exec",
-    deadline: "2027-01-31",                                     // PLACEHOLDER
+    deadline: "2027-01-10",                                     // the last day to reply; the form closes after it
     phones: ["+91 82229 55108", "+91 98484 56545"]
   },
 
