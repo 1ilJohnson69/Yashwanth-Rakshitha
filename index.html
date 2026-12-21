@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yaswanth &amp; Rakshitha · Wedding Invitation</title>
-<meta name="description" content="You are warmly invited to the wedding celebrations of Yaswanth and Rakshitha in Kadapa and Visakhapatnam.">
-<meta property="og:title" content="Yaswanth &amp; Rakshitha are getting married">
-<meta property="og:description" content="Tap to open your invitation to the wedding celebrations.">
+<meta name="description" content="Mrs. Sanagapalli Girija &amp; Mr. Srinivas invite you to the wedding of their son Yaswanth with Rakshitha, in Kadapa and Visakhapatnam.">
+<meta property="og:title" content="Mrs. Sanagapalli Girija &amp; Mr. Srinivas invite you to their son's wedding">
+<meta property="og:description" content="Yaswanth weds Rakshitha · Sunday, 21 February 2027 · Madhavi Convention, Kadapa. Tap to open your invitation.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://yaswanth-rakshitha.vercel.app/">
-<meta property="og:image" content="https://yaswanth-rakshitha.vercel.app/assets/og-image.jpg?v=2">
+<meta property="og:url" content="https://yaswanth-rakshitha-invitee.vercel.app/">
+<meta property="og:image" content="https://yaswanth-rakshitha-invitee.vercel.app/assets/og-image.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#9ca5b4">
+<meta name="theme-color" content="#F8F3E9">
 <link rel="preload" as="image" href="assets/wax-seal.webp">
 <link rel="preload" as="image" href="assets/gate-vizag.webp">
 <link rel="preload" as="image" href="assets/paint/landing-bg.webp">
@@ -56,9 +56,9 @@
     <div class="hero-words">
       <div class="mono-wrap fl" aria-hidden="true"><div class="mono"></div></div>
       <p class="orn fl" aria-hidden="true"><i></i><b></b><i></i></p>
-      <p class="dear fl" id="tDear">Dear family &amp; friends,</p>
-      <h1 class="names"><span class="fl nm" data-f="groom">Yaswanth</span><span class="amp fl">&amp;</span><span class="fl nm" data-f="bride">Rakshitha</span></h1>
-      <p class="inv fl" id="homeInvite">invite you to celebrate their wedding</p>
+      <p class="dear fl" id="tDear">Mrs. Sanagapalli Girija &amp; Mr. Srinivas</p>
+      <p class="inv fl" id="homeInvite">invite you to the wedding of their son</p>
+      <h1 class="names"><span class="fl nm" data-f="groom">Yaswanth</span><span class="amp fl">with</span><span class="fl nm" data-f="bride">Rakshitha</span></h1>
       <p class="date fl" id="heroDate"></p>
     </div>
     <div class="temple-wrap" aria-hidden="true"><img class="temple" src="assets/paint/landing-fg.webp" width="720" height="1044" alt="" fetchpriority="high" decoding="async"><i class="dlamp" style="left:39.8%"></i><i class="dlamp" style="left:50.5%;top:69.8%"></i><i class="dlamp" style="left:61.3%"></i></div>
@@ -88,31 +88,18 @@
     <div id="famList"></div>
   </section>
 
-  <!-- 4. The countdown, inside the temple courtyard -->
-  <section class="scene count" id="countdown" aria-label="Countdown">
-    <div class="stage" data-reveal="clouds">
-      <img class="art" src="assets/paint/countdown.webp" width="780" height="1386" alt="" loading="lazy" decoding="async">
-      <img class="cloud l" src="assets/paint/cloud-l.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <img class="cloud r" src="assets/paint/cloud-r.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
-    </div>
-    <div class="over plaque" data-stagger="1.1" data-whole>
-      <p class="kick" id="countLabel">Until the temple bells ring</p>
-      <div class="nums" id="countRow">
-        <div><b id="cD">00</b><span>Days</span></div>
-        <div><b id="cH">00</b><span>Hours</span></div>
-        <div><b id="cM">00</b><span>Mins</span></div>
-        <div><b id="cS">00</b><span>Secs</span></div>
-      </div>
-      <p class="mu" id="countWhen"></p>
-    </div>
-  </section>
-
   <!-- 5. The celebrations: the dates in order, over a sketch of the gopuram -->
   <section class="chapter" id="celebrations" aria-label="The celebrations">
     <p class="kick">The celebrations</p>
     <p class="city" id="celRange"></p>
     <ul class="sched" id="sched" data-stagger=".05" data-quick></ul>
     <div class="drawing" data-reveal="draw" aria-hidden="true"><img class="art colour" src="assets/paint/celebrations.webp" width="780" height="641" alt="" loading="lazy" decoding="async"><div class="svg-host" data-svg="assets/paint/celebrations-sketch.svg"></div></div>
+  </section>
+
+  <!-- 5. The reception in Kadapa, the evening before the wedding -->
+  <section class="chapter rec-k" id="reception-kadapa" aria-label="The reception in Kadapa">
+    <img class="lotus" src="assets/paint/lotus.webp" width="344" height="125" alt="" aria-hidden="true">
+    <div class="rec-one" id="evRecKadapa" data-stagger=".1"></div>
   </section>
 
   <!-- 6. The wedding -->
@@ -132,13 +119,10 @@
     <div class="drawing" data-reveal="draw" aria-hidden="true"><img class="art colour" src="assets/paint/vratham.webp" width="780" height="606" alt="" loading="lazy" decoding="async"><div class="svg-host" data-svg="assets/paint/vratham-sketch.svg"></div></div>
   </section>
 
-  <!-- 8. Both receptions, on paper, over a drawing of the Radisson Blu Resort -->
-  <section class="chapter recs" id="receptions" aria-label="The receptions">
-    <p class="kick">Two evenings</p>
-    <p class="city">Receptions</p>
-    <div id="evReceptions" data-stagger=".1"></div>
+  <!-- 8. The reception in Vizag, on paper, over a drawing of the Radisson Blu Resort -->
+  <section class="chapter recs" id="receptions" aria-label="The reception in Visakhapatnam">
+    <div class="rec-one" id="evRecVizag" data-stagger=".1"></div>
     <div class="drawing" data-reveal="draw" aria-hidden="true"><img class="art colour" src="assets/paint/radisson.webp" width="780" height="805" alt="" loading="lazy" decoding="async"><div class="svg-host" data-svg="assets/paint/radisson-sketch.svg"></div></div>
-    <p class="draw-cap">Radisson Blu Resort, Visakhapatnam</p>
   </section>
 
   <!-- 9. RSVP: the invitation to reply, over the nadaswaram and mridangam -->
@@ -178,6 +162,24 @@
     <div class="stage drip-stage" data-reveal="drip">
       <img class="art" src="assets/paint/finale.webp" width="780" height="1040" alt="" loading="lazy" decoding="async">
       <canvas class="wash-flow" aria-hidden="true"></canvas>
+    </div>
+  </section>
+  <!-- 12. Last of all, the countdown, inside the temple courtyard -->
+  <section class="scene count" id="countdown" aria-label="Countdown">
+    <div class="stage" data-reveal="clouds">
+      <img class="art" src="assets/paint/countdown.webp" width="780" height="1386" alt="" loading="lazy" decoding="async">
+      <img class="cloud l" src="assets/paint/cloud-l.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="cloud r" src="assets/paint/cloud-r.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+    </div>
+    <div class="over plaque" data-stagger="1.1" data-whole>
+      <p class="kick" id="countLabel">Until the temple bells ring</p>
+      <div class="nums" id="countRow">
+        <div><b id="cD">00</b><span>Days</span></div>
+        <div><b id="cH">00</b><span>Hours</span></div>
+        <div><b id="cM">00</b><span>Mins</span></div>
+        <div><b id="cS">00</b><span>Secs</span></div>
+      </div>
+      <p class="mu" id="countWhen"></p>
     </div>
   </section>
 </main>

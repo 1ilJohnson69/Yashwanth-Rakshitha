@@ -75,7 +75,7 @@
     $('#gateSky').style.backgroundImage = `url("${pick(M.landingSky)}")`;
     if (C.greeting) $('#tDear').textContent = C.greeting;
     if (C.invite) $('#homeInvite').textContent = C.invite;
-    if (invitee) { $('#tDear').textContent = `Dear ${invitee},`; $('#rName').value = invitee; }
+    if (invitee) $('#rName').value = invitee;   // a personal link (?to=Name) fills in the RSVP form's name
 
     if (wedding) {
       const [y, mo, d] = wedding.date.split('-');
@@ -112,11 +112,12 @@
                         : `<p class="where">${esc(vr.venue)},<br>${esc(vr.address.split(',')[0])}</p>`)
         + `<div class="btns">${vr.mapUrl ? dirBtn(vr) : ''}${calBtn(vr)}</div>`;
     }
-    $('#evReceptions').innerHTML = events.filter((e) => e.name === 'Reception').map((e) => `<div class="rec">
-        ${bigDate(e.date)}
-        <p class="where">${esc(e.venue)}, ${esc(e.city)}</p>
-        <p class="when">${esc(timeText(e))}</p>
-        <div class="btns sm">${dirBtn(e, true)}${calBtn(e)}</div></div>`).join('');
+    // each reception in its place in the order of events: Kadapa before the wedding, Vizag after the vratham
+    const recHTML = (e) => `${bigDate(e.date)}<p class="t">Reception</p><p class="when">${esc(timeText(e))}</p>`
+      + `<p class="where">${esc(e.venue)}, ${esc(e.city)}</p><div class="btns">${dirBtn(e, true)}${calBtn(e)}</div>`;
+    const recK = byId('reception_kadapa'), recV = byId('reception_vizag');
+    if (recK) $('#evRecKadapa').innerHTML = recHTML(recK); else $('#reception-kadapa').hidden = true;
+    if (recV) $('#evRecVizag').innerHTML = recHTML(recV);
 
     // RSVP: one option per celebration, in date order
     $('#rChecks').insertAdjacentHTML('afterbegin', '<label class="all"><input type="checkbox" id="rAll" checked><span>All celebrations</span></label>'

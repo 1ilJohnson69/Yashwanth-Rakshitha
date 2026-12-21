@@ -9,9 +9,10 @@ window.INVITE = {
   city: "Kadapa",
   siteDomain: null, // e.g. "yaswanthwedsrakshitha.com" once a custom domain is connected
 
-  // The landing page's words, the same for every guest (the link is shared in WhatsApp groups)
-  greeting: "Dear family & friends,",
-  invite: "invite you to celebrate their wedding",
+  // The landing page's words, the same for every guest (the link is shared in WhatsApp groups):
+  // the groom's parents invite you to the wedding of their son
+  greeting: "Mrs. Sanagapalli Girija & Mr. Srinivas",
+  invite: "invite you to the wedding of their son",
 
   couple: {
     groom: "Yaswanth",            // confirm spelling (form says "Yeshwanth")
