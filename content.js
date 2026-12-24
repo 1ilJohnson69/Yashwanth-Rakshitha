@@ -24,7 +24,7 @@ window.INVITE = {
     // Leave "photo" empty (null) to show "Photo coming soon" until the photo arrives.
     families: [
       { name: "The Sanagapalli family", photo: "assets/photos/groom-family.jpg", alt: "Yaswanth with his parents" },
-      { name: "The Munaga family",      photo: null, alt: "Rakshitha with her parents" } // PLACEHOLDER: the bride's family photo
+      { name: "The Munaga family",      photo: "assets/photos/bride-family.jpg", alt: "Rakshitha with her family" }
     ]
   },
 

@@ -215,3 +215,11 @@ if os.path.exists(f'{SRC}/couple-cutout.jpg'):
     rgb = np.where(solid[..., None] > 0, im, rgb)
     al = al * ragged_edges(h, w, {'b': 90}, 51)                         # the clothes melt into the paper at the foot
     print('portrait', save(rgb, al, 'assets/photos/couple-portrait.webp', 760, 84, 90))
+
+# 10. The bride's family photo, at 3:2 for its painted frame (like the groom's family)
+if os.path.exists(f'{SRC}/bride-family.png'):
+    bf = Image.open(f'{SRC}/bride-family.png').convert('RGB')
+    bw, bh = bf.size; th = round(bw / 1.5)
+    y0 = max(0, (bh - th) // 2); bf = bf.crop((0, y0, bw, y0 + min(th, bh))).resize((960, 640), Image.LANCZOS)
+    bf.save('assets/photos/bride-family.jpg', quality=86, optimize=True, progressive=True)
+    print('bride family', bf.size)
