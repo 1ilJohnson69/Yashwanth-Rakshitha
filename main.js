@@ -337,6 +337,7 @@
       .to('.names .ch', { opacity: 1, yPercent: 0, duration: 0.9, ease: 'power2.out', stagger: 0.035 }, 1.9)
       .to('.orn i', { scaleX: 1, duration: 1.3, ease: 'expo.out' }, 2.0)
       .add(() => petals.on(), 2.6)
+      .add(() => tour.start(), 3.6)
       .add(() => G.fromTo('.mono', { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 2.2, ease: 'sine.inOut', repeat: -1, repeatDelay: 5 }), 3.0);
   }
 
@@ -414,7 +415,7 @@
     $('#sheetDetails').hidden = which !== 'details';
     $('#sheetRsvp').hidden = which !== 'rsvp';
     if (which === 'details') $('#sheetDetails').innerHTML = html;
-    sheet.hidden = false;
+    sheet.hidden = false; tour.pause();
     document.documentElement.style.overflow = 'hidden';
     if (G && !reduce) {
       const narrow = matchMedia('(max-width:719px)').matches;
@@ -429,7 +430,7 @@
     setTimeout(() => $('.sheet-close').focus({ preventScroll: true }), 50);
   }
   function closeSheet() {
-    const done = () => { sheet.hidden = true; document.documentElement.style.overflow = ''; if (lastFocus) lastFocus.focus({ preventScroll: true }); };
+    const done = () => { sheet.hidden = true; document.documentElement.style.overflow = ''; if (lastFocus) lastFocus.focus({ preventScroll: true }); tour.later(); };
     if (G && !reduce) {
       if (matchMedia('(max-width:719px)').matches) G.to('.sheet-panel', { yPercent: 100, duration: 0.45, ease: 'power3.in' });
       else G.to('.sheet-panel', { y: 30, scale: 0.97, opacity: 0, duration: 0.35, ease: 'power2.in' });
@@ -446,6 +447,92 @@
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !sheet.hidden) closeSheet(); });
   $('#openRsvp').addEventListener('click', () => openSheet('rsvp'));
   $('.bar-rsvp').addEventListener('click', (ev) => { ev.preventDefault(); openSheet('rsvp'); });
+
+  /* ---------- The tour: the invitation scrolls itself, section by section ----------
+     After the landing, each section is brought into view and held for its seconds in content.js (autoScroll),
+     then the next follows. A section taller than the screen arrives at its top, then glides slowly to its end.
+     A touch, the wheel or a scrolling key hands control to the guest; after a few quiet seconds it carries on
+     from wherever they are. The ring round the pause button fills over each section's time; the button pauses
+     and resumes it. It ends at the farewell. Not with reduced motion, or with the ?open preview shortcut. */
+  const tour = (() => {
+    const A = Object.assign({ enabled: true, landing: 7, resumeAfter: 8, seconds: {} }, C.autoScroll || {});
+    const btn = $('#tour'), hint = $('#tourHint'), secs = $$('#walk > section'), pos = { y: 0 };
+    let live = false, on = false, done = false, hinted = false, run = 0, tw = null, wait = 0;
+    const yOf = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const maxY = () => document.documentElement.scrollHeight - innerHeight;
+    const secondsOf = (s) => (s === hero ? A.landing : A.seconds[s.id] != null ? A.seconds[s.id] : 6);
+    const ring = (t) => { btn.classList.remove('tick'); if (t > 0) { btn.style.setProperty('--t', `${t}s`); void btn.offsetWidth; btn.classList.add('tick'); } };
+    const stop = () => { run++; if (tw) { tw.kill(); tw = null; } clearTimeout(wait); ring(0); };
+    const glide = (y, d, ease) => new Promise((res) => {
+      pos.y = window.scrollY;
+      tw = G.to(pos, { y, duration: d, ease, onUpdate: () => window.scrollTo(0, pos.y), onComplete: res });
+    });
+    const sleep = (t) => new Promise((res) => { wait = setTimeout(res, t * 1000); });
+    const shown = (s) => new Promise((res) => {     // wait for the section's own entrance to begin (its paintings loaded)
+      const t0 = performance.now();
+      const chk = () => (s === hero || s.classList.contains('go') || performance.now() - t0 > 5000 ? res() : (wait = setTimeout(chk, 150)));
+      chk();
+    });
+    const current = () => { const line = window.scrollY + innerHeight * 0.4; let k = 0; secs.forEach((s, i) => { if (yOf(s) <= line) k = i; }); return k; };
+    const finish = () => { stop(); done = true; btn.classList.add('gone'); setTimeout(() => { btn.hidden = true; }, 600); };
+    const tip = () => { if (hinted) return; hinted = true; hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 4800); };
+    async function show(i, holdFor) {
+      const id = run, s = secs[i];
+      if (!s) return finish();
+      const V = innerHeight, h = s.offsetHeight, top = yOf(s), tall = h > V * 1.1;
+      const target = Math.max(0, Math.min(maxY(), tall ? top : top - (V - h) / 2));
+      const dist = Math.abs(target - window.scrollY);
+      if (dist > 4) {
+        if (i > 0) tip();
+        await glide(target, Math.min(2.2, 0.9 + dist / 1600), 'power2.inOut'); if (id !== run) return;
+      }
+      if (i === secs.length - 1) return finish();     // the farewell: the end of the tour
+      await shown(s); if (id !== run) return;
+      const t = holdFor != null ? holdFor : secondsOf(s);
+      ring(t);
+      const end = Math.min(maxY(), top + h - V);
+      if (tall && end > window.scrollY + 40) {
+        await sleep(t * 0.55); if (id !== run) return;
+        await glide(end, t * 0.45, 'sine.inOut'); if (id !== run) return;
+      } else { await sleep(t); if (id !== run) return; }
+      show(i + 1);
+    }
+    function later() {             // the guest has taken over: carry on once they have been still a while
+      if (!live || done || !on) return;
+      stop();
+      if (!sheet.hidden || document.hidden) return;
+      const id = run;
+      wait = setTimeout(() => {
+        if (id !== run) return;
+        const k = current();
+        if (k >= secs.length - 1) return finish();
+        const t = Math.max(2, secondsOf(secs[k]) - A.resumeAfter);
+        ring(t);
+        wait = setTimeout(() => { if (id === run) show(k + 1); }, t * 1000);
+      }, A.resumeAfter * 1000);
+    }
+    const takeOver = (e) => { if (e && e.target && e.target.closest && e.target.closest('#bar')) return; later(); };
+    ['touchstart', 'wheel', 'mousedown'].forEach((ev) => addEventListener(ev, takeOver, { passive: true }));
+    addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) takeOver(e); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else later(); });
+    btn.addEventListener('click', () => {
+      on = !on;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? 'Pause the automatic scrolling' : 'Resume the automatic scrolling');
+      stop();
+      if (on) { const k = current(); if (k >= secs.length - 1) return finish(); ring(2); const id = run; wait = setTimeout(() => { if (id === run) show(k + 1); }, 2000); }
+    });
+    return {
+      start() {
+        if (live || !A.enabled || !G || reduce || still || /[?&]open\b/.test(location.search)) return;
+        live = on = true; btn.hidden = false;
+        requestAnimationFrame(() => btn.classList.add('in'));
+        show(0, A.landing);
+      },
+      pause() { if (live) stop(); },
+      later
+    };
+  })();
 
   /* ---------- Countdown ---------- */
   let counting = false;

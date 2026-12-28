@@ -42,8 +42,10 @@
 
 <div class="bar" id="bar">
   <a class="bar-rsvp" href="#rsvp">RSVP</a>
+  <button id="tour" class="tour" type="button" aria-label="Pause the automatic scrolling" aria-pressed="true" hidden><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/></svg><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="pz" fill="currentColor" d="M7.5 6h3.2v12H7.5zM13.3 6h3.2v12h-3.2z"/><path class="pl" fill="currentColor" d="M8.5 5.6v12.8L18.6 12z"/></svg></button>
   <button id="music" class="music" type="button" aria-label="Play music" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.6a2.6 2.6 0 1 1-2.6-2.6c.56 0 1.08.14 1.6.4V5.6L19 3v12.4a2.6 2.6 0 1 1-2.6-2.6c.56 0 1.08.14 1.6.4V7.3L9 9.4z"/></svg><i class="slash" aria-hidden="true"></i></button>
 </div>
+<p class="tour-hint" id="tourHint" aria-live="polite">Scrolling by itself · touch to take over</p>
 <canvas id="petals" aria-hidden="true"></canvas>
 
 <!-- The invitation: one long sheet of watercolour paper, each painting laid onto it -->

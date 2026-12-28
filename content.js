@@ -92,6 +92,28 @@ window.INVITE = {
     }
   ],
 
+  // The invitation scrolls itself, section by section, so no guest thinks the landing is all there is.
+  // Any touch hands control back to the guest; after a few quiet seconds it carries on from where they are.
+  // "seconds" is how long each section stays on screen once it has appeared, set by how much there is to read
+  // (a section taller than the screen spends the first half of its time at its top, then glides down to its end).
+  autoScroll: {
+    enabled: true,
+    landing: 7,          // the landing, counted from when the names have settled
+    resumeAfter: 8,      // seconds without a touch before it carries on
+    seconds: {
+      blessing: 11,              // the doorway draws itself; the blessing and both sets of parents (about 37 words)
+      families: 8,               // two family photos, each developing from sepia
+      celebrations: 8,           // the four dates, and the gopuram drawing itself
+      "reception-kadapa": 6,     // date, time and venue
+      wedding: 7,                // the light floods in; date, muhurtham and venue
+      vratham: 7,                // date, time, place, and the pooja drawing itself
+      receptions: 7,             // the reception in Vizag, and the Radisson drawing itself
+      rsvp: 7,                   // the invitation to reply
+      info: 15,                  // Things to know: four notes and two phone numbers (about 72 words)
+      countdown: 6               // the countdown; the farewell after it is where the tour ends
+    }
+  },
+
   rsvp: {
     enabled: true,
     // Replies go to a Google Sheet through a Google Apps Script web app (see README.md).

@@ -62,6 +62,20 @@ button{font:inherit;color:inherit}
 @keyframes notePulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.55);opacity:0}}
 /* the RSVP pill joins the note once the landing has scrolled away */
 .bar-rsvp{transition:opacity .4s var(--ease),transform .4s var(--ease)}
+/* the tour's pause button: a gold ring fills over each section's time, then the page moves on */
+.tour{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(184,134,47,.6);background:rgba(255,252,244,.94);display:grid;place-items:center;cursor:pointer;padding:0;color:#9A6B1F;
+  box-shadow:0 8px 20px -12px rgba(42,36,32,.6);-webkit-tap-highlight-color:transparent;opacity:0;transform:scale(.6);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.tour.in{opacity:1;transform:none}.tour.gone{opacity:0;transform:scale(.6)}
+.tour .ico{width:16px;height:16px}
+.tour .pl{display:none}.tour[aria-pressed="false"] .pz{display:none}.tour[aria-pressed="false"] .pl{display:inline}
+.tour .ring{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);transform:rotate(-90deg);pointer-events:none}
+.tour .ring circle{fill:none;stroke:#B8862F;stroke-width:2;stroke-linecap:round;stroke-dasharray:116.3;stroke-dashoffset:116.3;opacity:0}
+.tour.tick .ring circle{opacity:1;animation:tourRing var(--t,6s) linear forwards}
+@keyframes tourRing{to{stroke-dashoffset:0}}
+.tour-hint{position:fixed;z-index:41;top:calc(env(safe-area-inset-top,0px) + 62px);right:max(14px,env(safe-area-inset-right,0px));margin:0;
+  font:400 12px/1.3 var(--f-sans);letter-spacing:.03em;color:var(--paper);background:rgba(42,36,32,.9);padding:9px 14px;border-radius:999px;white-space:nowrap;
+  opacity:0;transform:translateY(-6px);transition:opacity .5s var(--ease),transform .5s var(--ease);pointer-events:none}
+.tour-hint.show{opacity:1;transform:none}
 .bar:not(.past) .bar-rsvp{opacity:0;transform:translateX(10px);pointer-events:none}
 
 /* ---------- The page: one long sheet of watercolour paper ---------- */
