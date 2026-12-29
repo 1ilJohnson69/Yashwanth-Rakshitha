@@ -327,6 +327,7 @@
     const words = $$('.hero .fl'), photo = $$('.hero .bgimg, .hero .temple');
     if (wordsShown) {   // from the diary: its page already showed the words exactly here; only the temple rises
       const sk = $('.hero .sky'); sk.style.transition = 'none'; hero.classList.add('on'); requestAnimationFrame(() => { sk.style.transition = ''; });
+      hero.classList.add('calm'); setTimeout(() => hero.classList.remove('calm'), 700);
       if (!G || reduce) { hero.classList.add('shown', 'lit'); petals.on(); tour.start(); return; }
       G.set(words, { opacity: 1, y: 0 }); G.set('.names .ch', { opacity: 1, yPercent: 0 }); G.set('.orn i', { scaleX: 1 });
       G.timeline({ defaults: { overwrite: 'auto' } })

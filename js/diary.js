@@ -39,9 +39,9 @@ async function start() {
     t.anisotropy = Math.min(8, maxAniso); res(t);
   }, undefined, rej));
   const img = (url) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-  const [plateT, leatherC, leatherN, leatherR, foilT, endT, petalT, leafT, contactT, paperImg, monoImg, detailT] = await Promise.all([
+  const [plateT, leatherC, leatherN, leatherR, foilT, endT, leafT, contactT, paperImg, monoImg, detailT] = await Promise.all([
     tex(D + 'plate.webp', true), tex(D + 'leather_c.webp', true, true), tex(D + 'leather_n.webp', false, true), tex(D + 'leather_r.webp', false, true),
-    tex(D + 'cover_foil.webp'), tex(D + 'endpaper.webp', true, true), tex(D + 'petal.webp', true), tex(D + 'leafshadow.webp', false, true),
+    tex(D + 'cover_foil.webp'), tex(D + 'endpaper.webp', true, true), tex(D + 'leafshadow.webp', false, true),
     tex(D + 'contact.webp'), img('assets/paint/paper.jpg'), img('assets/monogram.svg'), tex(D + 'cover_detail.webp')
   ]);
   if (gate.dead) return;                                     // main.js already fell back to the seal
@@ -76,8 +76,6 @@ async function start() {
   scene.add(sun, sun.target);
   const sky = new THREE.HemisphereLight(0xffeedd, 0x2e1a10, 0.5);
   scene.add(sky);
-  const glintLight = new THREE.PointLight(0xfff0d0, 0, 9, 2);       // passes low over the foil once it is laid
-  scene.add(glintLight);
 
   // ---------- The diary ----------
   const CW = 15.2, CH = 21.3, CT = 0.44;                     // cover boards, padded
@@ -88,7 +86,7 @@ async function start() {
       normalScale: new THREE.Vector2(0.6, 0.6), clearcoat: 0.32, clearcoatRoughness: 0.3, sheen: 0.25, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xb35a5a) });
     return m;
   };
-  leatherC.repeat.set(5, 7); leatherN.repeat.set(5, 7); leatherR.repeat.set(5, 7);
+  leatherC.repeat.set(2.6, 3.65); leatherN.repeat.set(2.6, 3.65); leatherR.repeat.set(2.6, 3.65);
   const plainLeather = leather();
   // the cover's outer face: leather, with the gold foil laid where (and when) cover_foil.webp says
   const coverMat = leather();
@@ -111,6 +109,8 @@ async function start() {
         fVis = fMask * (1.0 - smoothstep(uProg - 0.012, uProg, fT));
         fBlind = fMask * (1.0 - fVis);
         vec3 dt = texture2D(uDetail, vFoilUv).rgb; fStitch = dt.r; fWear = dt.g;
+        float macro = textureLod(roughnessMap, vFoilUv * vec2(1.3, 1.8) + vec2(0.37, 0.11), 6.5).g;   // the hide's own tone, broad and gentle
+        diffuseColor.rgb *= 0.90 + 0.22 * macro;
         diffuseColor.rgb *= (1.0 - 0.10 * fBlind) * (1.0 - 0.30 * fWear);
         diffuseColor.rgb = mix(diffuseColor.rgb, uThread, fStitch * 0.92);
         diffuseColor.rgb = mix(diffuseColor.rgb, uGold, fVis);`)
@@ -170,7 +170,7 @@ async function start() {
   // the spine, rounded
   const sr = (2 * CT + PT) / 2;
   const spine = new THREE.Mesh(new THREE.CylinderGeometry(sr, sr, CH, 28), plainLeather);
-  spine.rotation.x = Math.PI / 2; spine.position.set(-CW / 2 + sr * 0.42, sr, 0); spine.castShadow = true; book.add(spine);
+  spine.rotation.x = Math.PI / 2; spine.scale.set(0.55, 1, 1); spine.position.set(-CW / 2 - 0.05, sr, 0); spine.castShadow = true; book.add(spine);   // slim, so it stays out of the page's frame
   // the front cover, hinged at the spine
   const hinge = new THREE.Group(); hinge.position.set(-CW / 2, CT + PT, 0); book.add(hinge);
   const cover = new THREE.Mesh(coverGeo, [plainLeather, plainLeather, coverMat, endMat, plainLeather, plainLeather]);
@@ -181,20 +181,15 @@ async function start() {
   gg.addColorStop(0, 'rgba(255,248,230,1)'); gg.addColorStop(0.18, 'rgba(255,220,160,.55)'); gg.addColorStop(1, 'rgba(255,200,120,0)');
   gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128);
   const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-  glint.scale.set(1.6, 1.6, 1); cover.add(glint);
+  glint.scale.set(1.0, 1.0, 1); cover.add(glint);
   const ringAt = (a) => {   // a point on the ring, in the cover's own space (a: 0..1 clockwise from the top)
     const cx = (640 / 1280 - 0.5) * CW, cz = (812 / 1792 - 0.5) * CH, r = 300 / 1280 * CW;
     return new THREE.Vector3(cx + Math.sin(a * Math.PI * 2) * r, CT / 2 + 0.05, cz - Math.cos(a * Math.PI * 2) * r);
   };
 
-  // the soft shadow right under the book, and rose petals on the table
+  // the soft shadow right under the book
   const contact = new THREE.Mesh(new THREE.PlaneGeometry(CW * 1.32, CH * 1.22), new THREE.MeshBasicMaterial({ map: contactT, transparent: true, opacity: 0.75, depthWrite: false }));
   contact.rotation.x = -Math.PI / 2; contact.position.y = 0.02; book.add(contact);
-  const petalGeo = new THREE.PlaneGeometry(3.6, 3.6, 8, 8);   // a real rose petal, cut from a photo
-  { const p = petalGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.22 * x * x + 0.05 * (y + 2) * (y + 2) * 0.3); } petalGeo.computeVertexNormals(); }
-  const petalMat = new THREE.MeshStandardMaterial({ map: petalT, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.6 });
-  const petal = (x, z, rot, y = 0.25) => { const m = new THREE.Mesh(petalGeo, petalMat); m.rotation.set(-Math.PI / 2 + 0.06, 0, rot); m.position.set(x, y, z); m.castShadow = true; scene.add(m); return m; };
-  const falling = [0, 1, 2].map(() => { const m = petal(0, 0, 0); m.visible = false; return m; });
 
   // ---------- Camera ----------
   const tmpM = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
@@ -227,61 +222,80 @@ async function start() {
   setCam(reduce ? base : obliquePose(1.14, 66));
 
   // ---------- The loop ----------
-  let frames = 0, slow = 0, lastT = performance.now(), running = true;
+  // everything that moves follows GSAP's clock, so motion is steady (and a paused clock freezes it exactly)
+  const clock = () => G.globalTimeline.time();
+  const testing = /[?&]diarytest\b/.test(location.search);
+  let running = true, idleT0 = 0, probe = [], probed = null, lastNow = performance.now();
+  const probeDone = new Promise((r) => { probed = r; });
   function loop(now) {
     if (!running) return;
-    const dt = now - lastT; lastT = now; const t = (now - t0) / 1000;
-    if (++frames > 10 && frames < 70) { if (dt > 28) slow++; if (frames === 69 && slow > 30 && pr > 1) { pr = Math.max(1, pr * 0.7); renderer.setPixelRatio(pr); fit(); } }
+    const t = clock();
+    if (probe) {                                      // behind the veil: how fast does this phone draw the scene?
+      probe.push(now - lastNow);
+      if (probe.length === 28) {
+        const ms = probe.slice(8).sort((a, b) => a - b)[10];
+        if (ms > 30 && pr > 1 && !testing) { pr = Math.max(1, pr * (ms > 45 ? 0.6 : 0.75)); renderer.setPixelRatio(pr); fit(); }
+        probe = null; probed();
+      }
+    }
+    lastNow = now;
     // the light drifts a little, as if a branch moves outside the window: the leaf shadows wander over the diary
     sun.position.x = -30 + Math.sin(t * 0.21) * 2.2; sun.position.z = -24 + Math.cos(t * 0.17) * 1.6;
-    if (state === 'idle' && !reduce) {               // a slow breath in the camera
-      camera.position.set(base.p.x + Math.sin(t * 0.4) * 0.35, base.p.y + Math.sin(t * 0.31) * 0.25, base.p.z);
+    if (state === 'idle' && !reduce) {               // a slow breath in the camera, easing in from stillness
+      const u = t - idleT0, k = Math.min(1, u / 2.5), w = k * k * (3 - 2 * k);
+      camera.position.set(base.p.x + Math.sin(u * 0.4) * 0.35 * w, base.p.y + Math.sin(u * 0.31) * 0.25 * w, base.p.z);
     }
-    if (drive) drive(t);
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
   addEventListener('resize', () => { fit(); if (state === 'idle' || state === 'arrive') { base = obliquePose(); if (state === 'idle') setCam(base); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && running) { lastT = performance.now(); } });
 
-  // first frame drawn: the gate's colours follow the top of the picture (no line under the island)
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // first frames drawn (and the quality settled): the gate's colours follow the top of the picture (no line under the island)
+  await Promise.race([probeDone, new Promise((r) => setTimeout(r, 2500))]);
+  if (probe) { probe = null; if (!testing) { pr = 1; renderer.setPixelRatio(pr); fit(); } }
   try {
     const gl = renderer.getContext(); const px = new Uint8Array(4);
     renderer.render(scene, camera); gl.readPixels(Math.floor(gl.drawingBufferWidth / 2), gl.drawingBufferHeight - 3, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gate.setTheme(`#${[px[0], px[1], px[2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`);
   } catch (e) { /* keep the default */ }
   gate.ready();
-  t0 = performance.now();
+  // (?diarytest: the arrival waits to be started, so a review can step through it frame by frame)
+  if (testing) window.__diary = { go: arrive, state: () => state };
+  else arrive();
 
   // ---------- Arrival: the camera settles; the gold traces itself ----------
+  function arrive() {
   if (reduce) { state = 'idle'; showTap(); }
   else {
     const from = obliquePose(1.14, 66), to = base;
     const camT = { k: 0 };
-    const tl = G.timeline(); window.__diary = { arrive: tl, state: () => state };
+    const tl = G.timeline(); window.__diary = Object.assign(window.__diary || {}, { arrive: tl, state: () => state });
     tl.to(camT, { k: 1, duration: 4.6, ease: 'power2.out', onUpdate: () => { camera.position.lerpVectors(from.p, to.p, camT.k); camera.quaternion.slerpQuaternions(from.q, to.q, camT.k); } }, 0)
       .to(foilU.uProg, { value: 0.29, duration: 1.5, ease: 'sine.inOut', onUpdate: () => {
         const a = (foilU.uProg.value - 0.02) / 0.27;
-        glint.material.opacity = a > 0 && a < 1 ? 0.9 : 0; if (a > 0 && a < 1) glint.position.copy(ringAt(a));
+        glint.material.opacity = a > 0 && a < 1 ? 0.7 * Math.sin(Math.PI * a) ** 0.35 : 0; if (a > 0 && a < 1) glint.position.copy(ringAt(a));
       } }, 0.7)
       .to(glint.material, { opacity: 0, duration: 0.3 }, 2.2)
       .to(foilU.uProg, { value: 0.71, duration: 1.4, ease: 'power1.inOut' }, 2.2)
       .to(foilU.uProg, { value: 1.04, duration: 1.0, ease: 'power1.inOut' }, 3.4)
       .to(foilU.uGlow, { value: 0, duration: 0.6 }, 4.3)
-      .fromTo(glintLight.position, { x: -CW * 0.6, y: CT + PT + 2.6, z: -3 }, { x: CW * 0.6, z: 1, duration: 1.5, ease: 'sine.inOut' }, 4.1)   // a glint of light passes over the laid foil
-      .fromTo(glintLight, { intensity: 0 }, { intensity: 34, duration: 0.75, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 4.1)
-      .add(() => { state = 'idle'; base = obliquePose(); showTap(); }, 4.7);
+      .to(scene.environmentRotation, { y: 0.55, duration: 3.0, ease: 'sine.inOut' }, 3.4)   // the room's light drifts: the laid gold catches it
+      .add(() => { state = 'idle'; idleT0 = clock(); base = obliquePose(); showTap(); }, 4.7);
+  }
   }
   function showTap() { tapBtn.hidden = false; requestAnimationFrame(() => tapBtn.classList.add('show')); stage.addEventListener('click', open); }   // a tap anywhere opens it
 
   // ---------- The tap: the cover opens, the page is written, the camera settles above it ----------
-  function open() {
+  async function open() {
     if (state !== 'idle') return;
     state = 'open';
     gate.begin();
     tapBtn.classList.remove('show');
+    try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 400))]); } catch (e) { /* draw with what we have */ }
+    const fresh = buildPage();                       // the landing's words exactly where the landing has them now
+    pageMat.map.dispose(); pageU.uInk.value.dispose(); pageU.uInkT.value.dispose();
+    pageMat.map = fresh.bg; pageU.uInk.value = fresh.ink; pageU.uInkT.value = fresh.time;
     if (reduce) { pageU.uInkP.value = 1.1; pageU.uFlat.value = 1; setCam(pagePose()); hinge.rotation.z = Math.PI * 0.99; return handoff(0.2); }
     const start = { p: camera.position.clone(), q: camera.quaternion.clone() }, end = pagePose();
     const k = { v: 0 };
@@ -290,20 +304,14 @@ async function start() {
       .to(hinge.rotation, { z: Math.PI * 0.985, duration: 1.9, ease: 'power2.inOut' }, 0.35)
       .to(k, { v: 1, duration: 2.7, ease: 'power2.inOut', onUpdate: () => { camera.position.lerpVectors(start.p, end.p, k.v); camera.quaternion.slerpQuaternions(start.q, end.q, k.v); } }, 0.75)
       .to(pageU.uInkP, { value: 1.06, duration: 2.1, ease: 'none' }, 1.45)
-      .to(pageU.uFlat, { value: 1, duration: 0.5, ease: 'sine.inOut' }, 3.3)
-      .add(() => handoff(0), 3.85);
-    // a few petals drift down beside the diary as the cover swings (clear of the page the camera settles over)
-    falling.forEach((m, i) => {
-      const x = [9.0, -9.6, 10.2][i], z = [-2.5, 2.0, 6.0][i], st = 0.15 + i * 0.3, du = 1.9 + i * 0.25;
-      tl.add(() => { m.visible = true; }, st)
-        .fromTo(m.position, { x: x - Math.sign(x) * 2.5, y: 16, z: z - 1 }, { x, y: 0.18 + i * 0.02, z, duration: du, ease: 'power1.in' }, st)
-        .fromTo(m.rotation, { x: -Math.PI / 2 + 1.1, y: 0.8, z: i }, { x: -Math.PI / 2 + 0.05, y: 0, z: i + 2.2, duration: du, ease: 'sine.out' }, st);
-    });
+      .to('.diary-vignette, .diary-grain', { opacity: 0, duration: 0.7, ease: 'sine.inOut' }, 2.9)   // the page, clean, as the website shows it
+      .to(pageU.uFlat, { value: 1, duration: 1.4, ease: 'sine.inOut' }, 2.3)   // the lamp-lit paper eases into the website's own colour as the camera settles
+      .add(() => handoff(0), 3.8);
   }
   function handoff(delay) {
     state = 'handoff';
-    gate.reveal({ wordsShown: true });
-    G.to(stage.parentElement, { opacity: 0, duration: 0.8, delay, ease: 'sine.inOut', onComplete: () => {
+    gate.reveal({ wordsShown: true });               // the landing, beneath: its words exactly where the page has them
+    G.to(stage.parentElement, { opacity: 0, duration: 0.4, delay, ease: 'sine.inOut', onComplete: () => {
       running = false; gate.done();
       renderer.dispose(); pmrem.dispose();
     } });

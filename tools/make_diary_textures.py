@@ -4,7 +4,6 @@
 #                  the couple's monogram (assets/monogram.svg, unchanged) inside a thin double ring like the seal's,
 #                  and a double-ruled border with corner flourishes
 #   endpaper     : the inside of the cover, deep maroon with fine gold lattice work
-#   petal        : a rose petal (colour and alpha), for the 3D petals
 #   leafshadow   : soft leaf shadows (a tiling light cookie) that drift over the diary
 #   contact      : the soft shadow right under the book
 #   plate        : the tabletop under the diary: the photo passed in (graded, its far edges softened like a lens),
@@ -29,27 +28,36 @@ def periodic_noise(n, power, seed):
     spec[0, 0] = 0
     out = np.real(np.fft.ifft2(spec)); return (out - out.mean()) / out.std()
 
-# ---------- 1. Leather (512 px tile) ----------
-N = 512
-pts = rng.random((2300, 2)) * N
-tiles = np.concatenate([pts + np.array([dx, dy]) * N for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
+# ---------- 1. Leather (a 1024 px tile): fine pebbled grain, irregular like real hide ----------
+N = 1024
 yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
-d, _ = cKDTree(tiles).query(np.stack([xx.ravel(), yy.ravel()], 1), k=2)
-f1, f2 = d[:, 0].reshape(N, N), d[:, 1].reshape(N, N)
-edge = np.clip((f2 - f1) / 3.2, 0, 1); edge = edge * edge * (3 - 2 * edge)          # raised pebbles, creased between
-dome = 1 - np.clip(f1 / (f1.mean() * 1.6), 0, 1) ** 2
-fine = periodic_noise(N, 0.6, 3)
-mott = periodic_noise(N, 1.6, 4)
-h = edge * 0.75 + dome * 0.25 + fine * 0.04
-hb = cv2.GaussianBlur(np.tile(h, (3, 3)), (0, 0), 0.8)[N:2 * N, N:2 * N]
-gx = (np.roll(hb, -1, 1) - np.roll(hb, 1, 1)) * 3.0; gy = (np.roll(hb, -1, 0) - np.roll(hb, 1, 0)) * 3.0
+wx, wy = periodic_noise(N, 1.9, 31) * 7.0, periodic_noise(N, 1.9, 32) * 7.0      # warp, so no pebble is a neat cell
+def worley(npts, seed):
+    pts = np.random.default_rng(seed).random((npts, 2)) * N
+    tiles = np.concatenate([pts + np.array([dx, dy]) * N for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
+    q = np.stack([((xx + wx) % N).ravel(), ((yy + wy) % N).ravel()], 1)
+    d, _ = cKDTree(tiles).query(q, k=2)
+    return d[:, 0].reshape(N, N), d[:, 1].reshape(N, N)
+f1, f2 = worley(5600, 41)                                                           # the pebbles
+g1, g2 = worley(700, 42)                                                            # the hide's larger folds
+spacing = f1.mean() * 2.0
+dome = np.exp(-(f1 / (spacing * 0.42)) ** 2)                                      # each pebble a soft, rounded bump
+peb = np.clip((f2 - f1) / (spacing * 0.5), 0, 1); peb = peb * peb * (3 - 2 * peb)   # and a soft valley between pebbles
+crease = np.exp(-((g2 - g1) / 3.5) ** 2)                                            # faint creases along the hide's folds
+fine = periodic_noise(N, 0.5, 43)
+pores = (periodic_noise(N, 0.2, 44) > 2.2).astype(np.float32)
+pores = cv2.GaussianBlur(pores, (0, 0), 0.6)
+h = dome * 0.55 + peb * 0.35 - crease * 0.10 - pores * 0.18 + fine * 0.03
+hb = cv2.GaussianBlur(np.tile(h, (3, 3)), (0, 0), 1.1)[N:2 * N, N:2 * N]
+gx = (np.roll(hb, -1, 1) - np.roll(hb, 1, 1)) * 3.4; gy = (np.roll(hb, -1, 0) - np.roll(hb, 1, 0)) * 3.4
 nrm = np.dstack([-gx, gy, np.ones_like(gx)]); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
-save((nrm * 0.5 + 0.5) * 255, 'leather_n.webp', 90)
-base = np.array([88, 15, 26], np.float32)                                          # the seal's deep wine maroon
-shade = 0.80 + 0.22 * edge + 0.025 * mott + 0.02 * fine
-save(base[None, None, :] * shade[..., None], 'leather_c.webp', 90)
-rough = 0.52 - 0.12 * edge * dome + 0.14 * (1 - edge) + 0.03 * mott
-save(np.clip(rough, 0, 1) * 255, 'leather_r.webp', 90)
+save((nrm * 0.5 + 0.5) * 255, 'leather_n.webp', 78)
+mott = periodic_noise(N, 2.2, 45)                                                   # aniline-dyed: gentle tone variation
+base = np.array([86, 15, 25], np.float32)                                           # the seal's deep wine maroon
+shade = 0.80 + 0.16 * dome + 0.035 * mott - 0.07 * crease - 0.18 * pores + 0.015 * fine
+save(base[None, None, :] * shade[..., None], 'leather_c.webp', 88)
+rough = 0.56 - 0.16 * dome + 0.10 * (1 - peb) + 0.06 * crease + 0.03 * mott       # polished tops, duller valleys
+save(cv2.resize(np.clip(rough, 0, 1) * 255, (512, 512), interpolation=cv2.INTER_AREA), 'leather_r.webp', 84)   # smoother, so half size will do
 
 # ---------- 2. The cover's gold foil ----------
 CW, CH = 1280, 1792
@@ -181,23 +189,6 @@ epa = np.asarray(Image.open(f'{tmp}/ep.png').convert('RGB')).astype(np.float32)
 epa *= (0.92 + 0.08 * cv2.resize(periodic_noise(256, 1.4, 9), (E, E)))[..., None]
 save(epa, 'endpaper.webp', 88)
 
-# ---------- 4. A rose petal (a drawn stand-in, only until a real one is cut from a photo: see section 7) ----------
-if not os.path.exists(f'{OUT}/petal.webp'):
-    P = 256
-    py_, px_ = np.mgrid[0:P, 0:P].astype(np.float32) / P
-    u = (px_ - 0.5) * 2; v = py_ * 2 - 1                                                # v: -1 tip (base) .. 1 top
-    width = 0.92 * np.sqrt(np.clip(1 - ((v - 0.25) / 1.25) ** 2, 0, 1)) * (0.55 + 0.45 * (v + 1) / 2)
-    top = 1 - 0.10 * np.exp(-(u / 0.18) ** 2) * np.clip(v - 0.7, 0, 1) * 5          # a soft notch at the top
-    inside = np.clip((width - np.abs(u)) / 0.05, 0, 1) * np.clip((top - v) / 0.04, 0, 1) * np.clip((v + 0.96) / 0.06, 0, 1)
-    inside = cv2.GaussianBlur(inside, (0, 0), 0.9)
-    deep = np.array([120, 10, 30], np.float32); edge_c = np.array([196, 46, 72], np.float32); base_c = np.array([226, 186, 150], np.float32)
-    t = np.clip((np.abs(u) / np.maximum(width, 1e-3)) ** 1.5 * 0.6 + (v + 1) / 2 * 0.4, 0, 1)
-    col = deep * (1 - t[..., None]) + edge_c * t[..., None]
-    col = col * (1 - np.clip((-v - 0.7) / 0.3, 0, 1)[..., None] * 0.6) + base_c * np.clip((-v - 0.7) / 0.3, 0, 1)[..., None] * 0.6
-    veins = 0.5 + 0.5 * np.sin(np.arctan2(u, v + 1.1) * 46); col *= (0.93 + 0.07 * veins)[..., None]
-    col *= (0.95 + 0.05 * cv2.resize(periodic_noise(128, 1.0, 11), (P, P)))[..., None]
-    save(np.dstack([col, inside * 255]), 'petal.webp', 90, mode='RGBA')
-
 # ---------- 5. Leaf shadows (a soft, tiling light cookie) ----------
 L = 512
 ck = np.full((L, L), 255, np.uint8)
@@ -233,12 +224,11 @@ gr = cv2.GaussianBlur(np.random.default_rng(8).normal(0, 1, (180, 180)).astype(n
 save(128 + gr / gr.std() * 34, 'grain.webp', 80, mode='L')
 
 # ---------- 7. The tabletop ----------
-# python3 tools/make_diary_textures.py PHOTO [x,y,r] [petal=x0,y0,x1,y1]
+# python3 tools/make_diary_textures.py PHOTO [x,y,r]
 #   x,y,r: a small mark to cover with the wood beside it (or clean it first: tools/remove_sparkle.py)
-#   petal=: a box round one rose petal in the photo, cut out for the petals that fall
-if len(sys.argv) > 1 and 'petal-only' not in sys.argv:
+if len(sys.argv) > 1:
     im = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32)
-    if len(sys.argv) > 2 and not sys.argv[2].startswith('petal='):                   # cover a mark with grain from beside it
+    if len(sys.argv) > 2:                                                            # cover a mark with grain from beside it
         mx, my, mr = [int(v) for v in sys.argv[2].split(',')]
         off = -int(mr * 3.2)                                                          # the grain runs across: borrow from the left
         y0, y1, x0, x1 = my - mr - 8, my + mr + 8, mx - mr - 8, mx + mr + 8
@@ -261,33 +251,7 @@ if len(sys.argv) > 1 and 'petal-only' not in sys.argv:
     im += np.random.default_rng(5).normal(0, 2.6, im.shape)                         # a fine film grain
     save(im, 'plate.webp', 84)
     print('plate aspect', round(W2 / H2, 4))
-# a real petal for the ones that fall, cut from a photo:  python3 tools/make_diary_textures.py PHOTO petal=x0,y0,x1,y1 petal-only
-pa_arg = [a for a in sys.argv[2:] if a.startswith('petal=')]
-if len(sys.argv) > 1 and pa_arg:
-    src = np.asarray(Image.open(sys.argv[1]).convert('RGB'))
-    x0p, y0p, x1p, y1p = [int(v) for v in pa_arg[0][6:].split(',')]
-    crop = src[y0p:y1p, x0p:x1p]
-    hsv = cv2.cvtColor(crop, cv2.COLOR_RGB2HSV)
-    # GrabCut from a box round the petal: it is a dark red shape on brown wood
-    gcm = np.zeros(crop.shape[:2], np.uint8); bgm_, fgm_ = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
-    cv2.grabCut(crop.copy(), gcm, (4, 4, crop.shape[1] - 8, crop.shape[0] - 8), bgm_, fgm_, 6, cv2.GC_INIT_WITH_RECT)
-    pm = np.isin(gcm, (cv2.GC_FGD, cv2.GC_PR_FGD)).astype(np.uint8)
-    n_, lab_, st_, _ = cv2.connectedComponentsWithStats(pm)
-    big = 1 + int(np.argmax(st_[1:, 4])); pm = (lab_ == big).astype(np.uint8)
-    pm = cv2.morphologyEx(pm, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
-    cnts, _ = cv2.findContours(pm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); pm = np.zeros_like(pm); cv2.drawContours(pm, cnts, -1, 1, -1)
-    pa = cv2.GaussianBlur(cv2.erode(pm, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.1)
-    ys_, xs_ = np.nonzero(pm); bx0, bx1, by0, by1 = xs_.min(), xs_.max(), ys_.min(), ys_.max()
-    sq = max(bx1 - bx0, by1 - by0) + 8; cxp, cyp = (bx0 + bx1) // 2, (by0 + by1) // 2
-    rgba = np.zeros((sq, sq, 4), np.float32)
-    sy0, sx0 = cyp - sq // 2, cxp - sq // 2
-    for yy4 in range(sq):
-        for xx4 in range(sq):
-            yy5, xx5 = sy0 + yy4, sx0 + xx4
-            if 0 <= yy5 < crop.shape[0] and 0 <= xx5 < crop.shape[1]:
-                rgba[yy4, xx4, :3] = crop[yy5, xx5]; rgba[yy4, xx4, 3] = pa[yy5, xx5] * 255
-    save(cv2.resize(rgba, (256, 256), interpolation=cv2.INTER_CUBIC), 'petal.webp', 90, mode='RGBA')
-elif not os.path.exists(f'{OUT}/plate.webp'):
+if len(sys.argv) == 1 and not os.path.exists(f'{OUT}/plate.webp'):
     S = 1024; yy2, xx2 = np.mgrid[0:S, 0:S].astype(np.float32)
     wood = 0.5 + 0.5 * np.sin(xx2 / 9 + 6 * cv2.resize(periodic_noise(256, 1.8, 12), (S, S)))
     im = np.array([62, 38, 26], np.float32) * (0.8 + 0.25 * wood)[..., None]

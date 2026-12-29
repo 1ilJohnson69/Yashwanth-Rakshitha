@@ -496,3 +496,5 @@ html:not(.gs) .drawing .svg-host{display:none}
 .diary-tap.show{opacity:1;transform:translate(-50%,0);animation:breathe 2.8s ease-in-out 1s infinite}
 @media (pointer:coarse){.diary-stage{top:var(--runway);height:var(--ph)}}
 @media (prefers-reduced-motion:reduce){.diary-grain{animation:none}}
+.hero .sky::after,.hmist{transition:opacity 2.4s ease}
+.hero.calm .sky::after,.hero.calm .hmist{opacity:0;transition:none}
