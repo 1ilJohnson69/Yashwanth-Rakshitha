@@ -5,7 +5,7 @@
  */
 window.INVITE = {
   showSampleBadge: false,
-  launch: "diary",          // the opening: "diary" (the 3D leather diary) or "seal" (the wax seal over the Vizag coast, as before)
+  launch: "seal",          // the opening: "diary" (the 3D leather diary) or "seal" (the wax seal over the Vizag coast, as before)
                             // to roll back to the seal, change "diary" to "seal". Either way, add ?seal or ?diary to the link to see the other one
   countdownTo: "wedding",   // the event the countdown counts to (an event id) // set to true to show a "Preview · sample details" label
   city: "Kadapa",

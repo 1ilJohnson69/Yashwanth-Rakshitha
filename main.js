@@ -615,10 +615,12 @@
 
   /* ---------- Music ---------- */
   const bgm = $('#bgm');
-  // The song is cut so the voice enters 1.25 s in: as the landing opens after the seal is tapped. If the phone
-  // takes a moment to start it, it skips ahead by that moment, so the voice still arrives with the landing.
+  // The song is cut so the voice enters 1.6 s in: as the diary's first page starts to write itself. The seal's
+  // landing opens sooner, so with the seal it starts 0.35 s in (the voice 1.25 s after the tap). If the phone
+  // takes a moment to start it, it skips ahead by that moment too, so the voice still arrives on time.
+  const SEAL_LEAD = 0.35;
   let musicStarted = false;
-  function setMusic(on) {
+  function setMusic(on, lead = 0) {
     if (!M.music) return;
     const btn = $('#music');
     if (on) {
@@ -627,7 +629,8 @@
         const tapped = performance.now();
         bgm.addEventListener('playing', () => {
           const lag = (performance.now() - tapped) / 1000;
-          if (lag > 0.12) { try { bgm.currentTime = Math.min(lag, 1.2); } catch (e) {} }
+          const want = lead + (lag > 0.12 ? Math.min(lag, 1.2) : 0);
+          if (want > 0.02) { try { bgm.currentTime = want; } catch (e) {} }
         }, { once: true });
       }
       bgm.volume = 0;
@@ -647,7 +650,7 @@
   let opened = false, revealed = false;
   function openInvite() {
     if (opened) return; opened = true;
-    setMusic(true);
+    setMusic(true, SEAL_LEAD);
     const seal = $('#seal'), gate = $('#gate');
     seal.classList.add('opening');
     if (!G || reduce) { gate.remove(); reveal(); return; }
@@ -705,6 +708,12 @@
     done() { if (gateEl && gateEl.parentNode) gateEl.remove(); }
   };
   if (window.inviteGate.wantDiary && gateEl) {
+    // the diary's files load only when it is the opening (the seal needs none of them)
+    const add = (tag, attrs) => { const el = Object.assign(document.createElement(tag), attrs); document.head.appendChild(el); return el; };
+    ['js/vendor/three.module.min.js', 'js/vendor/RoundedBoxGeometry.js'].forEach((href) => add('link', { rel: 'modulepreload', href }));
+    ['plate', 'cover_foil', 'leather_n'].forEach((n) => add('link', { rel: 'preload', as: 'image', href: `assets/diary/${n}.webp`, crossOrigin: 'anonymous' }));
+    add('script', { type: 'module', src: 'js/diary.js' });
+    const sfx = $('#sfx'); if (sfx) sfx.preload = 'auto';
     gateEl.classList.add('diary');
     GATE.landscape = GATE.portrait = '#1a0e0a'; edge = ''; setEdges('gate');
     diaryTimer = setTimeout(() => { if (!diaryOK) useSeal(); }, 12000);   // too slow to arrive: the seal instead
