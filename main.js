@@ -14,6 +14,8 @@
   const invitee = (QS.get('to') || '').trim().slice(0, 80);
   const maxGuests = Math.min(12, Math.max(1, parseInt(QS.get('n'), 10) || 8));
   const still = QS.has('still'); // preview helper: everything shown at once, no motion (for screenshots)
+  // the opening: the 3D diary (js/diary.js), unless asked for the seal (?seal), previewing (?open, ?still) or set to "seal"
+  const diaryWanted = (C.launch || 'seal') === 'diary' && !QS.has('seal') && !/[?&]open\b/.test(location.search) && !still;
 
   /* ---------- Dates (event times are India time) ---------- */
   const when = (date, time = '00:00') => new Date(`${date}T${time}:00+05:30`);
@@ -74,7 +76,7 @@
     // the parents' names break after the mother's name, as on a printed card
     $$('.par').forEach((el) => { el.innerHTML = esc(el.textContent).replace(/ &amp; /, '<br>&amp; '); });
     document.title = `${C.couple.groom} & ${C.couple.bride} · Wedding Invitation`;
-    $('#gateSky').style.backgroundImage = `url("${pick(M.landingSky)}")`;
+    if (!diaryWanted) $('#gateSky').style.backgroundImage = `url("${pick(M.landingSky)}")`;
     if (C.greeting) $('#tDear').textContent = C.greeting;
     if (C.invite) $('#homeInvite').textContent = C.invite;
     if (invitee) $('#rName').value = invitee;   // a personal link (?to=Name) fills in the RSVP form's name
@@ -321,8 +323,20 @@
   /* ---------- The landing's entrance, once the seal opens (GSAP) ----------
      The sky fades in and the temple rises; then each line floats up from behind the temple and settles,
      the monogram first; the names arrive letter by letter; a gold shine passes over the monogram. */
-  function heroIntro() {
+  function heroIntro(wordsShown) {
     const words = $$('.hero .fl'), photo = $$('.hero .bgimg, .hero .temple');
+    if (wordsShown) {   // from the diary: its page already showed the words exactly here; only the temple rises
+      const sk = $('.hero .sky'); sk.style.transition = 'none'; hero.classList.add('on'); requestAnimationFrame(() => { sk.style.transition = ''; });
+      if (!G || reduce) { hero.classList.add('shown', 'lit'); petals.on(); tour.start(); return; }
+      G.set(words, { opacity: 1, y: 0 }); G.set('.names .ch', { opacity: 1, yPercent: 0 }); G.set('.orn i', { scaleX: 1 });
+      G.timeline({ defaults: { overwrite: 'auto' } })
+        .fromTo(photo, { opacity: 0, scale: 1.06, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 2.6, ease: 'power3.out', transformOrigin: '50% 70%', clearProps: 'transform' }, 0.35)
+        .add(() => hero.classList.add('lit'), 1.6)
+        .add(() => petals.on(), 1.4)
+        .add(() => tour.start(), 3.2)
+        .add(() => G.fromTo('.mono', { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 2.2, ease: 'sine.inOut', repeat: -1, repeatDelay: 5 }), 2.2);
+      return;
+    }
     requestAnimationFrame(() => hero.classList.add('on'));
     if (!G || reduce || still) { hero.classList.add('shown', 'lit'); if (!still) petals.on(); return; }
     const from = TT + TH * 0.45, top = (el) => { let y = 0; for (let n = el; n && n !== hero; n = n.offsetParent) y += n.offsetTop; return y; };
@@ -649,15 +663,48 @@
       .to(gate, { '--iris': 1, duration: 1.9, ease: 'sine.inOut', onComplete: () => gate.remove() }, 1.05);
   }
   $('#seal').addEventListener('click', openInvite);
-  function reveal() {
+  function reveal(opts) {
     if (revealed) return; revealed = true;
     document.body.classList.remove('locked');
     setEdges('sky');
     window.scrollTo(0, RUNWAY);
     fitHero(true); setScrollVars();
-    heroIntro();
+    heroIntro(opts && opts.wordsShown);
     $('#bar').classList.add('show');
   }
+
+  /* ---------- The diary opening (js/diary.js) ----------
+     main.js keeps the page; diary.js draws the opening and calls these. If the diary cannot run (no WebGL, its
+     files late or failing), the wax seal shows instead, exactly as before. */
+  let diaryOK = false, diaryTimer = 0;
+  const gateEl = $('#gate');
+  function useSeal() {
+    if (!gateEl || window.inviteGate.dead) return;
+    window.inviteGate.dead = true; clearTimeout(diaryTimer);
+    gateEl.classList.remove('diary', 'diary-ready');
+    $('#gateSky').style.backgroundImage = `url("${pick(M.landingSky)}")`;
+    GATE.landscape = GATE.portrait = PAPER; edge = ''; setEdges('gate');
+  }
+  window.inviteGate = {
+    wantDiary: diaryWanted && !!G && 'WebGLRenderingContext' in window,
+    dead: false,
+    useSeal,
+    ready() { if (window.inviteGate.dead) return; diaryOK = true; clearTimeout(diaryTimer); gateEl.classList.add('diary-ready'); },
+    setTheme(c) { if (window.inviteGate.dead || revealed) return; GATE.landscape = GATE.portrait = c; edge = ''; setEdges('gate'); },
+    begin() {                                   // the tap: the music, and the cover's soft creak
+      opened = true; setMusic(true);
+      const sfx = $('#sfx'); if (sfx) { sfx.currentTime = 0; sfx.play().catch(() => {}); }
+    },
+    reveal,
+    done() { if (gateEl && gateEl.parentNode) gateEl.remove(); }
+  };
+  if (window.inviteGate.wantDiary && gateEl) {
+    gateEl.classList.add('diary');
+    GATE.landscape = GATE.portrait = '#1a0e0a'; edge = ''; setEdges('gate');
+    diaryTimer = setTimeout(() => { if (!diaryOK) useSeal(); }, 12000);   // too slow to arrive: the seal instead
+  } else if (!diaryWanted) {
+    window.inviteGate.dead = true;
+  } else useSeal();
 
   if (document.fonts && document.fonts.load) ['500 13px Cinzel', '500 50px "Cormorant Garamond"', 'italic 400 20px "Cormorant Garamond"', '300 14px Jost', '400 15px "Tiro Telugu"']
     .forEach((f) => document.fonts.load(f).catch(() => {}));

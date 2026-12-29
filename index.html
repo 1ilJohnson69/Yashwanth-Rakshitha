@@ -15,7 +15,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F8F3E9">
 <link rel="preload" as="image" href="assets/wax-seal.webp">
-<link rel="preload" as="image" href="assets/gate-vizag.webp">
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<link rel="modulepreload" href="js/diary.js">
+<link rel="preload" as="image" href="assets/diary/plate.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="assets/diary/cover_foil.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="assets/diary/leather_n.webp" crossorigin="anonymous">
 <link rel="preload" as="image" href="assets/paint/landing-bg.webp">
 <link rel="preload" as="image" href="assets/paint/landing-fg.webp">
 <link rel="preload" as="image" href="assets/monogram.svg">
@@ -28,6 +32,12 @@
 
 <!-- 1. The seal: tap to open -->
 <div id="gate" role="dialog" aria-label="Wedding invitation">
+  <div class="diary-stage" id="diaryStage">
+    <canvas id="diary" aria-hidden="true"></canvas>
+    <i class="diary-vignette" aria-hidden="true"></i><i class="diary-grain" aria-hidden="true"></i>
+    <button class="diary-tap" id="diaryTap" type="button" hidden>Tap to open</button>
+    <div class="diary-veil" aria-hidden="true"><span class="diary-veil-mono"></span></div>
+  </div>
   <div class="gate-sky" id="gateSky"></div>
   <div class="gate-inner">
     <p class="gate-pre">You are invited</p>
@@ -232,9 +242,11 @@
 </div>
 
 <audio id="bgm" loop preload="none" playsinline></audio>
+<audio id="sfx" preload="auto" playsinline src="assets/music/diary-open.m4a"></audio>
 
 <script src="js/vendor/gsap.min.js"></script>
 <script src="content.js"></script>
 <script src="main.js"></script>
+<script type="module" src="js/diary.js"></script>
 </body>
 </html>

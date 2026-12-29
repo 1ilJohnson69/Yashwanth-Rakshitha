@@ -5,6 +5,7 @@
  */
 window.INVITE = {
   showSampleBadge: false,
+  launch: "diary",          // the opening: "diary" (the 3D leather diary) or "seal" (the wax seal over the Vizag coast)
   countdownTo: "wedding",   // the event the countdown counts to (an event id) // set to true to show a "Preview · sample details" label
   city: "Kadapa",
   siteDomain: null, // e.g. "yaswanthwedsrakshitha.com" once a custom domain is connected
