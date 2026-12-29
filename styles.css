@@ -389,6 +389,10 @@ html:not(.gs) .things .flame{opacity:.85}
   body.locked{height:auto}
   #gate{position:absolute;left:0;right:0;top:0;height:calc(var(--ph) + var(--runway));padding-top:var(--runway);touch-action:none}
   .gate-sky{top:var(--runway)}
+  body.runway::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--runway);pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+    background:radial-gradient(78.4% calc(.468 * var(--hh, 100svh)) at 50% calc(var(--runway) + .0632 * var(--hh, 100svh)),rgba(255,236,214,.7),rgba(255,236,214,0) 70%),#E6DCD2}
+  body.runway:has(.hero.on)::before{opacity:1}
+  body.runway.sky-now::before{transition:none}
   #petals{top:12px;bottom:auto;height:calc(100% - 24px)}
 }
 
@@ -490,12 +494,15 @@ html:not(.gs) .drawing .svg-host{display:none}
   background:linear-gradient(115deg,#8C5E1F 0%,#C9973F 30%,#FBE6A8 46%,#D9AE58 54%,#A8752A 72%,#7A4F18 100%);background-size:260% 100%;
   -webkit-mask:url("assets/monogram.svg") center/contain no-repeat;mask:url("assets/monogram.svg") center/contain no-repeat;animation:veilShine 2.4s ease-in-out infinite}
 @keyframes veilShine{from{background-position:100% 0}to{background-position:0 0}}
-.diary-tap{position:absolute;left:50%;white-space:nowrap;bottom:calc(100% - 100svh + 7svh);transform:translate(-50%,8px);margin:0;padding:14px 26px;border:0;background:none;cursor:pointer;
+.diary-tap{position:absolute;left:50%;white-space:nowrap;bottom:calc(100% - var(--ov, 0px) - 100svh + 7svh);transform:translate(-50%,8px);margin:0;padding:14px 26px;border:0;background:none;cursor:pointer;
   font:500 14px/1 var(--f-display);letter-spacing:.38em;text-transform:uppercase;color:#F3E2BE;text-shadow:0 1px 12px rgba(10,4,2,.9),0 0 2px rgba(10,4,2,.8);
   opacity:0;transition:opacity 1s ease,transform 1s ease;-webkit-tap-highlight-color:transparent}
 .diary-tap.show{opacity:1;transform:translate(-50%,0);animation:tapBreathe 4.2s ease-in-out 1.2s infinite}
 @keyframes tapBreathe{50%{opacity:.68}}   /* a slow, shallow breath: never a blink */
-@media (pointer:coarse){.diary-stage{top:var(--runway);height:var(--ph)}}
+@media (pointer:coarse){   /* the scene runs on under the status bar and Safari's toolbar (iOS draws the page behind them) */
+  #gate.diary{height:calc(var(--ph) + 2 * var(--runway))}
+  .diary-stage{--ov:var(--runway);top:0;height:calc(var(--ph) + 2 * var(--runway))}
+}
 @media (prefers-reduced-motion:reduce){.diary-grain,.diary-tap.show{animation:none}}
 .hero .sky::after,.hmist{transition:opacity 2.4s ease}
 .hero.calm .sky::after,.hero.calm .hmist{opacity:0;transition:none}

@@ -249,7 +249,18 @@ if len(sys.argv) > 1:
     r_ = np.clip((np.hypot((u_ - DU) * 1.0, (v_ - DV) * 0.62) - 0.27) / 0.32, 0, 1) * np.where(v_ < DV, 1.0, 0.65)
     soft = cv2.GaussianBlur(im, (0, 0), 6); im = im * (1 - r_[..., None]) + soft * r_[..., None]
     im += np.random.default_rng(5).normal(0, 2.6, im.shape)                         # a fine film grain
+    # the far end runs on: on phones the scene continues under the status bar, past the photo's top edge.
+    # The top band (bare teak, the garland's end) is reflected upward, softening and dimming with distance.
+    B, EXT = round(H2 * 0.07), round(H2 * 0.32)
+    j = np.arange(EXT); k = j % (2 * B); src = np.where(k < B, k, 2 * B - 1 - k)
+    ext = im[src][::-1].copy()                                                        # row EXT-1 meets the photo's top row
+    far = np.clip(1 - np.arange(EXT) / EXT, 0, 1)                                     # 1 at the far edge (row 0) .. 0 at the seam
+    soft2 = cv2.GaussianBlur(ext, (0, 0), 14)
+    ext = ext * (1 - np.minimum(1, far * 1.6)[:, None, None]) + soft2 * np.minimum(1, far * 1.6)[:, None, None]
+    ext *= (1 - 0.22 * far)[:, None, None]                                            # the light falls off into the room
+    im = np.concatenate([ext, im], 0)
     save(im, 'plate.webp', 84)
+    print('plate extended', EXT, 'px at the far end; plate px', im.shape[1], im.shape[0])
     print('plate aspect', round(W2 / H2, 4))
 if len(sys.argv) == 1 and not os.path.exists(f'{OUT}/plate.webp'):
     S = 1024; yy2, xx2 = np.mgrid[0:S, 0:S].astype(np.float32)

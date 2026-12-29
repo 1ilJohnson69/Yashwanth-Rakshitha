@@ -27,6 +27,9 @@ async function start() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const size = () => [canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight];
+  // phones: the canvas runs on (--ov) above and below the visible page, under the status bar and Safari's toolbar,
+  // which iOS draws the page behind. The shot is framed on the middle (the screen); the strips continue it.
+  const core = () => { const [w, h] = size(), o = Math.min(parseFloat(getComputedStyle(stage).getPropertyValue('--ov')) || 0, h / 4); return [w, h - 2 * o, o]; };
   renderer.setSize(...size(), false);
 
   // ---------- Assets ----------
@@ -62,9 +65,11 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(36, 1, 1, 400);
 
   // the table: the photograph, lit by the same light as the diary so their shadows agree
-  const PLATE_W = 35, PLATE_H = 35 / 0.5625;            // the diary rests on the bare wood, its corner on the silk
+  // the photograph is 35 units wide; its far end runs on past the photo's top edge (see tools/make_diary_textures.py),
+  // so the near edge stays where the photo's own bottom edge was and the props keep their places
+  const PLATE_W = 35, PLATE_H = 35 * plateT.image.height / plateT.image.width, NEAR = 4.4 + 35 / 0.5625 / 2;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(PLATE_W, PLATE_H), new THREE.MeshLambertMaterial({ map: plateT }));
-  ground.rotation.x = -Math.PI / 2; ground.position.set(-2.45, 0, 4.4); ground.receiveShadow = true;
+  ground.rotation.x = -Math.PI / 2; ground.position.set(-2.45, 0, NEAR - PLATE_H / 2); ground.receiveShadow = true;
   scene.add(ground);
 
   // morning sun from the upper left, through leaves (a light cookie), and soft skylight
@@ -204,18 +209,20 @@ async function start() {
     const eye = new THREE.Vector3(target.x + Math.sin(az) * Math.cos(e) * dist, target.y + Math.sin(e) * dist, target.z + Math.cos(az) * Math.cos(e) * dist);
     return pose(eye, target, up);
   }
-  function pagePose() {                               // straight above the first page, the page's height filling the screen
-    const topY = CT + PT;
+  function pagePose() {                               // straight above the first page, the page's height filling the whole canvas
+    const topY = CT + PT, [, ch] = core(), [, fh] = size();
     const target = book.localToWorld(new THREE.Vector3(pageCx, topY, 0));
-    const h = (PH / 2) / Math.tan(THREE.MathUtils.degToRad(vfov() / 2));
+    const h = (PH / 2) / (Math.tan(THREE.MathUtils.degToRad(vfov() / 2)) * fh / ch);
     const eye = target.clone().add(new THREE.Vector3(0, h, 0));
     const head = new THREE.Vector3(0, 0, -1).applyQuaternion(book.quaternion);
     return pose(eye, target, head);
   }
   const setCam = (P) => { camera.position.copy(P.p); camera.quaternion.copy(P.q); };
   function fit() {
-    const [w, h] = size(); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.fov = vfov(); camera.updateProjectionMatrix();
+    const [w, h] = size(), [, ch, o] = core(); renderer.setSize(w, h, false);
+    camera.aspect = w / ch; camera.fov = vfov();              // the shot, framed on the screen...
+    if (o > 0) camera.setViewOffset(w, ch, 0, -o, w, h); else camera.clearViewOffset();   // ...and continued into the strips
+    camera.updateProjectionMatrix();
   }
   fit();
   let base = obliquePose(), state = 'arrive', t0 = performance.now(), drive = null;
@@ -261,7 +268,7 @@ async function start() {
   } catch (e) { /* keep the default */ }
   gate.ready();
   // (?diarytest: the arrival waits to be started, so a review can step through it frame by frame)
-  if (testing) window.__diary = { go: arrive, state: () => state };
+  if (testing) window.__diary = { go: arrive, state: () => state, snap: () => { renderer.render(scene, camera); return canvas.toDataURL('image/jpeg', 0.9); } };
   else arrive();
 
   // ---------- Arrival: the camera settles; the gold traces itself ----------
@@ -322,10 +329,10 @@ async function start() {
 
   // ---------- The first page: the landing's own words, where the landing shows them ----------
   function buildPage() {
-    const [vw, vh] = size();
-    const TH = Math.min(2048, Math.round(vh * Math.min(window.devicePixelRatio || 1, 2.6))), TW = Math.round(TH * PW / PH);
-    const s = TH / vh;                                         // canvas pixels per CSS pixel, when the page fills the screen
-    const X = (x) => TW / 2 + (x - vw / 2) * s, Y = (y) => y * s;
+    const [vw, vh, o] = core(), fh = vh + 2 * o;             // the page fills the whole canvas: the screen, and the strips under the bars
+    const TH = Math.min(2048, Math.round(fh * Math.min(window.devicePixelRatio || 1, 2.6))), TW = Math.round(TH * PW / PH);
+    const s = TH / fh;                                         // canvas pixels per CSS pixel, when the page fills the canvas
+    const X = (x) => TW / 2 + (x - vw / 2) * s, Y = (y) => (y + o) * s;
     const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
     // the paper and the landing's morning haze, exactly as the page draws them
     const [bgC, bg] = mk(TW, TH);

@@ -327,7 +327,8 @@
   function heroIntro(wordsShown) {
     const words = $$('.hero .fl'), photo = $$('.hero .bgimg, .hero .temple');
     if (wordsShown) {   // from the diary: its page already showed the words exactly here; only the temple rises
-      const sk = $('.hero .sky'); sk.style.transition = 'none'; hero.classList.add('on'); requestAnimationFrame(() => { sk.style.transition = ''; });
+      const sk = $('.hero .sky'); sk.style.transition = 'none'; document.body.classList.add('sky-now'); hero.classList.add('on');
+      requestAnimationFrame(() => { sk.style.transition = ''; document.body.classList.remove('sky-now'); });
       hero.classList.add('calm'); setTimeout(() => hero.classList.remove('calm'), 700);
       if (!G || reduce) { hero.classList.add('shown', 'lit'); petals.on(); tour.start(); return; }
       G.set(words, { opacity: 1, y: 0 }); G.set('.names .ch', { opacity: 1, yPercent: 0 }); G.set('.orn i', { scaleX: 1 });
@@ -362,6 +363,9 @@
      thread, so it stays smooth whatever else is happening. Elsewhere, GSAP eases towards the scroll position. */
   const sdt = !reduce && window.CSS && CSS.supports('animation-timeline: scroll()');
   if (sdt) document.documentElement.classList.add('sdt');
+  // the strip above the landing (behind the island) continues the sky, sized from the landing's height
+  const setHH = () => { const h = $('.hero'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); };
+  setHH(); addEventListener('resize', setHH); if (document.fonts) document.fonts.ready.then(setHH);
   function setScrollVars() {
     const r = document.documentElement.style;
     r.setProperty('--r0', RUNWAY + 'px'); r.setProperty('--r1', (RUNWAY + VH) + 'px');
