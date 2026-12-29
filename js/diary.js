@@ -291,7 +291,10 @@ async function start() {
     if (state !== 'idle') return;
     state = 'open';
     gate.begin();
-    tapBtn.classList.remove('show');
+    // the prompt fades from wherever its breath is (a CSS transition would not start from a running animation: it would vanish)
+    const op = getComputedStyle(tapBtn).opacity;
+    tapBtn.style.transition = 'none'; tapBtn.style.animation = 'none'; tapBtn.style.opacity = op;
+    G.to(tapBtn, { opacity: 0, y: -6, duration: 0.7, ease: 'sine.out', onComplete: () => { tapBtn.hidden = true; } });
     try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 400))]); } catch (e) { /* draw with what we have */ }
     const fresh = buildPage();                       // the landing's words exactly where the landing has them now
     pageMat.map.dispose(); pageU.uInk.value.dispose(); pageU.uInkT.value.dispose();

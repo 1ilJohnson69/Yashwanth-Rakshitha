@@ -15,7 +15,8 @@
   const maxGuests = Math.min(12, Math.max(1, parseInt(QS.get('n'), 10) || 8));
   const still = QS.has('still'); // preview helper: everything shown at once, no motion (for screenshots)
   // the opening: the 3D diary (js/diary.js), unless asked for the seal (?seal), previewing (?open, ?still) or set to "seal"
-  const diaryWanted = (C.launch || 'seal') === 'diary' && !QS.has('seal') && !/[?&]open\b/.test(location.search) && !still;
+  // the opening: content.js `launch` ("diary" or "seal"); a link with ?diary or ?seal shows that one, whatever the setting
+  const diaryWanted = ((C.launch || 'seal') === 'diary' || QS.has('diary')) && !QS.has('seal') && !/[?&]open\b/.test(location.search) && !still;
 
   /* ---------- Dates (event times are India time) ---------- */
   const when = (date, time = '00:00') => new Date(`${date}T${time}:00+05:30`);

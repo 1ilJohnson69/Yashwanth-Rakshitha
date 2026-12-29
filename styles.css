@@ -493,8 +493,9 @@ html:not(.gs) .drawing .svg-host{display:none}
 .diary-tap{position:absolute;left:50%;white-space:nowrap;bottom:calc(100% - 100svh + 7svh);transform:translate(-50%,8px);margin:0;padding:14px 26px;border:0;background:none;cursor:pointer;
   font:500 14px/1 var(--f-display);letter-spacing:.38em;text-transform:uppercase;color:#F3E2BE;text-shadow:0 1px 12px rgba(10,4,2,.9),0 0 2px rgba(10,4,2,.8);
   opacity:0;transition:opacity 1s ease,transform 1s ease;-webkit-tap-highlight-color:transparent}
-.diary-tap.show{opacity:1;transform:translate(-50%,0);animation:breathe 2.8s ease-in-out 1s infinite}
+.diary-tap.show{opacity:1;transform:translate(-50%,0);animation:tapBreathe 4.2s ease-in-out 1.2s infinite}
+@keyframes tapBreathe{50%{opacity:.68}}   /* a slow, shallow breath: never a blink */
 @media (pointer:coarse){.diary-stage{top:var(--runway);height:var(--ph)}}
-@media (prefers-reduced-motion:reduce){.diary-grain{animation:none}}
+@media (prefers-reduced-motion:reduce){.diary-grain,.diary-tap.show{animation:none}}
 .hero .sky::after,.hmist{transition:opacity 2.4s ease}
 .hero.calm .sky::after,.hero.calm .hmist{opacity:0;transition:none}
