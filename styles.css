@@ -220,12 +220,6 @@ p{margin:0}
 .wed{color:var(--ink)}
 .wed .over{top:7%;color:var(--ink)}
 .wed .t{color:var(--ink)}
-.lampglow{position:absolute;top:87.9%;width:18%;aspect-ratio:1;margin:-9% 0 0 -9%;border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,200,110,.6),rgba(255,170,70,.18) 55%,rgba(255,160,60,0))}
-.lampglow.l{left:26.4%}.lampglow.r{left:73.7%}
-.go .lampglow{animation:fireFlick 2s ease-in-out 2.4s infinite alternate}
-.lampglow.r{animation-delay:2.9s!important}
-.scene:not(.live) .lampglow{animation-play-state:paused}
 .wed .dt{margin-bottom:2px}
 .wed .mh{display:inline-block;margin-top:6px;font:500 11px/1 var(--f-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .vr{padding-bottom:58px}
@@ -425,17 +419,14 @@ html:not(.gs) .layer.dim,html:not(.gs) .layer.dark,html:not(.gs) .layer.dawn,htm
 .cloud.r{right:-8%}
 .cloud.soft{opacity:.92}
 html:not(.gs) .cloud{display:none}
-/* wedding: the dim mandapam, light shafts and the sacred fire */
+/* wedding: the dim mandapam, then light shafts over the pattabhishekam */
 .rays{opacity:0}
 .go .rays{animation:raysBreathe 7s ease-in-out 3.2s infinite alternate}
 @keyframes raysBreathe{from{opacity:.22}to{opacity:.38}}
-.fire{position:absolute;left:50%;top:94.9%;width:30%;aspect-ratio:1;margin:-22% 0 0 -22%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,190,90,.55),rgba(255,140,50,.18) 55%,rgba(255,120,40,0));opacity:0;pointer-events:none}
-.go .fire{animation:fireFlick 2.2s ease-in-out 2s infinite alternate}
 @keyframes fireFlick{0%{opacity:.5;transform:scale(.92)}40%{opacity:.95;transform:scale(1.05)}70%{opacity:.7;transform:scale(.97)}100%{opacity:.9;transform:scale(1.02)}}
 /* vratham: warm lights drift up through the dark */
 @keyframes bokeh{0%{opacity:0;transform:translate3d(0,20px,0) scale(.8)}30%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate3d(-12px,-60px,0) scale(1.1)}}
-.scene:not(.live) .fire,.scene:not(.live) .rays{animation-play-state:paused}
+.scene:not(.live) .rays{animation-play-state:paused}
 /* receptions: a spotlight, then the room's lights */
 .spot{position:absolute;left:50%;top:0;width:90%;height:70%;margin-left:-45%;pointer-events:none;opacity:0;transform-origin:50% 0;
   background:radial-gradient(60% 100% at 50% 0,rgba(255,240,205,.5),rgba(255,236,190,.16) 45%,rgba(255,236,190,0) 75%)}
