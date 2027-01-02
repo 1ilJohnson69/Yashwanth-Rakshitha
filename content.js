@@ -14,7 +14,7 @@ window.INVITE = {
   // The landing page's words, the same for every guest (the link is shared in WhatsApp groups):
   // the groom's parents invite you to the wedding of their son
   greeting: "Mrs. Sanagapalli Girija & Mr. Srinivas",
-  invite: "invite you to the wedding of our son",
+  invite: "invite you to the wedding of their son",
 
   couple: {
     groom: "Yaswanth",            // confirm spelling (form says "Yeshwanth")
