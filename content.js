@@ -111,7 +111,7 @@ window.INVITE = {
       vratham: 7,                // date, time, place, and the pooja drawing itself
       receptions: 7,             // the reception in Vizag, and the Radisson drawing itself
       rsvp: 7,                   // the invitation to reply
-      info: 15,                  // Things to know: four notes and two phone numbers (about 72 words)
+      info: 10,                  // Things to know: two notes and two phone numbers (about 40 words)
       countdown: 6               // the countdown; the farewell after it is where the tour ends
     }
   },
@@ -126,10 +126,8 @@ window.INVITE = {
   },
 
   info: [ // PLACEHOLDER: all of these come from the client form
-    { icon: "stay",    title: "Stay",      text: "Rooms are reserved for outstation guests at a nearby hotel. Call us to book." },
+    { icon: "stay",    title: "Stay",      text: "Rooms are reserved for outstation guests at a nearby hotel." },
     { icon: "travel",  title: "Travel",    text: "Kadapa Airport is about 15 minutes away, and Kadapa Railway Station about 10 minutes away." },
-    { icon: "weather", title: "Weather",   text: "February in Kadapa is pleasant: around 30°C by day and cooler in the evening." },
-    { icon: "parking", title: "Parking",   text: "Free parking at both venues, with valet at the reception." },
     { icon: "gift",    title: "Gifts",     text: "Your blessings are our greatest gift." },
     { icon: "tag",     title: "Hashtag",   text: "#YaswanthWedsRakshitha" }
   ],
